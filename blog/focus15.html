@@ -27,13 +27,11 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Smooth circular timer ring transition */
     .progress-ring__circle {
       transition: stroke-dashoffset 0.35s linear;
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -48,29 +46,32 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 0.7);
     }
-    /* Toast animation */
     @keyframes slideInUp {
-      from {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .toast-enter {
       animation: slideInUp 0.25s ease-out forwards;
+    }
+    /* Matrix drag chip */
+    .matrix-chip {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .matrix-chip:active {
+      cursor: grabbing;
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-32">
 
   <!-- ==================== HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 flex-shrink-0">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/30 font-extrabold text-sm tracking-tight">
           F15
         </div>
@@ -80,255 +81,463 @@
         </div>
       </div>
 
-      <!-- View Switcher (Desktop) -->
-      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" aria-label="Views">
-        <button data-view="daily" class="view-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Daily</button>
-        <button data-view="weekly" class="view-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Weekly</button>
-        <button data-view="monthly" class="view-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Monthly</button>
+      <!-- Desktop 5-View Navigation -->
+      <nav class="hidden lg:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-0.5" aria-label="Main Navigation">
+        <button data-view="focus" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Focus</button>
+        <button data-view="calendar" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Calendar</button>
+        <button data-view="matrix" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Eisenhower</button>
+        <button data-view="history" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Weekly / Monthly</button>
+        <button data-view="manage" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Manage</button>
       </nav>
 
       <!-- Header Actions -->
-      <div class="flex items-center gap-2">
-        <button id="btn-sync-modal" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Sync & Backup">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-sync-modal" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Sync & Backup">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span class="hidden sm:inline">Sync / Backup</span>
+          <span class="hidden sm:inline">Sync</span>
         </button>
 
         <button id="btn-theme-toggle" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" aria-label="Toggle Dark Mode" title="Toggle Theme">
-          <!-- Sun Icon -->
-          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <!-- Moon Icon -->
-          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- View Switcher (Mobile) -->
-    <div class="md:hidden px-4 pb-3">
-      <nav class="grid grid-cols-3 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" aria-label="Mobile Views">
-        <button data-view="daily" class="view-tab py-1.5 rounded-lg text-xs font-semibold transition-all">Daily</button>
-        <button data-view="weekly" class="view-tab py-1.5 rounded-lg text-xs font-semibold transition-all">Weekly</button>
-        <button data-view="monthly" class="view-tab py-1.5 rounded-lg text-xs font-semibold transition-all">Monthly</button>
+    <!-- Mobile/Tablet 5-View Navigation -->
+    <div class="lg:hidden px-3 pb-2.5 overflow-x-auto">
+      <nav class="grid grid-cols-5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 min-w-[340px]" aria-label="Mobile Navigation">
+        <button data-view="focus" class="nav-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-center">Focus</button>
+        <button data-view="calendar" class="nav-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-center">Calendar</button>
+        <button data-view="matrix" class="nav-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-center">Matrix</button>
+        <button data-view="history" class="nav-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-center">History</button>
+        <button data-view="manage" class="nav-tab py-1.5 rounded-lg text-[11px] font-semibold transition-all text-center">Manage</button>
       </nav>
     </div>
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
 
-    <!-- ========== DAILY VIEW ========== -->
-    <section id="view-daily" class="space-y-5">
-      <!-- Date Selector & Add Task -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm">
-          <button id="btn-prev-day" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Previous Day">
+    <!-- ============================================================
+         VIEW 1: FOCUS (DAILY DASHBOARD)
+    ============================================================ -->
+    <section id="view-focus" class="space-y-5">
+      <!-- Top Bar: Date Selector & Sorting -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Date Selector -->
+        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm self-start">
+          <button id="focus-prev-day" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Previous Day">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <div class="px-2 text-center min-w-[150px]">
-            <div id="daily-date-label" class="text-sm font-bold">Today</div>
-            <div id="daily-date-sub" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+          <div class="relative px-2 text-center min-w-[130px]">
+            <div id="focus-date-label" class="text-sm font-bold leading-tight">Today</div>
+            <div id="focus-date-sub" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
           </div>
-          <button id="btn-next-day" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Next Day">
+          <button id="focus-next-day" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Next Day">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
-          <button id="btn-today" class="ml-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60 transition-colors">
+          <input type="date" id="focus-date-picker" class="w-8 h-8 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs cursor-pointer border-0" title="Pick Date" />
+          <button id="focus-today-btn" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 transition-colors">
             Today
           </button>
         </div>
 
-        <button id="btn-open-add-task" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all active:scale-[0.98]">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>Add Task</span>
-        </button>
+        <!-- Sort Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sort:</span>
+          <div class="inline-flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-sm">
+            <button data-sort="category" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Category</button>
+            <button data-sort="time" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Time</button>
+            <button data-sort="priority" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Priority</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Daily Progress Summary Card -->
+      <!-- Total Minutes Captured & Progress Card -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-2">
+        <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Progress</p>
-            <div class="flex items-baseline gap-2 mt-1">
-              <span id="daily-completed-count" class="text-2xl sm:text-3xl font-extrabold">0 / 0</span>
-              <span class="text-sm text-slate-500 dark:text-slate-400 font-medium">blocks done</span>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Minutes Captured Today</p>
+            <div class="flex items-baseline gap-2 mt-1 flex-wrap">
+              <span id="focus-minutes-captured" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0 / 0 min</span>
+              <span id="focus-hours-assigned" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">(0h 0m assigned)</span>
             </div>
           </div>
           <div class="text-right">
-            <div id="daily-minutes-logged" class="text-lg sm:text-xl font-bold text-indigo-600 dark:text-indigo-400">0 min</div>
-            <div id="daily-percent-label" class="text-xs text-slate-500 dark:text-slate-400 font-medium">0% completed</div>
+            <div id="focus-task-count" class="text-base sm:text-lg font-bold">0 / 0 tasks</div>
+            <div id="focus-percent-label" class="text-xs text-slate-500 dark:text-slate-400 font-medium">0% completed</div>
           </div>
         </div>
-        <!-- Main Progress Bar -->
+
         <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div id="daily-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <div id="focus-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
         </div>
-        <!-- Mini Category Progress Breakdown -->
-        <div id="daily-category-mini-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+
+        <!-- Mini Category Breakdown -->
+        <div id="focus-mini-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div id="daily-filter-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+      <!-- Hidden Tasks Notice -->
+      <div id="focus-hidden-banner" class="hidden flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs">
+        <span id="focus-hidden-text" class="font-medium text-amber-800 dark:text-amber-300"></span>
+        <button id="btn-goto-manage-from-banner" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap">Manage Visibility &rarr;</button>
+      </div>
 
-      <!-- Category Cards Container -->
-      <div id="daily-categories-container" class="space-y-4"></div>
+      <!-- Focus Tasks Container -->
+      <div id="focus-tasks-container" class="space-y-4"></div>
     </section>
 
-    <!-- ========== WEEKLY VIEW ========== -->
-    <section id="view-weekly" class="hidden space-y-5">
-      <!-- Week Navigation -->
+    <!-- ============================================================
+         VIEW 2: CALENDAR (DAY TIMELINE VIEW)
+    ============================================================ -->
+    <section id="view-calendar" class="hidden space-y-5">
+      <!-- Top Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm">
-          <button id="btn-prev-week" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Previous Week">
+        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm self-start">
+          <button id="cal-prev-day" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Previous Day">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <div class="px-2 text-center min-w-[180px]">
-            <div id="weekly-range-label" class="text-sm font-bold">This Week</div>
-            <div id="weekly-sub-label" class="text-[11px] text-slate-500 dark:text-slate-400">Mon – Sun</div>
+          <div class="px-2 text-center min-w-[140px]">
+            <div id="cal-date-label" class="text-sm font-bold">Today</div>
+            <div id="cal-date-sub" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
           </div>
-          <button id="btn-next-week" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Next Week">
+          <button id="cal-next-day" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Next Day">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
-          <button id="btn-this-week" class="ml-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 transition-colors">
-            Current
-          </button>
+          <button id="cal-today-btn" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300">Today</button>
         </div>
 
-        <div class="flex items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-2xl shadow-sm">
-          <div>
-            <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Weekly Total</div>
-            <div id="weekly-total-minutes" class="text-base font-bold text-indigo-600 dark:text-indigo-400">0 min</div>
-          </div>
-          <div class="w-px h-8 bg-slate-200 dark:bg-slate-800"></div>
-          <div>
-            <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Completion</div>
-            <div id="weekly-completion-pct" class="text-base font-bold">0%</div>
-          </div>
-        </div>
+        <button id="cal-scroll-now" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-sm">
+          Scroll to Current Time
+        </button>
       </div>
 
-      <!-- Dedicated Weekly-Frequency Tasks Highlight -->
-      <div id="weekly-freq-section" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <!-- Unscheduled Tasks Bar -->
+      <div id="cal-unscheduled-wrap" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-            Weekly-Frequency Tasks
-          </h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Goal: at least once this week</span>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Unscheduled Visible Tasks</h3>
+          <span class="text-[11px] text-slate-400">Assign a time to place on timeline</span>
         </div>
-        <div id="weekly-freq-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="cal-unscheduled-list" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- 7-Day Interactive Matrix -->
+      <!-- Timeline Container -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 class="text-sm font-bold">7-Day Completion Matrix</h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Tap any cell to toggle</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[600px]">
-            <thead>
-              <tr id="weekly-matrix-head" class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"></tr>
-            </thead>
-            <tbody id="weekly-matrix-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
-          </table>
+        <div id="cal-scroll-area" class="relative overflow-y-auto max-h-[70vh] p-3 sm:p-4">
+          <div id="cal-timeline-grid" class="relative ml-14 sm:ml-16">
+            <!-- Hourly lines & task blocks injected via JS -->
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== MONTHLY VIEW ========== -->
-    <section id="view-monthly" class="hidden space-y-5">
-      <!-- Month Navigation -->
+    <!-- ============================================================
+         VIEW 3: INTERACTIVE EISENHOWER MATRIX (0-10 x 0-10)
+    ============================================================ -->
+    <section id="view-matrix" class="hidden space-y-4">
+      <!-- Top Controls: Category Filter & Show Hidden -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm">
-          <button id="btn-prev-month" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Previous Month">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div id="monthly-label" class="px-3 text-sm font-bold min-w-[150px] text-center">Month Year</div>
-          <button id="btn-next-month" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Next Month">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-          <button id="btn-this-month" class="ml-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 transition-colors">
-            Current
-          </button>
+        <div id="matrix-filter-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer flex-shrink-0">
+          <input type="checkbox" id="matrix-show-hidden" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Show Hidden Tasks</span>
+        </label>
+      </div>
+
+      <!-- Matrix Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">Eisenhower Priority Matrix</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Drag any task chip freely on the 0–10 × 0–10 grid to set its Urgency & Importance</p>
+          </div>
+          <div id="matrix-drag-readout" class="hidden px-3 py-1 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold tabular-nums shadow">
+            U: 0.0 · I: 0.0
+          </div>
+        </div>
+
+        <!-- 2D Grid Wrapper -->
+        <div class="relative pl-9 pb-8 pt-2 pr-2">
+          <!-- Y-Axis Label -->
+          <div class="absolute left-0 top-1/2 -translate-y-1/2 -rotate-90 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
+            Importance (0–10) &rarr;
+          </div>
+
+          <!-- Y-Axis Ticks -->
+          <div id="matrix-y-ticks" class="absolute left-4 top-2 bottom-8 flex flex-col justify-between text-[10px] font-semibold text-slate-400 select-none"></div>
+
+          <!-- Interactive Grid Canvas -->
+          <div id="matrix-grid" class="relative w-full h-[380px] sm:h-[460px] rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden select-none">
+            <!-- 4 Pastel Quadrants -->
+            <!-- Top-Left: Schedule (U<=5, I>5) -->
+            <div class="absolute top-0 left-0 w-1/2 h-1/2 bg-blue-50/70 dark:bg-blue-950/25 border-r border-b border-slate-300/80 dark:border-slate-700/80 p-2 sm:p-3 pointer-events-none">
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-blue-600/80 dark:text-blue-400/80">Schedule</span>
+              <div class="text-[9px] sm:text-[10px] text-blue-500/70 dark:text-blue-300/60">Important · Not Urgent</div>
+            </div>
+            <!-- Top-Right: Do First (U>5, I>5) -->
+            <div class="absolute top-0 right-0 w-1/2 h-1/2 bg-rose-50/75 dark:bg-rose-950/25 border-b border-slate-300/80 dark:border-slate-700/80 p-2 sm:p-3 text-right pointer-events-none">
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-rose-600/85 dark:text-rose-400/85">Do First</span>
+              <div class="text-[9px] sm:text-[10px] text-rose-500/70 dark:text-rose-300/60">Urgent &amp; Important</div>
+            </div>
+            <!-- Bottom-Left: Eliminate / Later (U<=5, I<=5) -->
+            <div class="absolute bottom-0 left-0 w-1/2 h-1/2 bg-slate-100/70 dark:bg-slate-800/30 border-r border-slate-300/80 dark:border-slate-700/80 p-2 sm:p-3 flex flex-col justify-end pointer-events-none">
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500/80 dark:text-slate-400/80">Eliminate / Later</span>
+              <div class="text-[9px] sm:text-[10px] text-slate-400">Low Priority</div>
+            </div>
+            <!-- Bottom-Right: Delegate / Quick (U>5, I<=5) -->
+            <div class="absolute bottom-0 right-0 w-1/2 h-1/2 bg-amber-50/70 dark:bg-amber-950/25 p-2 sm:p-3 flex flex-col justify-end text-right pointer-events-none">
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-amber-600/85 dark:text-amber-400/85">Delegate / Quick</span>
+              <div class="text-[9px] sm:text-[10px] text-amber-500/70 dark:text-amber-300/60">Urgent · Not Important</div>
+            </div>
+
+            <!-- Subtle 10x10 Gridlines -->
+            <div id="matrix-gridlines" class="absolute inset-0 pointer-events-none"></div>
+
+            <!-- Draggable Chips Layer -->
+            <div id="matrix-chips-layer" class="absolute inset-0"></div>
+          </div>
+
+          <!-- X-Axis Ticks -->
+          <div id="matrix-x-ticks" class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1.5 select-none"></div>
+          <!-- X-Axis Label -->
+          <div class="text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
+            Urgency (0–10) &rarr;
+          </div>
         </div>
       </div>
 
-      <!-- Monthly Stats Cards -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Total Blocks</div>
-          <div id="monthly-total-blocks" class="text-xl sm:text-2xl font-extrabold mt-1">0</div>
+      <!-- Selected Task Inspector Bar -->
+      <div id="matrix-inspector" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div id="matrix-inspector-empty" class="text-xs text-slate-500 dark:text-slate-400 text-center py-2">
+          Click or drag any task chip on the grid to inspect and fine-tune its Urgency &amp; Importance.
         </div>
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Total Hours</div>
-          <div id="monthly-total-hours" class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0h</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div class="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400">Current Streak</div>
-          <div id="monthly-streak" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0d</div>
-        </div>
-      </div>
-
-      <!-- Heatmap & Day Preview Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Calendar Heatmap -->
-        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">Activity Heatmap</h2>
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-              <span>Less</span>
-              <span class="w-3 h-3 rounded bg-slate-100 dark:bg-slate-800"></span>
-              <span class="w-3 h-3 rounded bg-emerald-200 dark:bg-emerald-900/70"></span>
-              <span class="w-3 h-3 rounded bg-emerald-400 dark:bg-emerald-700"></span>
-              <span class="w-3 h-3 rounded bg-emerald-600 dark:bg-emerald-500"></span>
-              <span>More</span>
+        <div id="matrix-inspector-content" class="hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="insp-cat-dot" class="w-3 h-3 rounded-full"></span>
+              <h3 id="insp-title" class="text-sm font-bold truncate"></h3>
+              <span id="insp-quadrant" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800"></span>
+              <span id="insp-score" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"></span>
             </div>
           </div>
-          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400">
-            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-500">Urgency</label>
+              <input type="range" id="insp-urgency" min="0" max="10" step="0.5" class="w-24 accent-indigo-600" />
+              <span id="insp-urgency-val" class="text-xs font-bold tabular-nums w-7">5.0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-500">Importance</label>
+              <input type="range" id="insp-importance" min="0" max="10" step="0.5" class="w-24 accent-indigo-600" />
+              <span id="insp-importance-val" class="text-xs font-bold tabular-nums w-7">5.0</span>
+            </div>
+            <button id="insp-start-timer" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              Start Timer
+            </button>
           </div>
-          <div id="monthly-heatmap-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 4: WEEKLY & MONTHLY (HISTORY & HEATMAP)
+    ============================================================ -->
+    <section id="view-history" class="hidden space-y-5">
+      <!-- Sub-tab switcher -->
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="inline-flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-sm">
+          <button id="subtab-weekly" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">Weekly Matrix</button>
+          <button id="subtab-monthly" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">Monthly Heatmap</button>
+        </div>
+      </div>
+
+      <!-- WEEKLY PANEL -->
+      <div id="panel-weekly" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm self-start">
+            <button id="btn-prev-week" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+            <div class="px-2 text-center min-w-[170px]">
+              <div id="weekly-range-label" class="text-sm font-bold">This Week</div>
+              <div id="weekly-sub-label" class="text-[11px] text-slate-500 dark:text-slate-400">Mon – Sun</div>
+            </div>
+            <button id="btn-next-week" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+            <button id="btn-this-week" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">Current</button>
+          </div>
+          <div class="flex items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2 rounded-2xl shadow-sm">
+            <div>
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Weekly Total</div>
+              <div id="weekly-total-minutes" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">0 min</div>
+            </div>
+            <div class="w-px h-7 bg-slate-200 dark:bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Completion</div>
+              <div id="weekly-completion-pct" class="text-sm font-bold">0%</div>
+            </div>
+          </div>
         </div>
 
-        <!-- Side Panel: Selected Day Preview & Category Breakdown -->
-        <div class="space-y-5">
-          <!-- Selected Day Preview -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[620px]">
+              <thead>
+                <tr id="weekly-matrix-head" class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"></tr>
+              </thead>
+              <tbody id="weekly-matrix-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
+              <tfoot>
+                <tr id="weekly-matrix-foot" class="bg-slate-50 dark:bg-slate-800/60 text-xs font-bold border-t border-slate-200 dark:border-slate-800"></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTHLY PANEL -->
+      <div id="panel-monthly" class="hidden space-y-4">
+        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1.5 rounded-2xl shadow-sm w-fit">
+          <button id="btn-prev-month" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button>
+          <div id="monthly-label" class="px-3 text-sm font-bold min-w-[140px] text-center">Month Year</div>
+          <button id="btn-next-month" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+          <button id="btn-this-month" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">Current</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Total Blocks</div>
+            <div id="monthly-total-blocks" class="text-xl sm:text-2xl font-extrabold mt-1">0</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Total Hours</div>
+            <div id="monthly-total-hours" class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0h</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase text-slate-500">Current Streak</div>
+            <div id="monthly-streak" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0d</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
-              <h3 id="monthly-preview-date" class="text-sm font-bold">Select a day</h3>
-              <button id="btn-jump-to-day" class="hidden text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Open in Daily &rarr;</button>
+              <h2 class="text-sm font-bold">Activity Heatmap (minutes/day)</h2>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <span>Less</span>
+                <span class="w-3 h-3 rounded bg-slate-100 dark:bg-slate-800"></span>
+                <span class="w-3 h-3 rounded bg-emerald-200 dark:bg-emerald-900/70"></span>
+                <span class="w-3 h-3 rounded bg-emerald-400 dark:bg-emerald-700"></span>
+                <span class="w-3 h-3 rounded bg-emerald-600 dark:bg-emerald-500"></span>
+                <span>More</span>
+              </div>
             </div>
-            <div id="monthly-preview-list" class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 max-h-48 overflow-y-auto">
-              Click any date on the calendar to inspect completed blocks.
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400">
+              <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
             </div>
+            <div id="monthly-heatmap-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
           </div>
 
-          <!-- Category Breakdown -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
-            <h3 class="text-sm font-bold">Category Breakdown</h3>
-            <div id="monthly-category-breakdown" class="space-y-3"></div>
+          <div class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 id="monthly-preview-date" class="text-sm font-bold">Select a day</h3>
+                <button id="btn-jump-to-day" class="hidden text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Open in Focus &rarr;</button>
+              </div>
+              <div id="monthly-preview-list" class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 max-h-44 overflow-y-auto">
+                Click any date to inspect completed blocks.
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold">Category Breakdown</h3>
+              <div id="monthly-category-breakdown" class="space-y-3"></div>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- Monthly-Frequency Tasks Highlight -->
-      <div id="monthly-freq-section" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-            Monthly-Frequency Tasks
-          </h2>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Goal: complete this month</span>
+    <!-- ============================================================
+         VIEW 5: MANAGE (CUSTOM EDIT DASHBOARD)
+    ============================================================ -->
+    <section id="view-manage" class="hidden space-y-6">
+      <!-- Categories Management Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">Categories</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Edit names/colors or add new categories</p>
+          </div>
+          <form id="form-add-category" class="flex items-center gap-2">
+            <input type="color" id="new-cat-color" value="#06b6d4" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer bg-transparent p-0.5" title="Category Color" />
+            <input type="text" id="new-cat-name" required placeholder="New category..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs w-36 sm:w-44 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Add</button>
+          </form>
         </div>
-        <div id="monthly-freq-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="manage-categories-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Add New Task Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <h2 class="text-sm sm:text-base font-bold">Add New Task</h2>
+        <form id="form-add-task" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Task Title</label>
+            <input type="text" id="add-task-title" required placeholder="e.g., 15 min deepfake notes" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label>
+            <select id="add-task-cat" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Scheduled Time</label>
+            <input type="time" id="add-task-time" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Min</label>
+              <input type="number" id="add-task-dur" value="15" min="1" max="180" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">U(0-10)</label>
+              <input type="number" id="add-task-u" value="5" min="0" max="10" step="0.5" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">I(0-10)</label>
+              <input type="number" id="add-task-i" value="5" min="0" max="10" step="0.5" class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="add-task-freq" class="flex-1 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Add</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tasks Table / Editor Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap flex-1">
+            <input type="text" id="manage-search" placeholder="Search tasks..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs w-full sm:w-52 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="manage-cat-filter" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-bulk-show" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-semibold">Show All</button>
+            <button id="btn-bulk-hide" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">Hide Filtered</button>
+          </div>
+        </div>
+        <div id="manage-tasks-list" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
       </div>
     </section>
 
   </main>
 
   <!-- ==================== STICKY BOTTOM TIMER BAR ==================== -->
-  <div id="sticky-timer-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg transition-transform duration-300">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <!-- Left: Task Info & Expand -->
+  <div id="sticky-timer-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <button id="btn-expand-timer" class="flex items-center gap-3 text-left min-w-0 flex-1 group">
         <div class="relative w-11 h-11 flex-shrink-0 flex items-center justify-center">
           <svg class="w-11 h-11" viewBox="0 0 44 44">
@@ -342,20 +551,14 @@
             <span id="bar-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span id="bar-task-title" class="text-sm font-bold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Ready to Focus</span>
           </div>
-          <p id="bar-task-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">Tap play on any task or expand timer</p>
+          <p id="bar-task-sub" class="text-xs text-slate-500 dark:text-slate-400 truncate">Tap Start on any task or expand timer</p>
         </div>
       </button>
 
-      <!-- Right: Quick Controls -->
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button id="bar-btn-toggle" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
-          Start
-        </button>
-        <button id="bar-btn-reset" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Reset Timer">
+        <button id="bar-btn-toggle" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">Start</button>
+        <button id="bar-btn-reset" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700" title="Reset">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        </button>
-        <button id="bar-btn-expand-icon" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Expand Focus Modal">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
         </button>
       </div>
     </div>
@@ -363,22 +566,19 @@
 
   <!-- ==================== EXPANDED FOCUS TIMER MODAL ==================== -->
   <div id="modal-timer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-6 relative">
-      <!-- Close -->
-      <button id="btn-close-timer-modal" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Close">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 relative">
+      <button id="btn-close-timer-modal" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Minimize">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
-      <!-- Header -->
       <div class="text-center space-y-1 pt-1">
         <span id="modal-timer-cat" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Focus Block</span>
         <h2 id="modal-timer-title" class="text-lg font-bold leading-snug px-4">15 min Focus Session</h2>
       </div>
 
-      <!-- Circular Progress Ring -->
       <div class="flex justify-center">
-        <div class="relative w-56 h-56 flex items-center justify-center">
-          <svg class="w-56 h-56" viewBox="0 0 220 220">
+        <div class="relative w-52 h-52 flex items-center justify-center">
+          <svg class="w-52 h-52" viewBox="0 0 220 220">
             <circle class="text-slate-100 dark:text-slate-800" stroke-width="10" stroke="currentColor" fill="transparent" r="98" cx="110" cy="110"/>
             <circle id="modal-progress-ring" class="progress-ring__circle text-indigo-600 dark:text-indigo-400" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="98" cx="110" cy="110" stroke-dasharray="615.75" stroke-dashoffset="0"/>
           </svg>
@@ -389,107 +589,52 @@
         </div>
       </div>
 
-      <!-- Controls -->
-      <div class="flex items-center justify-center gap-3">
-        <button id="modal-btn-reset" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition-colors">
-          Reset
-        </button>
-        <button id="modal-btn-toggle" class="px-8 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-500/25 transition-all active:scale-95">
-          Start
-        </button>
-        <button id="modal-btn-complete" class="px-4 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 text-sm font-semibold transition-colors">
-          Done
-        </button>
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <button id="modal-btn-reset" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">Reset</button>
+        <button id="modal-btn-toggle" class="px-7 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md">Start</button>
+        <button id="modal-btn-plus1" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">+1 min</button>
+        <button id="modal-btn-complete" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-semibold">Mark Done</button>
       </div>
 
-      <!-- Audio & Voice Settings -->
-      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Audio:</span>
-          <select id="select-sound-mode" class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 border-0 rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-indigo-500">
-            <option value="both">Tone + Voice</option>
-            <option value="tone">Tone Only</option>
-            <option value="mute">Mute</option>
-          </select>
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+            <input type="checkbox" id="toggle-chimes" class="rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>Chimes</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+            <input type="checkbox" id="toggle-voice" class="rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>Voice</span>
+          </label>
         </div>
-        <button id="btn-test-sound" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-          Test Sound
-        </button>
+        <button id="btn-test-sound" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-semibold">Test Audio</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ADD / EDIT TASK MODAL ==================== -->
-  <div id="modal-task" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 id="modal-task-heading" class="text-lg font-bold">Add New Task</h2>
-        <button id="btn-close-task-modal" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+  <!-- ==================== CALENDAR BLOCK QUICK ACTION MODAL ==================== -->
+  <div id="modal-cal-action" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="cal-act-cat" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold text-white mb-1"></span>
+          <h3 id="cal-act-title" class="text-base font-bold leading-snug"></h3>
+        </div>
+        <button id="btn-close-cal-action" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form id="form-task" class="space-y-4">
-        <input type="hidden" id="input-task-id" />
+      <div class="flex items-center gap-2">
+        <label class="text-xs font-semibold text-slate-500">Scheduled Time:</label>
+        <input type="time" id="cal-act-time" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+        <button id="cal-act-clear-time" class="text-[11px] text-rose-500 hover:underline font-semibold">Clear</button>
+      </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Task Title</label>
-          <input type="text" id="input-task-title" required placeholder="e.g., 15 min deepfake paper notes" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Category</label>
-            <select id="input-task-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Duration (min)</label>
-            <input type="number" id="input-task-duration" min="1" max="180" value="15" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-
-        <!-- New Category Inline Option -->
-        <div id="new-category-wrap" class="hidden grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">New Category Name</label>
-            <input type="text" id="input-new-cat-name" placeholder="e.g., Side Project" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Badge Color</label>
-            <select id="input-new-cat-color" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-              <option value="emerald">Emerald (Green)</option>
-              <option value="indigo">Indigo (Blue)</option>
-              <option value="amber">Amber (Orange)</option>
-              <option value="rose">Rose (Purple/Pink)</option>
-              <option value="cyan">Cyan (Teal)</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Frequency</label>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="task-freq" value="Daily" checked class="peer sr-only" />
-              <div class="text-center py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition-colors">Daily</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="task-freq" value="Weekly" class="peer sr-only" />
-              <div class="text-center py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition-colors">Weekly</div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="task-freq" value="Monthly" class="peer sr-only" />
-              <div class="text-center py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition-colors">Monthly</div>
-            </label>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" id="btn-cancel-task" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Save Task</button>
-        </div>
-      </form>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="cal-act-toggle-done" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Mark Done</button>
+        <button id="cal-act-start-timer" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Start Timer</button>
+      </div>
     </div>
   </div>
 
@@ -498,52 +643,43 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-bold">Sync & Backup</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Move your data easily between phone and laptop</p>
+          <h2 class="text-lg font-bold">Sync &amp; Backup</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Transfer your setup &amp; logs across phone and laptop</p>
         </div>
         <button id="btn-close-sync-modal" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <!-- File Export / Import -->
       <div class="grid grid-cols-2 gap-3">
-        <button id="btn-export-file" class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          Export JSON File
+        <button id="btn-export-file" class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
+          Export JSON
         </button>
-        <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold cursor-pointer transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          Import JSON File
+        <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">
+          Import JSON
           <input type="file" id="input-import-file" accept=".json,application/json" class="hidden" />
         </label>
       </div>
 
-      <!-- Quick Copy / Paste JSON -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">Quick Copy / Paste Backup JSON</label>
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">Copy / Paste JSON</label>
           <button id="btn-copy-json" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Copy Current JSON</button>
         </div>
-        <textarea id="textarea-sync-json" rows="4" placeholder="Paste backup JSON here and click Restore..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        <button id="btn-restore-pasted" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
-          Restore from Pasted JSON
-        </button>
+        <textarea id="textarea-sync-json" rows="4" placeholder="Paste backup JSON here..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <button id="btn-restore-pasted" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Restore from Pasted JSON</button>
       </div>
 
-      <!-- Reset to Defaults (Two-step in-app confirmation) -->
       <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
         <div id="reset-default-box" class="flex items-center justify-between gap-3">
           <div>
             <div class="text-xs font-bold text-rose-600 dark:text-rose-400">Reset to Default Tasks</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">Restores original 17 tasks & clears logs</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Restores 20 default tasks &amp; clears logs</div>
           </div>
-          <button id="btn-reset-init" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-400 text-xs font-semibold transition-colors">
-            Reset
-          </button>
+          <button id="btn-reset-init" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 text-xs font-semibold">Reset</button>
         </div>
         <div id="reset-confirm-box" class="hidden bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 rounded-xl flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-rose-700 dark:text-rose-300">Are you sure? This clears all logs.</span>
+          <span class="text-xs font-semibold text-rose-700 dark:text-rose-300">Clear all logs &amp; restore defaults?</span>
           <div class="flex items-center gap-2">
             <button id="btn-reset-cancel" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-xs font-semibold">Cancel</button>
             <button id="btn-reset-confirm" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Yes, Reset</button>
@@ -562,103 +698,120 @@
       'use strict';
 
       /* =====================================================================
-         1. DEFAULT DATA & COLOR PALETTES
+         1. DEFAULT STATE & MIGRATION
       ===================================================================== */
-      const STORAGE_KEY = 'focus15_state_v1';
+      const STORAGE_KEY = 'focus15_state_v2';
+      const LEGACY_KEY = 'focus15_state_v1';
 
-      const COLOR_STYLES = {
-        emerald: {
-          badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-          bar: 'bg-emerald-500',
-          dot: 'bg-emerald-500',
-          ring: 'border-emerald-500/30',
-        },
-        indigo: {
-          badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
-          bar: 'bg-indigo-500',
-          dot: 'bg-indigo-500',
-          ring: 'border-indigo-500/30',
-        },
-        amber: {
-          badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
-          bar: 'bg-amber-500',
-          dot: 'bg-amber-500',
-          ring: 'border-amber-500/30',
-        },
-        rose: {
-          badge: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
-          bar: 'bg-rose-500',
-          dot: 'bg-rose-500',
-          ring: 'border-rose-500/30',
-        },
-        cyan: {
-          badge: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300',
-          bar: 'bg-cyan-500',
-          dot: 'bg-cyan-500',
-          ring: 'border-cyan-500/30',
-        },
+      const NAMED_TO_HEX = {
+        emerald: '#10b981',
+        indigo: '#8b5cf6',
+        amber: '#f59e0b',
+        rose: '#f43f5e',
+        cyan: '#06b6d4',
+        blue: '#3b82f6',
       };
 
       function getDefaultState() {
         return {
           categories: [
-            { id: 'health', name: 'Health', color: 'emerald', collapsed: false },
-            { id: 'phd', name: 'PhD', color: 'indigo', collapsed: false },
-            { id: 'mtech', name: 'MTech', color: 'amber', collapsed: false },
-            { id: 'prof', name: 'Professor Direction', color: 'rose', collapsed: false },
+            { id: 'health', name: 'Health', color: '#10b981' },
+            { id: 'mtech', name: 'MTech', color: '#3b82f6' },
+            { id: 'phd', name: 'Phd', color: '#8b5cf6' },
+            { id: 'prof', name: 'Professor Direction', color: '#f59e0b' },
           ],
           tasks: [
-            // Health
-            { id: 't1', categoryId: 'health', title: '15 min exercises', duration: 15, frequency: 'Daily' },
-            { id: 't2', categoryId: 'health', title: '15 min meditation', duration: 15, frequency: 'Daily' },
-            { id: 't3', categoryId: 'health', title: '15 min non technical book read', duration: 15, frequency: 'Daily' },
-            { id: 't4', categoryId: 'health', title: '15 min financial audit', duration: 15, frequency: 'Daily' },
-            { id: 't5', categoryId: 'health', title: '15 min room clean', duration: 15, frequency: 'Daily' },
-            { id: 't6', categoryId: 'health', title: '15 min clean inbox (make summary)', duration: 15, frequency: 'Daily' },
-            { id: 't7', categoryId: 'health', title: '15 min clean tasks', duration: 15, frequency: 'Daily' },
-            // PhD
-            { id: 't8', categoryId: 'phd', title: '15 min stats study', duration: 15, frequency: 'Daily' },
-            { id: 't9', categoryId: 'phd', title: '15 min read or watch latest paper', duration: 15, frequency: 'Daily' },
-            { id: 't10', categoryId: 'phd', title: '15 min engg maths', duration: 15, frequency: 'Daily' },
-            { id: 't11', categoryId: 'phd', title: '15 min physics', duration: 15, frequency: 'Daily' },
-            { id: 't12', categoryId: 'phd', title: '15 min by hand coding (attention paper)', duration: 15, frequency: 'Daily' },
-            // MTech
-            { id: 't13', categoryId: 'mtech', title: '15 min prp', duration: 15, frequency: 'Daily' },
-            { id: 't14', categoryId: 'mtech', title: '15 min ml', duration: 15, frequency: 'Daily' },
-            { id: 't15', categoryId: 'mtech', title: '15 min ga', duration: 15, frequency: 'Daily' },
-            // Professor Direction
-            { id: 't16', categoryId: 'prof', title: '15 min ugc net pyq', duration: 15, frequency: 'Daily' },
-            { id: 't17', categoryId: 'prof', title: '15 min ugc subject videos', duration: 15, frequency: 'Daily' },
+            // Health (10 tasks)
+            { id: 't1', categoryId: 'health', title: '15 min exercises', duration: 15, frequency: 'daily', scheduledTime: '07:00', hidden: false, urgency: 7, importance: 9 },
+            { id: 't2', categoryId: 'health', title: '15 min meditation', duration: 15, frequency: 'daily', scheduledTime: '07:30', hidden: false, urgency: 6, importance: 9 },
+            { id: 't3', categoryId: 'health', title: '15 min breakfast', duration: 15, frequency: 'daily', scheduledTime: '08:30', hidden: false, urgency: 9, importance: 8 },
+            { id: 't4', categoryId: 'health', title: '15 min room clean', duration: 15, frequency: 'daily', scheduledTime: '09:00', hidden: false, urgency: 5, importance: 6 },
+            { id: 't5', categoryId: 'health', title: '15 min clean inbox (make summary)', duration: 15, frequency: 'daily', scheduledTime: '10:00', hidden: false, urgency: 6, importance: 6 },
+            { id: 't6', categoryId: 'health', title: '15 min clean tasks', duration: 15, frequency: 'daily', scheduledTime: '10:15', hidden: false, urgency: 6, importance: 7 },
+            { id: 't7', categoryId: 'health', title: '15 min lunch', duration: 15, frequency: 'daily', scheduledTime: '13:30', hidden: false, urgency: 9, importance: 8 },
+            { id: 't8', categoryId: 'health', title: '15 min financial audit', duration: 15, frequency: 'daily', scheduledTime: '18:30', hidden: false, urgency: 4, importance: 7 },
+            { id: 't9', categoryId: 'health', title: '15 min dinner', duration: 15, frequency: 'daily', scheduledTime: '20:30', hidden: false, urgency: 9, importance: 8 },
+            { id: 't10', categoryId: 'health', title: '15 min non technical book read', duration: 15, frequency: 'daily', scheduledTime: '22:30', hidden: false, urgency: 2, importance: 7 },
+            // MTech (3 tasks)
+            { id: 't11', categoryId: 'mtech', title: '15 min prp', duration: 15, frequency: 'daily', scheduledTime: '11:00', hidden: false, urgency: 9, importance: 10 },
+            { id: 't12', categoryId: 'mtech', title: '15 min ml', duration: 15, frequency: 'daily', scheduledTime: '11:30', hidden: false, urgency: 9, importance: 10 },
+            { id: 't13', categoryId: 'mtech', title: '15 min ga', duration: 15, frequency: 'daily', scheduledTime: '12:00', hidden: false, urgency: 8, importance: 9 },
+            // Phd (5 tasks)
+            { id: 't14', categoryId: 'phd', title: '15 min read or watch latest paper', duration: 15, frequency: 'daily', scheduledTime: '15:00', hidden: false, urgency: 7, importance: 9 },
+            { id: 't15', categoryId: 'phd', title: '15 min by hand coding (attention paper)', duration: 15, frequency: 'daily', scheduledTime: '15:30', hidden: false, urgency: 7, importance: 9 },
+            { id: 't16', categoryId: 'phd', title: '15 min stats study', duration: 15, frequency: 'daily', scheduledTime: '16:00', hidden: false, urgency: 6, importance: 8 },
+            { id: 't17', categoryId: 'phd', title: '15 min engg maths', duration: 15, frequency: 'daily', scheduledTime: '16:30', hidden: false, urgency: 5, importance: 8 },
+            { id: 't18', categoryId: 'phd', title: '15 min physics', duration: 15, frequency: 'daily', scheduledTime: '17:00', hidden: false, urgency: 3, importance: 6 },
+            // Professor Direction (2 tasks)
+            { id: 't19', categoryId: 'prof', title: '15 min ugc net pyq', duration: 15, frequency: 'daily', scheduledTime: '19:00', hidden: false, urgency: 8, importance: 8 },
+            { id: 't20', categoryId: 'prof', title: '15 min ugc subject videos', duration: 15, frequency: 'daily', scheduledTime: '19:30', hidden: false, urgency: 7, importance: 8 },
           ],
-          // logs: { "YYYY-MM-DD": ["t1", "t2"] }
           logs: {},
           settings: {
             theme: 'light',
-            soundMode: 'both', // 'both' | 'tone' | 'mute'
+            chimes: true,
+            voice: true,
+            focusSort: 'category', // 'category' | 'time' | 'priority'
           },
         };
       }
 
-      /* =====================================================================
-         2. STATE MANAGEMENT & PERSISTENCE
-      ===================================================================== */
-      let state = loadState();
-      let currentView = 'daily';
-      let selectedDate = formatDateKey(new Date());
-      let selectedCategoryFilter = 'all';
-      let weekOffset = 0; // 0 = current week
-      let monthOffset = 0; // 0 = current month
-      let monthlySelectedDay = null;
+      function normalizeState(rawObj) {
+        const def = getDefaultState();
+        if (!rawObj || typeof rawObj !== 'object') return def;
+
+        const categories = Array.isArray(rawObj.categories) && rawObj.categories.length > 0
+          ? rawObj.categories.map((c) => ({
+              id: String(c.id || 'cat_' + Math.random().toString(36).slice(2, 7)),
+              name: String(c.name || 'Category'),
+              color: (c.color && c.color.startsWith('#')) ? c.color : (NAMED_TO_HEX[c.color] || '#6366f1'),
+            }))
+          : def.categories;
+
+        const validCatIds = new Set(categories.map((c) => c.id));
+        const fallbackCat = categories[0].id;
+
+        const tasks = Array.isArray(rawObj.tasks)
+          ? rawObj.tasks.map((t) => ({
+              id: String(t.id || 't_' + Math.random().toString(36).slice(2, 8)),
+              title: String(t.title || 'Untitled Task'),
+              categoryId: validCatIds.has(t.categoryId) ? t.categoryId : fallbackCat,
+              duration: Math.max(1, Number(t.duration) || 15),
+              frequency: ['daily', 'weekly', 'monthly'].includes(String(t.frequency || '').toLowerCase())
+                ? String(t.frequency).toLowerCase()
+                : 'daily',
+              scheduledTime: typeof t.scheduledTime === 'string' ? t.scheduledTime : '',
+              hidden: Boolean(t.hidden),
+              urgency: clamp(Number(t.urgency !== undefined ? t.urgency : 5), 0, 10),
+              importance: clamp(Number(t.importance !== undefined ? t.importance : 5), 0, 10),
+            }))
+          : def.tasks;
+
+        const logs = rawObj.logs && typeof rawObj.logs === 'object' ? rawObj.logs : {};
+        const s = rawObj.settings || {};
+        const settings = {
+          theme: s.theme === 'dark' ? 'dark' : 'light',
+          chimes: s.chimes !== undefined ? Boolean(s.chimes) : (s.soundMode !== 'mute'),
+          voice: s.voice !== undefined ? Boolean(s.voice) : (s.soundMode !== 'mute' && s.soundMode !== 'tone'),
+          focusSort: ['category', 'time', 'priority'].includes(s.focusSort) ? s.focusSort : 'category',
+        };
+
+        return { categories, tasks, logs, settings };
+      }
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return getDefaultState();
-          const parsed = JSON.parse(raw);
-          if (!parsed.categories || !parsed.tasks || !parsed.logs) return getDefaultState();
-          return Object.assign(getDefaultState(), parsed);
-        } catch (err) {
-          console.error('Failed to load state:', err);
+          const rawV2 = localStorage.getItem(STORAGE_KEY);
+          if (rawV2) return normalizeState(JSON.parse(rawV2));
+          const rawV1 = localStorage.getItem(LEGACY_KEY);
+          if (rawV1) {
+            const migrated = normalizeState(JSON.parse(rawV1));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+          return getDefaultState();
+        } catch (e) {
+          console.error('State load error:', e);
           return getDefaultState();
         }
       }
@@ -666,14 +819,37 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error('Failed to save state:', err);
+        } catch (e) {
+          console.error('State save error:', e);
         }
       }
 
       /* =====================================================================
-         3. DATE UTILITIES
+         2. RUNTIME VARIABLES & HELPERS
       ===================================================================== */
+      let state = loadState();
+      let activeView = 'focus';
+      let selectedDate = formatDateKey(new Date());
+      let historySubTab = 'weekly'; // 'weekly' | 'monthly'
+      let weekOffset = 0;
+      let monthOffset = 0;
+      let monthlySelectedDay = null;
+      let matrixCatFilter = 'all';
+      let matrixSelectedTaskId = null;
+      let calActionTaskId = null;
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, isNaN(val) ? min : val));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
       function formatDateKey(date) {
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -694,10 +870,40 @@
 
       function getMondayOfWeek(offsetWeeks = 0) {
         const now = new Date();
-        const day = now.getDay(); // 0=Sun, 1=Mon...
+        const day = now.getDay();
         const diff = (day === 0 ? -6 : 1 - day) + offsetWeeks * 7;
-        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
-        return mon;
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+      }
+
+      function formatTime12(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return '';
+        const [hStr, mStr] = hhmm.split(':');
+        let h = parseInt(hStr, 10);
+        const m = mStr.padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+      }
+
+      function timeToMinutes(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return null;
+        const [h, m] = hhmm.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function calcPriorityScore(task) {
+        return task.importance * 1.05 + task.urgency;
+      }
+
+      function getQuadrantInfo(u, i) {
+        if (u > 5 && i > 5) return { label: 'Do First', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' };
+        if (u <= 5 && i > 5) return { label: 'Schedule', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' };
+        if (u > 5 && i <= 5) return { label: 'Delegate / Quick', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' };
+        return { label: 'Eliminate / Later', cls: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' };
+      }
+
+      function getCategory(catId) {
+        return state.categories.find((c) => c.id === catId) || state.categories[0] || { id: 'default', name: 'General', color: '#6366f1' };
       }
 
       function isTaskDone(dateKey, taskId) {
@@ -705,26 +911,15 @@
       }
 
       function toggleTaskDone(dateKey, taskId, forceState = null) {
-        if (!Array.isArray(state.logs[dateKey])) {
-          state.logs[dateKey] = [];
-        }
+        if (!Array.isArray(state.logs[dateKey])) state.logs[dateKey] = [];
         const idx = state.logs[dateKey].indexOf(taskId);
         const shouldBeDone = forceState !== null ? forceState : idx === -1;
-
-        if (shouldBeDone && idx === -1) {
-          state.logs[dateKey].push(taskId);
-        } else if (!shouldBeDone && idx !== -1) {
-          state.logs[dateKey].splice(idx, 1);
-        }
-        if (state.logs[dateKey].length === 0) {
-          delete state.logs[dateKey];
-        }
+        if (shouldBeDone && idx === -1) state.logs[dateKey].push(taskId);
+        else if (!shouldBeDone && idx !== -1) state.logs[dateKey].splice(idx, 1);
+        if (state.logs[dateKey].length === 0) delete state.logs[dateKey];
         saveState();
       }
 
-      /* =====================================================================
-         4. TOAST NOTIFICATIONS
-      ===================================================================== */
       function showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
@@ -734,36 +929,33 @@
           warn: 'bg-amber-500 text-white',
           error: 'bg-rose-600 text-white',
         };
-        toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 ${colors[type] || colors.info}`;
+        toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold ${colors[type] || colors.info}`;
         toast.textContent = message;
         container.appendChild(toast);
         setTimeout(() => {
           toast.style.opacity = '0';
           toast.style.transition = 'opacity 0.25s ease';
           setTimeout(() => toast.remove(), 260);
-        }, 3500);
+        }, 3200);
       }
 
       /* =====================================================================
-         5. WEB AUDIO API & WEB SPEECH API (TIMER CUES)
+         3. WEB AUDIO & WEB SPEECH (DRIFT-FREE TIMER)
       ===================================================================== */
       let audioCtx = null;
 
       function unlockAudio() {
         try {
           if (!audioCtx) {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (AudioContextClass) audioCtx = new AudioContextClass();
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
           }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-        } catch (e) {
-          console.warn('Audio unlock skipped:', e);
-        }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
       }
 
-      function playTone(freq = 587.33, duration = 0.25, delay = 0, gainPeak = 0.18) {
+      function playTone(freq, duration = 0.25, delay = 0, peak = 0.18) {
+        if (!state.settings.chimes) return;
         if (!audioCtx) unlockAudio();
         if (!audioCtx) return;
         try {
@@ -773,51 +965,42 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now);
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
           osc.stop(now + duration + 0.02);
-        } catch (e) {
-          console.warn('Tone error:', e);
-        }
+        } catch (e) {}
       }
 
       function playChime(type) {
-        if (state.settings.soundMode === 'mute') return;
+        if (!state.settings.chimes) return;
         if (type === 'single') {
-          playTone(587.33, 0.35, 0); // D5
+          playTone(587.33, 0.35, 0);
         } else if (type === 'double') {
-          playTone(587.33, 0.25, 0); // D5
-          playTone(783.99, 0.35, 0.22); // G5
+          playTone(587.33, 0.25, 0);
+          playTone(783.99, 0.35, 0.22);
         } else if (type === 'complete') {
-          // Celebratory 3-note chord arpeggio (C5 - E5 - G5 - C6)
-          playTone(523.25, 0.35, 0);
-          playTone(659.25, 0.35, 0.14);
-          playTone(783.99, 0.45, 0.28);
-          playTone(1046.5, 0.65, 0.42);
+          playTone(523.25, 0.3, 0);
+          playTone(659.25, 0.3, 0.13);
+          playTone(783.99, 0.4, 0.26);
+          playTone(1046.5, 0.65, 0.4);
         }
       }
 
       function speakCue(text) {
-        if (state.settings.soundMode !== 'both') return;
+        if (!state.settings.voice) return;
         try {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.rate = 1.0;
-            utter.pitch = 1.0;
-            window.speechSynthesis.speak(utter);
+            const u = new SpeechSynthesisUtterance(text);
+            u.rate = 1.0;
+            window.speechSynthesis.speak(u);
           }
-        } catch (e) {
-          console.warn('Speech error:', e);
-        }
+        } catch (e) {}
       }
 
-      /* =====================================================================
-         6. ACCURATE TIMESTAMP-BASED FOCUS TIMER
-      ===================================================================== */
       const timer = {
         taskId: null,
         taskTitle: 'Ready to Focus',
@@ -831,29 +1014,26 @@
         cue2Fired: false,
       };
 
-      const BAR_CIRCUMFERENCE = 2 * Math.PI * 18; // r=18
-      const MODAL_CIRCUMFERENCE = 2 * Math.PI * 98; // r=98
+      const BAR_CIRC = 2 * Math.PI * 18;
+      const MODAL_CIRC = 2 * Math.PI * 98;
 
       function formatMMSS(sec) {
         const s = Math.max(0, Math.ceil(sec));
-        const m = Math.floor(s / 60);
-        const rem = s % 60;
-        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       }
 
       function loadTaskIntoTimer(task, autoStart = true) {
         stopTimerInterval();
-        const cat = state.categories.find((c) => c.id === task.categoryId);
+        const cat = getCategory(task.categoryId);
         timer.taskId = task.id;
         timer.taskTitle = task.title;
-        timer.categoryName = cat ? cat.name : 'Focus Block';
+        timer.categoryName = cat.name;
         timer.totalSeconds = Math.max(1, task.duration) * 60;
         timer.remainingSeconds = timer.totalSeconds;
         timer.running = false;
         timer.endTimestamp = null;
         timer.cue1Fired = false;
         timer.cue2Fired = false;
-
         updateTimerUI();
         if (autoStart) {
           startTimer();
@@ -894,6 +1074,16 @@
         updateTimerUI();
       }
 
+      function addOneMinute() {
+        timer.totalSeconds += 60;
+        timer.remainingSeconds += 60;
+        if (timer.running && timer.endTimestamp) {
+          timer.endTimestamp += 60000;
+        }
+        updateTimerUI();
+        showToast('+1 minute added', 'info');
+      }
+
       function stopTimerInterval() {
         if (timer.intervalId) {
           clearInterval(timer.intervalId);
@@ -903,45 +1093,36 @@
 
       function tickTimer() {
         if (!timer.running) return;
-        const remaining = (timer.endTimestamp - Date.now()) / 1000;
-        timer.remainingSeconds = Math.max(0, remaining);
-
+        timer.remainingSeconds = Math.max(0, (timer.endTimestamp - Date.now()) / 1000);
         const elapsed = timer.totalSeconds - timer.remainingSeconds;
-        const is15Min = timer.totalSeconds === 15 * 60;
-        const cue1Threshold = is15Min ? 5 * 60 : timer.totalSeconds / 3;
-        const cue2Threshold = is15Min ? 10 * 60 : (timer.totalSeconds * 2) / 3;
+        const is15 = timer.totalSeconds === 15 * 60;
+        const cue1 = is15 ? 5 * 60 : timer.totalSeconds / 3;
+        const cue2 = is15 ? 10 * 60 : (timer.totalSeconds * 2) / 3;
 
-        // Cue 1: 5 min elapsed (or 1/3 elapsed)
-        if (!timer.cue1Fired && elapsed >= cue1Threshold && timer.remainingSeconds > 2) {
+        if (!timer.cue1Fired && elapsed >= cue1 && timer.remainingSeconds > 2) {
           timer.cue1Fired = true;
-          const doneMin = Math.round(cue1Threshold / 60);
-          const leftMin = Math.round((timer.totalSeconds - cue1Threshold) / 60);
-          const msg = is15Min
+          const msg = is15
             ? '5 minutes done, 10 minutes to go.'
-            : `${doneMin} minutes done, ${leftMin} minutes to go.`;
+            : `${Math.round(cue1 / 60)} minutes done, ${Math.round((timer.totalSeconds - cue1) / 60)} minutes to go.`;
           playChime('single');
           speakCue(msg);
           showToast(msg, 'info');
         }
 
-        // Cue 2: 10 min elapsed (or 2/3 elapsed)
-        if (!timer.cue2Fired && elapsed >= cue2Threshold && timer.remainingSeconds > 2) {
+        if (!timer.cue2Fired && elapsed >= cue2 && timer.remainingSeconds > 2) {
           timer.cue2Fired = true;
-          const leftMin = Math.max(1, Math.round((timer.totalSeconds - cue2Threshold) / 60));
-          const msg = is15Min
-            ? 'Now last 5 minutes, start wrapping up.'
-            : `Now last ${leftMin} minutes, start wrapping up.`;
+          const msg = is15
+            ? 'Now last 5 minutes, wrap it up.'
+            : `Now last ${Math.max(1, Math.round((timer.totalSeconds - cue2) / 60))} minutes, wrap it up.`;
           playChime('double');
           speakCue(msg);
           showToast(msg, 'warn');
         }
 
-        // Complete at 0:00
         if (timer.remainingSeconds <= 0) {
           completeTimerSession();
           return;
         }
-
         updateTimerUI();
       }
 
@@ -950,18 +1131,14 @@
         timer.running = false;
         timer.remainingSeconds = 0;
         timer.endTimestamp = null;
-
         const mins = Math.round(timer.totalSeconds / 60);
-        const msg = `${mins} minutes is over! Great job.`;
+        const msg = `${mins} minutes is over. Task complete!`;
         playChime('complete');
         speakCue(msg);
         showToast(msg, 'success');
-
-        // Auto-mark active task completed for today
         if (timer.taskId) {
-          const todayKey = formatDateKey(new Date());
-          toggleTaskDone(todayKey, timer.taskId, true);
-          renderAll();
+          toggleTaskDone(selectedDate, timer.taskId, true);
+          renderActiveView();
         }
         updateTimerUI();
       }
@@ -970,262 +1147,557 @@
         const display = formatMMSS(timer.remainingSeconds);
         const progress = timer.totalSeconds > 0 ? timer.remainingSeconds / timer.totalSeconds : 0;
 
-        // Update Sticky Bar
         document.getElementById('bar-timer-mini').textContent = display;
         document.getElementById('bar-task-title').textContent = timer.taskTitle;
         document.getElementById('bar-task-sub').textContent = timer.running
           ? `${timer.categoryName} • Running`
           : timer.remainingSeconds === 0
           ? `${timer.categoryName} • Completed!`
-          : `${timer.categoryName} • Paused / Ready`;
-
-        const barRing = document.getElementById('bar-progress-ring');
-        barRing.style.strokeDashoffset = BAR_CIRCUMFERENCE * (1 - progress);
-
-        const dot = document.getElementById('bar-status-dot');
-        dot.className = `w-2 h-2 rounded-full ${
+          : `${timer.categoryName} • Ready`;
+        document.getElementById('bar-progress-ring').style.strokeDashoffset = BAR_CIRC * (1 - progress);
+        document.getElementById('bar-status-dot').className = `w-2 h-2 rounded-full ${
           timer.running ? 'bg-emerald-500 animate-pulse' : timer.remainingSeconds === 0 ? 'bg-indigo-500' : 'bg-slate-400'
         }`;
+        const label = timer.running ? 'Pause' : timer.remainingSeconds < timer.totalSeconds && timer.remainingSeconds > 0 ? 'Resume' : 'Start';
+        document.getElementById('bar-btn-toggle').textContent = label;
 
-        const barToggle = document.getElementById('bar-btn-toggle');
-        barToggle.textContent = timer.running ? 'Pause' : timer.remainingSeconds < timer.totalSeconds && timer.remainingSeconds > 0 ? 'Resume' : 'Start';
-
-        // Update Modal
         document.getElementById('modal-timer-cat').textContent = timer.categoryName;
         document.getElementById('modal-timer-title').textContent = timer.taskTitle;
         document.getElementById('modal-timer-display').textContent = display;
-        document.getElementById('modal-timer-phase').textContent = timer.running
-          ? 'Stay focused...'
-          : timer.remainingSeconds === 0
-          ? 'Session Complete!'
-          : 'Paused / Ready';
-
-        const modalRing = document.getElementById('modal-progress-ring');
-        modalRing.style.strokeDashoffset = MODAL_CIRCUMFERENCE * (1 - progress);
-
-        const modalToggle = document.getElementById('modal-btn-toggle');
-        modalToggle.textContent = timer.running ? 'Pause' : timer.remainingSeconds < timer.totalSeconds && timer.remainingSeconds > 0 ? 'Resume' : 'Start';
-
-        // Update document title when running
+        document.getElementById('modal-timer-phase').textContent = timer.running ? 'Stay focused...' : timer.remainingSeconds === 0 ? 'Task Complete!' : 'Paused / Ready';
+        document.getElementById('modal-progress-ring').style.strokeDashoffset = MODAL_CIRC * (1 - progress);
+        document.getElementById('modal-btn-toggle').textContent = label;
         document.title = timer.running ? `(${display}) ${timer.taskTitle} — Focus15` : 'Focus15 — Micro-Block Tracker';
       }
 
       /* =====================================================================
-         7. RENDERING: DAILY VIEW
+         4. VIEW 1: FOCUS (DAILY DASHBOARD)
       ===================================================================== */
-      function renderDailyView() {
+      function renderFocusView() {
         const todayKey = formatDateKey(new Date());
         const dObj = parseDateKey(selectedDate);
         const label =
-          selectedDate === todayKey
-            ? 'Today'
-            : selectedDate === addDays(todayKey, -1)
-            ? 'Yesterday'
-            : selectedDate === addDays(todayKey, 1)
-            ? 'Tomorrow'
-            : dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+          selectedDate === todayKey ? 'Today'
+          : selectedDate === addDays(todayKey, -1) ? 'Yesterday'
+          : selectedDate === addDays(todayKey, 1) ? 'Tomorrow'
+          : dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
-        document.getElementById('daily-date-label').textContent = label;
-        document.getElementById('daily-date-sub').textContent = dObj.toLocaleDateString(undefined, {
-          weekday: 'long',
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric',
+        document.getElementById('focus-date-label').textContent = label;
+        document.getElementById('focus-date-sub').textContent = dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('focus-date-picker').value = selectedDate;
+
+        // Sort button states
+        document.querySelectorAll('.sort-btn').forEach((btn) => {
+          const active = btn.dataset.sort === state.settings.focusSort;
+          btn.className = `sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            active
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+          }`;
         });
 
-        // Summary stats
-        const totalTasks = state.tasks.length;
-        let completedCount = 0;
-        let loggedMinutes = 0;
-        state.tasks.forEach((t) => {
-          if (isTaskDone(selectedDate, t.id)) {
-            completedCount++;
-            loggedMinutes += t.duration;
-          }
-        });
-        const pct = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
-        document.getElementById('daily-completed-count').textContent = `${completedCount} / ${totalTasks}`;
-        document.getElementById('daily-minutes-logged').textContent = `${loggedMinutes} min`;
-        document.getElementById('daily-percent-label').textContent = `${pct}% completed`;
-        document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+        const visibleTasks = state.tasks.filter((t) => !t.hidden);
+        const hiddenCount = state.tasks.length - visibleTasks.length;
 
-        // Mini category bars
-        const miniBars = document.getElementById('daily-category-mini-bars');
+        // Hidden banner
+        const hiddenBanner = document.getElementById('focus-hidden-banner');
+        if (hiddenCount > 0) {
+          hiddenBanner.classList.remove('hidden');
+          document.getElementById('focus-hidden-text').textContent = `${hiddenCount} task${hiddenCount > 1 ? 's are' : ' is'} hidden from Focus Dashboard.`;
+        } else {
+          hiddenBanner.classList.add('hidden');
+        }
+
+        // Minutes Captured & Assigned
+        const assignedMins = visibleTasks.reduce((sum, t) => sum + t.duration, 0);
+        const completedTasks = visibleTasks.filter((t) => isTaskDone(selectedDate, t.id));
+        const capturedMins = completedTasks.reduce((sum, t) => sum + t.duration, 0);
+        const pct = assignedMins > 0 ? Math.round((capturedMins / assignedMins) * 100) : 0;
+
+        const hrs = Math.floor(assignedMins / 60);
+        const remMins = assignedMins % 60;
+
+        document.getElementById('focus-minutes-captured').textContent = `${capturedMins} / ${assignedMins} min`;
+        document.getElementById('focus-hours-assigned').textContent = `(${hrs}h ${remMins}m assigned)`;
+        document.getElementById('focus-task-count').textContent = `${completedTasks.length} / ${visibleTasks.length} tasks`;
+        document.getElementById('focus-percent-label').textContent = `${pct}% completed`;
+        document.getElementById('focus-progress-bar').style.width = `${pct}%`;
+
+        // Mini Category Bars
+        const miniBars = document.getElementById('focus-mini-bars');
         miniBars.innerHTML = '';
         state.categories.forEach((cat) => {
-          const catTasks = state.tasks.filter((t) => t.categoryId === cat.id);
-          const done = catTasks.filter((t) => isTaskDone(selectedDate, t.id)).length;
-          const catPct = catTasks.length > 0 ? Math.round((done / catTasks.length) * 100) : 0;
-          const style = COLOR_STYLES[cat.color] || COLOR_STYLES.indigo;
+          const catTasks = visibleTasks.filter((t) => t.categoryId === cat.id);
+          if (catTasks.length === 0) return;
+          const doneMins = catTasks.filter((t) => isTaskDone(selectedDate, t.id)).reduce((s, t) => s + t.duration, 0);
+          const totalMins = catTasks.reduce((s, t) => s + t.duration, 0);
+          const cPct = totalMins > 0 ? Math.round((doneMins / totalMins) * 100) : 0;
           const div = document.createElement('div');
           div.className = 'space-y-1';
           div.innerHTML = `
             <div class="flex items-center justify-between text-[11px] font-semibold">
-              <span class="truncate pr-1 text-slate-600 dark:text-slate-300">${escapeHtml(cat.name)}</span>
-              <span class="text-slate-400">${done}/${catTasks.length}</span>
+              <span class="truncate pr-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${cat.color}"></span>
+                <span class="truncate">${escapeHtml(cat.name)}</span>
+              </span>
+              <span class="text-slate-400 flex-shrink-0">${doneMins}/${totalMins}m</span>
             </div>
             <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full ${style.bar} rounded-full transition-all duration-300" style="width:${catPct}%"></div>
+              <div class="h-full rounded-full transition-all duration-300" style="width:${cPct}%; background:${cat.color}"></div>
             </div>
           `;
           miniBars.appendChild(div);
         });
 
-        // Filter Pills
-        const pillsEl = document.getElementById('daily-filter-pills');
+        // Render Tasks based on Sort Mode
+        const container = document.getElementById('focus-tasks-container');
+        container.innerHTML = '';
+
+        if (visibleTasks.length === 0) {
+          container.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-500">No visible tasks. Go to <strong>Manage</strong> to unhide or add tasks.</div>`;
+          return;
+        }
+
+        const sortMode = state.settings.focusSort;
+
+        if (sortMode === 'category') {
+          state.categories.forEach((cat) => {
+            const catTasks = visibleTasks.filter((t) => t.categoryId === cat.id);
+            if (catTasks.length === 0) return;
+            const doneMins = catTasks.filter((t) => isTaskDone(selectedDate, t.id)).reduce((s, t) => s + t.duration, 0);
+            const totalMins = catTasks.reduce((s, t) => s + t.duration, 0);
+
+            const card = document.createElement('div');
+            card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden';
+            card.innerHTML = `
+              <div class="px-4 sm:px-5 py-3 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full" style="background:${cat.color}"></span>
+                  <h3 class="text-sm font-bold">${escapeHtml(cat.name)}</h3>
+                </div>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${doneMins} / ${totalMins} min</span>
+              </div>
+            `;
+            const list = document.createElement('div');
+            list.className = 'divide-y divide-slate-100 dark:divide-slate-800/80';
+            catTasks.forEach((task) => list.appendChild(createFocusTaskRow(task, false)));
+            card.appendChild(list);
+            container.appendChild(card);
+          });
+        } else {
+          const sorted = [...visibleTasks];
+          if (sortMode === 'time') {
+            sorted.sort((a, b) => {
+              const ta = timeToMinutes(a.scheduledTime);
+              const tb = timeToMinutes(b.scheduledTime);
+              if (ta === null && tb === null) return 0;
+              if (ta === null) return 1;
+              if (tb === null) return -1;
+              return ta - tb;
+            });
+          } else if (sortMode === 'priority') {
+            sorted.sort((a, b) => calcPriorityScore(b) - calcPriorityScore(a));
+          }
+
+          const card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-100 dark:divide-slate-800/80';
+          sorted.forEach((task) => card.appendChild(createFocusTaskRow(task, true)));
+          container.appendChild(card);
+        }
+      }
+
+      function createFocusTaskRow(task, showCatBadge) {
+        const done = isTaskDone(selectedDate, task.id);
+        const cat = getCategory(task.categoryId);
+        const score = calcPriorityScore(task).toFixed(1);
+        const row = document.createElement('div');
+        row.className = 'px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+        const cb = document.createElement('button');
+        cb.type = 'button';
+        cb.className = `w-6 h-6 rounded-lg border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+          done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'
+        }`;
+        cb.innerHTML = done ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : '';
+        cb.addEventListener('click', () => {
+          toggleTaskDone(selectedDate, task.id);
+          renderFocusView();
+        });
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+        info.innerHTML = `
+          <div class="text-sm font-semibold truncate ${done ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${escapeHtml(task.title)}</div>
+          <div class="flex items-center flex-wrap gap-1.5 mt-1">
+            ${showCatBadge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${cat.color}">${escapeHtml(cat.name)}</span>` : ''}
+            ${task.scheduledTime ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${formatTime12(task.scheduledTime)}</span>` : ''}
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${task.duration}m</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">P${score} · U:${task.urgency} I:${task.importance}</span>
+          </div>
+        `;
+
+        left.appendChild(cb);
+        left.appendChild(info);
+
+        const btnStart = document.createElement('button');
+        btnStart.type = 'button';
+        btnStart.className = 'flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 dark:text-indigo-300 text-xs font-semibold flex-shrink-0 transition-colors';
+        btnStart.innerHTML = `<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span class="hidden sm:inline">Start</span>`;
+        btnStart.addEventListener('click', () => loadTaskIntoTimer(task, true));
+
+        row.appendChild(left);
+        row.appendChild(btnStart);
+        return row;
+      }
+
+      /* =====================================================================
+         5. VIEW 2: CALENDAR (DAY TIMELINE VIEW)
+      ===================================================================== */
+      const CAL_START_HOUR = 5; // 05:00
+      const CAL_END_HOUR = 24;  // 24:00
+      const PX_PER_HOUR = 84;   // 1.4px per minute -> 15 min = 21px (min-height 26px)
+
+      function renderCalendarView() {
+        const todayKey = formatDateKey(new Date());
+        const dObj = parseDateKey(selectedDate);
+        document.getElementById('cal-date-label').textContent = selectedDate === todayKey ? 'Today' : dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        document.getElementById('cal-date-sub').textContent = dObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+        const visibleTasks = state.tasks.filter((t) => !t.hidden);
+        const scheduled = visibleTasks.filter((t) => timeToMinutes(t.scheduledTime) !== null);
+        const unscheduled = visibleTasks.filter((t) => timeToMinutes(t.scheduledTime) === null);
+
+        // Unscheduled bar
+        const unWrap = document.getElementById('cal-unscheduled-wrap');
+        const unList = document.getElementById('cal-unscheduled-list');
+        if (unscheduled.length > 0) {
+          unWrap.classList.remove('hidden');
+          unList.innerHTML = '';
+          unscheduled.forEach((task) => {
+            const cat = getCategory(task.categoryId);
+            const chip = document.createElement('div');
+            chip.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs';
+            chip.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span><span class="font-semibold">${escapeHtml(task.title)}</span>`;
+            const timeIn = document.createElement('input');
+            timeIn.type = 'time';
+            timeIn.className = 'px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]';
+            timeIn.addEventListener('change', (e) => {
+              task.scheduledTime = e.target.value;
+              saveState();
+              renderCalendarView();
+            });
+            chip.appendChild(timeIn);
+            unList.appendChild(chip);
+          });
+        } else {
+          unWrap.classList.add('hidden');
+        }
+
+        // Build Timeline Grid
+        const grid = document.getElementById('cal-timeline-grid');
+        const totalHours = CAL_END_HOUR - CAL_START_HOUR;
+        grid.style.height = `${totalHours * PX_PER_HOUR}px`;
+        grid.innerHTML = '';
+
+        for (let h = CAL_START_HOUR; h <= CAL_END_HOUR; h++) {
+          const top = (h - CAL_START_HOUR) * PX_PER_HOUR;
+          const line = document.createElement('div');
+          line.className = 'absolute left-0 right-0 border-t border-slate-200/80 dark:border-slate-800';
+          line.style.top = `${top}px`;
+
+          const lbl = document.createElement('span');
+          lbl.className = 'absolute -left-14 sm:-left-16 -top-2.5 text-[10px] sm:text-[11px] font-semibold text-slate-400 tabular-nums w-12 text-right';
+          lbl.textContent = h === 24 ? '12:00 AM' : formatTime12(`${String(h).padStart(2, '0')}:00`);
+          line.appendChild(lbl);
+          grid.appendChild(line);
+        }
+
+        // Live current time indicator
+        if (selectedDate === todayKey) {
+          const now = new Date();
+          const nowMins = now.getHours() * 60 + now.getMinutes();
+          if (nowMins >= CAL_START_HOUR * 60 && nowMins <= CAL_END_HOUR * 60) {
+            const topPx = ((nowMins - CAL_START_HOUR * 60) / 60) * PX_PER_HOUR;
+            const nowLine = document.createElement('div');
+            nowLine.id = 'cal-now-line';
+            nowLine.className = 'absolute left-0 right-0 z-20 flex items-center pointer-events-none';
+            nowLine.style.top = `${topPx}px`;
+            nowLine.innerHTML = `<div class="w-2.5 h-2.5 rounded-full bg-rose-500 -ml-1.5"></div><div class="flex-1 h-0.5 bg-rose-500"></div>`;
+            grid.appendChild(nowLine);
+          }
+        }
+
+        // Compute side-by-side columns for overlapping tasks
+        const items = scheduled
+          .map((t) => {
+            const start = Math.max(CAL_START_HOUR * 60, timeToMinutes(t.scheduledTime));
+            const end = start + Math.max(15, t.duration);
+            return { task: t, start, end, col: 0, totalCols: 1 };
+          })
+          .sort((a, b) => a.start - b.start || b.end - a.end);
+
+        // Greedy column assignment
+        const clusters = [];
+        let activeCluster = [];
+        let clusterEnd = -1;
+        items.forEach((item) => {
+          if (activeCluster.length === 0 || item.start < clusterEnd) {
+            activeCluster.push(item);
+            clusterEnd = Math.max(clusterEnd, item.end);
+          } else {
+            clusters.push(activeCluster);
+            activeCluster = [item];
+            clusterEnd = item.end;
+          }
+        });
+        if (activeCluster.length > 0) clusters.push(activeCluster);
+
+        clusters.forEach((cluster) => {
+          const colEnds = [];
+          cluster.forEach((item) => {
+            let placed = false;
+            for (let c = 0; c < colEnds.length; c++) {
+              if (colEnds[c] <= item.start) {
+                item.col = c;
+                colEnds[c] = item.end;
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) {
+              item.col = colEnds.length;
+              colEnds.push(item.end);
+            }
+          });
+          cluster.forEach((item) => (item.totalCols = colEnds.length));
+        });
+
+        // Render blocks
+        items.forEach((item) => {
+          const { task, start, col, totalCols } = item;
+          const cat = getCategory(task.categoryId);
+          const done = isTaskDone(selectedDate, task.id);
+          const topPx = ((start - CAL_START_HOUR * 60) / 60) * PX_PER_HOUR;
+          const heightPx = Math.max(28, (task.duration / 60) * PX_PER_HOUR);
+          const widthPct = 100 / totalCols;
+          const leftPct = col * widthPct;
+
+          const block = document.createElement('button');
+          block.type = 'button';
+          block.className = `absolute z-10 rounded-xl px-2.5 py-1 text-left text-white shadow-sm hover:brightness-110 transition-all overflow-hidden flex items-center justify-between gap-2 ${done ? 'opacity-60' : ''}`;
+          block.style.top = `${topPx}px`;
+          block.style.height = `${heightPx}px`;
+          block.style.left = `calc(${leftPct}% + 2px)`;
+          block.style.width = `calc(${widthPct}% - 4px)`;
+          block.style.backgroundColor = cat.color;
+
+          block.innerHTML = `
+            <div class="min-w-0 flex items-center gap-1.5">
+              ${done ? `<span class="text-[11px] font-bold">✓</span>` : ''}
+              <span class="text-xs font-bold truncate ${done ? 'line-through' : ''}">${escapeHtml(task.title)}</span>
+            </div>
+            <span class="text-[10px] font-semibold opacity-90 flex-shrink-0">${formatTime12(task.scheduledTime)}</span>
+          `;
+          block.addEventListener('click', () => openCalActionModal(task));
+          grid.appendChild(block);
+        });
+      }
+
+      function openCalActionModal(task) {
+        calActionTaskId = task.id;
+        const cat = getCategory(task.categoryId);
+        const done = isTaskDone(selectedDate, task.id);
+        const badge = document.getElementById('cal-act-cat');
+        badge.textContent = cat.name;
+        badge.style.backgroundColor = cat.color;
+        document.getElementById('cal-act-title').textContent = task.title;
+        document.getElementById('cal-act-time').value = task.scheduledTime || '';
+        document.getElementById('cal-act-toggle-done').textContent = done ? 'Mark Undone' : 'Mark Done';
+        const m = document.getElementById('modal-cal-action');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeCalActionModal() {
+        const m = document.getElementById('modal-cal-action');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      /* =====================================================================
+         6. VIEW 3: INTERACTIVE EISENHOWER MATRIX (0-10 x 0-10)
+      ===================================================================== */
+      function initMatrixAxes() {
+        const xTicks = document.getElementById('matrix-x-ticks');
+        const yTicks = document.getElementById('matrix-y-ticks');
+        const gridlines = document.getElementById('matrix-gridlines');
+
+        xTicks.innerHTML = '';
+        yTicks.innerHTML = '';
+        gridlines.innerHTML = '';
+
+        for (let i = 0; i <= 10; i++) {
+          const xt = document.createElement('span');
+          xt.textContent = i;
+          xTicks.appendChild(xt);
+
+          const yt = document.createElement('span');
+          yt.textContent = 10 - i;
+          yTicks.appendChild(yt);
+
+          if (i > 0 && i < 10 && i !== 5) {
+            const vLine = document.createElement('div');
+            vLine.className = 'absolute top-0 bottom-0 border-l border-slate-300/35 dark:border-slate-700/35';
+            vLine.style.left = `${i * 10}%`;
+            gridlines.appendChild(vLine);
+
+            const hLine = document.createElement('div');
+            hLine.className = 'absolute left-0 right-0 border-t border-slate-300/35 dark:border-slate-700/35';
+            hLine.style.top = `${i * 10}%`;
+            gridlines.appendChild(hLine);
+          }
+        }
+      }
+
+      function renderMatrixView() {
+        // Category filter pills
+        const pillsEl = document.getElementById('matrix-filter-pills');
         pillsEl.innerHTML = '';
         const allPills = [{ id: 'all', name: 'All Categories' }, ...state.categories];
         allPills.forEach((p) => {
-          const active = selectedCategoryFilter === p.id;
+          const active = matrixCatFilter === p.id;
           const btn = document.createElement('button');
-          btn.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+          btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
             active
-              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
-              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
           }`;
           btn.textContent = p.name;
           btn.addEventListener('click', () => {
-            selectedCategoryFilter = p.id;
-            renderDailyView();
+            matrixCatFilter = p.id;
+            renderMatrixView();
           });
           pillsEl.appendChild(btn);
         });
 
-        // Category Cards
-        const container = document.getElementById('daily-categories-container');
-        container.innerHTML = '';
-
-        const visibleCategories =
-          selectedCategoryFilter === 'all'
-            ? state.categories
-            : state.categories.filter((c) => c.id === selectedCategoryFilter);
-
-        visibleCategories.forEach((cat) => {
-          const catTasks = state.tasks.filter((t) => t.categoryId === cat.id);
-          const doneCount = catTasks.filter((t) => isTaskDone(selectedDate, t.id)).length;
-          const style = COLOR_STYLES[cat.color] || COLOR_STYLES.indigo;
-
-          const card = document.createElement('div');
-          card.className = `bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden`;
-
-          // Card Header
-          const header = document.createElement('button');
-          header.type = 'button';
-          header.className = 'w-full px-4 sm:px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors';
-          header.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <span class="w-3 h-3 rounded-full ${style.dot}"></span>
-              <h3 class="text-sm sm:text-base font-bold">${escapeHtml(cat.name)}</h3>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${style.badge}">${doneCount} / ${catTasks.length}</span>
-            </div>
-            <svg class="w-4 h-4 text-slate-400 transition-transform ${cat.collapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          `;
-          header.addEventListener('click', () => {
-            cat.collapsed = !cat.collapsed;
-            saveState();
-            renderDailyView();
-          });
-          card.appendChild(header);
-
-          // Task List
-          if (!cat.collapsed) {
-            const list = document.createElement('div');
-            list.className = 'divide-y divide-slate-100 dark:divide-slate-800/80 border-t border-slate-100 dark:border-slate-800';
-
-            if (catTasks.length === 0) {
-              list.innerHTML = `<div class="px-5 py-4 text-xs text-slate-400">No tasks in this category yet.</div>`;
-            } else {
-              catTasks.forEach((task) => {
-                const done = isTaskDone(selectedDate, task.id);
-                const row = document.createElement('div');
-                row.className = `px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors`;
-
-                // Left: Checkbox + Title + Badges
-                const left = document.createElement('div');
-                left.className = 'flex items-center gap-3 min-w-0 flex-1';
-
-                const cb = document.createElement('button');
-                cb.type = 'button';
-                cb.setAttribute('aria-label', `Mark ${task.title} complete`);
-                cb.className = `w-6 h-6 rounded-lg border-2 flex-shrink-0 flex items-center justify-center transition-all ${
-                  done
-                    ? 'bg-emerald-500 border-emerald-500 text-white'
-                    : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'
-                }`;
-                cb.innerHTML = done
-                  ? `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
-                  : '';
-                cb.addEventListener('click', () => {
-                  toggleTaskDone(selectedDate, task.id);
-                  renderAll();
-                });
-
-                const info = document.createElement('div');
-                info.className = 'min-w-0 flex-1';
-                info.innerHTML = `
-                  <div class="text-sm font-semibold truncate ${done ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${escapeHtml(task.title)}</div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${task.duration}m</span>
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${task.frequency}</span>
-                  </div>
-                `;
-
-                left.appendChild(cb);
-                left.appendChild(info);
-
-                // Right: Start Timer + Edit + Delete
-                const right = document.createElement('div');
-                right.className = 'flex items-center gap-1.5 flex-shrink-0';
-
-                const btnPlay = document.createElement('button');
-                btnPlay.type = 'button';
-                btnPlay.className = 'flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/70 dark:text-indigo-300 text-xs font-semibold transition-colors';
-                btnPlay.innerHTML = `
-                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  <span class="hidden sm:inline">Start</span>
-                `;
-                btnPlay.title = 'Start Focus Timer';
-                btnPlay.addEventListener('click', () => loadTaskIntoTimer(task, true));
-
-                const btnEdit = document.createElement('button');
-                btnEdit.type = 'button';
-                btnEdit.className = 'p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
-                btnEdit.title = 'Edit Task';
-                btnEdit.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`;
-                btnEdit.addEventListener('click', () => openTaskModal(task));
-
-                const btnDel = document.createElement('button');
-                btnDel.type = 'button';
-                btnDel.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors';
-                btnDel.title = 'Delete Task';
-                btnDel.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
-                btnDel.addEventListener('click', () => {
-                  state.tasks = state.tasks.filter((x) => x.id !== task.id);
-                  saveState();
-                  showToast(`Deleted "${task.title}"`, 'info');
-                  renderAll();
-                });
-
-                right.appendChild(btnPlay);
-                right.appendChild(btnEdit);
-                right.appendChild(btnDel);
-
-                row.appendChild(left);
-                row.appendChild(right);
-                list.appendChild(row);
-              });
-            }
-            card.appendChild(list);
-          }
-
-          container.appendChild(card);
+        const showHidden = document.getElementById('matrix-show-hidden').checked;
+        const tasks = state.tasks.filter((t) => {
+          if (!showHidden && t.hidden) return false;
+          if (matrixCatFilter !== 'all' && t.categoryId !== matrixCatFilter) return false;
+          return true;
         });
+
+        const layer = document.getElementById('matrix-chips-layer');
+        layer.innerHTML = '';
+
+        tasks.forEach((task) => {
+          const cat = getCategory(task.categoryId);
+          const isSelected = matrixSelectedTaskId === task.id;
+          const chip = document.createElement('div');
+          chip.className = `matrix-chip absolute -translate-x-1/2 -translate-y-1/2 px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-white shadow-md whitespace-nowrap max-w-[140px] truncate transition-shadow ${
+            isSelected ? 'ring-2 ring-slate-900 dark:ring-white z-30 scale-105' : 'z-10 hover:z-20'
+          } ${task.hidden ? 'opacity-50' : ''}`;
+          chip.style.left = `${(task.urgency / 10) * 100}%`;
+          chip.style.top = `${(1 - task.importance / 10) * 100}%`;
+          chip.style.backgroundColor = cat.color;
+          chip.textContent = task.title.replace(/^15\s*min\s*/i, '');
+          chip.title = `${task.title} (U:${task.urgency}, I:${task.importance})`;
+
+          // Pointer Events for smooth free dragging on mouse & touch
+          chip.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            chip.setPointerCapture(e.pointerId);
+            matrixSelectedTaskId = task.id;
+            renderMatrixInspector();
+
+            const gridRect = document.getElementById('matrix-grid').getBoundingClientRect();
+            const readout = document.getElementById('matrix-drag-readout');
+            readout.classList.remove('hidden');
+            readout.textContent = `U: ${task.urgency.toFixed(1)} · I: ${task.importance.toFixed(1)}`;
+
+            const onMove = (ev) => {
+              const xRatio = clamp((ev.clientX - gridRect.left) / gridRect.width, 0, 1);
+              const yRatio = clamp((ev.clientY - gridRect.top) / gridRect.height, 0, 1);
+              const newU = Math.round(xRatio * 20) / 2; // 0.5 increments
+              const newI = Math.round((1 - yRatio) * 20) / 2;
+
+              task.urgency = newU;
+              task.importance = newI;
+              chip.style.left = `${(newU / 10) * 100}%`;
+              chip.style.top = `${(1 - newI / 10) * 100}%`;
+              readout.textContent = `U: ${newU.toFixed(1)} · I: ${newI.toFixed(1)}`;
+              renderMatrixInspector();
+            };
+
+            const onUp = (ev) => {
+              chip.releasePointerCapture(ev.pointerId);
+              chip.removeEventListener('pointermove', onMove);
+              chip.removeEventListener('pointerup', onUp);
+              chip.removeEventListener('pointercancel', onUp);
+              readout.classList.add('hidden');
+              saveState();
+              renderMatrixView();
+            };
+
+            chip.addEventListener('pointermove', onMove);
+            chip.addEventListener('pointerup', onUp);
+            chip.addEventListener('pointercancel', onUp);
+          });
+
+          layer.appendChild(chip);
+        });
+
+        renderMatrixInspector();
+      }
+
+      function renderMatrixInspector() {
+        const empty = document.getElementById('matrix-inspector-empty');
+        const content = document.getElementById('matrix-inspector-content');
+        const task = state.tasks.find((t) => t.id === matrixSelectedTaskId);
+        if (!task) {
+          empty.classList.remove('hidden');
+          content.classList.add('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        content.classList.remove('hidden');
+
+        const cat = getCategory(task.categoryId);
+        const q = getQuadrantInfo(task.urgency, task.importance);
+        document.getElementById('insp-cat-dot').style.backgroundColor = cat.color;
+        document.getElementById('insp-title').textContent = task.title;
+        const qEl = document.getElementById('insp-quadrant');
+        qEl.textContent = q.label;
+        qEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${q.cls}`;
+        document.getElementById('insp-score').textContent = `Score: ${calcPriorityScore(task).toFixed(1)}`;
+
+        document.getElementById('insp-urgency').value = task.urgency;
+        document.getElementById('insp-urgency-val').textContent = task.urgency.toFixed(1);
+        document.getElementById('insp-importance').value = task.importance;
+        document.getElementById('insp-importance-val').textContent = task.importance.toFixed(1);
       }
 
       /* =====================================================================
-         8. RENDERING: WEEKLY VIEW
+         7. VIEW 4: WEEKLY & MONTHLY HISTORY
       ===================================================================== */
-      function renderWeeklyView() {
+      function renderHistoryView() {
+        const isW = historySubTab === 'weekly';
+        document.getElementById('panel-weekly').classList.toggle('hidden', !isW);
+        document.getElementById('panel-monthly').classList.toggle('hidden', isW);
+        document.getElementById('subtab-weekly').className = `px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          isW ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
+        }`;
+        document.getElementById('subtab-monthly').className = `px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          !isW ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
+        }`;
+        if (isW) renderWeeklyPanel();
+        else renderMonthlyPanel();
+      }
+
+      function renderWeeklyPanel() {
         const mon = getMondayOfWeek(weekOffset);
         const days = [];
         for (let i = 0; i < 7; i++) {
@@ -1238,86 +1710,42 @@
           });
         }
 
-        const startStr = days[0].date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        const endStr = days[6].date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-        document.getElementById('weekly-range-label').textContent = `${startStr} – ${endStr}`;
+        document.getElementById('weekly-range-label').textContent = `${days[0].date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${days[6].date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
         document.getElementById('weekly-sub-label').textContent = weekOffset === 0 ? 'Current Week' : weekOffset < 0 ? `${Math.abs(weekOffset)} week(s) ago` : `In ${weekOffset} week(s)`;
 
-        // Totals
+        const visibleTasks = state.tasks.filter((t) => !t.hidden);
         let totalChecks = 0;
         let totalMinutes = 0;
-        const possibleChecks = state.tasks.length * 7;
+        const dailyMins = days.map(() => 0);
 
-        state.tasks.forEach((t) => {
-          days.forEach((d) => {
+        visibleTasks.forEach((t) => {
+          days.forEach((d, idx) => {
             if (isTaskDone(d.key, t.id)) {
               totalChecks++;
               totalMinutes += t.duration;
+              dailyMins[idx] += t.duration;
             }
           });
         });
 
-        const pct = possibleChecks > 0 ? Math.round((totalChecks / possibleChecks) * 100) : 0;
+        const possible = visibleTasks.length * 7;
         document.getElementById('weekly-total-minutes').textContent = `${totalMinutes} min`;
-        document.getElementById('weekly-completion-pct').textContent = `${pct}%`;
+        document.getElementById('weekly-completion-pct').textContent = `${possible > 0 ? Math.round((totalChecks / possible) * 100) : 0}%`;
 
-        // Weekly-frequency tasks highlight
-        const weeklyTasks = state.tasks.filter((t) => t.frequency === 'Weekly');
-        const freqSec = document.getElementById('weekly-freq-section');
-        const freqList = document.getElementById('weekly-freq-list');
-        if (weeklyTasks.length > 0) {
-          freqSec.classList.remove('hidden');
-          freqList.innerHTML = '';
-          weeklyTasks.forEach((t) => {
-            const doneThisWeek = days.some((d) => isTaskDone(d.key, t.id));
-            const div = document.createElement('div');
-            div.className = `flex items-center justify-between p-3 rounded-xl border ${
-              doneThisWeek
-                ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800'
-                : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'
-            }`;
-            div.innerHTML = `
-              <div class="text-xs font-semibold truncate pr-2">${escapeHtml(t.title)}</div>
-              <span class="text-[11px] font-bold ${doneThisWeek ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${doneThisWeek ? 'Done' : 'Pending'}</span>
-            `;
-            freqList.appendChild(div);
-          });
-        } else {
-          freqSec.classList.add('hidden');
-        }
-
-        // Matrix Header
         const todayKey = formatDateKey(new Date());
         const head = document.getElementById('weekly-matrix-head');
-        head.innerHTML = `<th class="py-3 px-4 font-semibold">Task</th>`;
+        head.innerHTML = `<th class="py-3 px-4 font-semibold">Visible Task</th>`;
         days.forEach((d) => {
-          const isToday = d.key === todayKey;
-          head.innerHTML += `
-            <th class="py-3 px-2 text-center ${isToday ? 'text-indigo-600 dark:text-indigo-400' : ''}">
-              <div>${d.shortDay}</div>
-              <div class="text-[11px] font-bold">${d.dayNum}</div>
-            </th>
-          `;
+          head.innerHTML += `<th class="py-3 px-2 text-center ${d.key === todayKey ? 'text-indigo-600 dark:text-indigo-400' : ''}"><div>${d.shortDay}</div><div class="text-[11px] font-bold">${d.dayNum}</div></th>`;
         });
 
-        // Matrix Body
         const body = document.getElementById('weekly-matrix-body');
         body.innerHTML = '';
-        state.tasks.forEach((task) => {
-          const cat = state.categories.find((c) => c.id === task.categoryId);
-          const style = COLOR_STYLES[cat ? cat.color : 'indigo'] || COLOR_STYLES.indigo;
+        visibleTasks.forEach((task) => {
+          const cat = getCategory(task.categoryId);
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50/60 dark:hover:bg-slate-800/30';
-
-          const tdName = document.createElement('td');
-          tdName.className = 'py-2.5 px-4 max-w-[220px]';
-          tdName.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full flex-shrink-0 ${style.dot}"></span>
-              <span class="font-medium text-xs sm:text-sm truncate">${escapeHtml(task.title)}</span>
-            </div>
-          `;
-          tr.appendChild(tdName);
+          tr.innerHTML = `<td class="py-2.5 px-4 max-w-[220px]"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${cat.color}"></span><span class="font-medium text-xs sm:text-sm truncate">${escapeHtml(task.title)}</span></div></td>`;
 
           days.forEach((d) => {
             const done = isTaskDone(d.key, task.id);
@@ -1325,50 +1753,44 @@
             td.className = 'py-2 px-1 text-center';
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `w-8 h-8 rounded-lg mx-auto flex items-center justify-center transition-all ${
-              done
-                ? 'bg-emerald-500 text-white shadow-sm'
-                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-transparent'
-            }`;
+            btn.className = `w-8 h-8 rounded-lg mx-auto flex items-center justify-center transition-all ${done ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-transparent'}`;
             btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
             btn.addEventListener('click', () => {
               toggleTaskDone(d.key, task.id);
-              renderAll();
+              renderWeeklyPanel();
             });
             td.appendChild(btn);
             tr.appendChild(td);
           });
-
           body.appendChild(tr);
+        });
+
+        // Daily Total Minutes Foot Row
+        const foot = document.getElementById('weekly-matrix-foot');
+        foot.innerHTML = `<td class="py-3 px-4 text-slate-600 dark:text-slate-300">Daily Minutes</td>`;
+        dailyMins.forEach((m) => {
+          foot.innerHTML += `<td class="py-3 px-2 text-center text-indigo-600 dark:text-indigo-400">${m}m</td>`;
         });
       }
 
-      /* =====================================================================
-         9. RENDERING: MONTHLY VIEW
-      ===================================================================== */
-      function renderMonthlyView() {
+      function renderMonthlyPanel() {
         const now = new Date();
         const target = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
         const year = target.getFullYear();
         const month = target.getMonth();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
 
-        document.getElementById('monthly-label').textContent = target.toLocaleDateString(undefined, {
-          month: 'long',
-          year: 'numeric',
-        });
+        document.getElementById('monthly-label').textContent = target.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-        // Calculate monthly stats & category counts
         let totalBlocks = 0;
         let totalMinutes = 0;
         const catBlocks = {};
         state.categories.forEach((c) => (catBlocks[c.id] = 0));
 
-        const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
         for (let day = 1; day <= daysInMonth; day++) {
           const key = `${monthPrefix}${String(day).padStart(2, '0')}`;
-          const ids = state.logs[key] || [];
-          ids.forEach((id) => {
+          (state.logs[key] || []).forEach((id) => {
             const t = state.tasks.find((x) => x.id === id);
             if (t) {
               totalBlocks++;
@@ -1378,170 +1800,335 @@
           });
         }
 
-        // Streak calculation (consecutive days up to today or yesterday)
         let streak = 0;
-        let checkKey = formatDateKey(new Date());
-        if (!(state.logs[checkKey] && state.logs[checkKey].length > 0)) {
-          checkKey = addDays(checkKey, -1);
-        }
-        while (state.logs[checkKey] && state.logs[checkKey].length > 0) {
+        let ck = formatDateKey(new Date());
+        if (!(state.logs[ck] && state.logs[ck].length > 0)) ck = addDays(ck, -1);
+        while (state.logs[ck] && state.logs[ck].length > 0) {
           streak++;
-          checkKey = addDays(checkKey, -1);
+          ck = addDays(ck, -1);
         }
 
         document.getElementById('monthly-total-blocks').textContent = totalBlocks;
         document.getElementById('monthly-total-hours').textContent = `${(totalMinutes / 60).toFixed(1)}h`;
         document.getElementById('monthly-streak').textContent = `${streak}d`;
 
-        // Heatmap Grid
         const grid = document.getElementById('monthly-heatmap-grid');
         grid.innerHTML = '';
-
-        // Align first day to Monday (Mon=0 ... Sun=6)
         const firstDayOfWeek = (target.getDay() + 6) % 7;
-        for (let i = 0; i < firstDayOfWeek; i++) {
-          const empty = document.createElement('div');
-          grid.appendChild(empty);
-        }
+        for (let i = 0; i < firstDayOfWeek; i++) grid.appendChild(document.createElement('div'));
 
         const todayKey = formatDateKey(new Date());
-        const totalTaskCount = Math.max(1, state.tasks.length);
+        const visibleCount = Math.max(1, state.tasks.filter((t) => !t.hidden).length);
 
         for (let day = 1; day <= daysInMonth; day++) {
           const key = `${monthPrefix}${String(day).padStart(2, '0')}`;
-          const count = (state.logs[key] || []).length;
-          const ratio = count / totalTaskCount;
+          const ids = state.logs[key] || [];
+          const mins = ids.reduce((s, id) => {
+            const t = state.tasks.find((x) => x.id === id);
+            return s + (t ? t.duration : 0);
+          }, 0);
+          const ratio = ids.length / visibleCount;
 
           let bg = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
-          if (count > 0 && ratio < 0.34) bg = 'bg-emerald-200 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200';
+          if (ids.length > 0 && ratio < 0.34) bg = 'bg-emerald-200 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200';
           else if (ratio >= 0.34 && ratio < 0.7) bg = 'bg-emerald-400 dark:bg-emerald-700 text-white';
           else if (ratio >= 0.7) bg = 'bg-emerald-600 dark:bg-emerald-500 text-white';
 
-          const isSelected = monthlySelectedDay === key;
-          const isToday = key === todayKey;
-
           const cell = document.createElement('button');
           cell.type = 'button';
-          cell.className = `aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all ${bg} ${
-            isSelected ? 'ring-2 ring-indigo-600 dark:ring-indigo-400 scale-105' : ''
-          } ${isToday ? 'ring-2 ring-slate-900 dark:ring-white' : ''}`;
-          cell.innerHTML = `
-            <span>${day}</span>
-            ${count > 0 ? `<span class="text-[9px] font-semibold opacity-85">${count}</span>` : ''}
-          `;
+          cell.className = `aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all ${bg} ${monthlySelectedDay === key ? 'ring-2 ring-indigo-600 scale-105' : ''} ${key === todayKey ? 'ring-2 ring-slate-900 dark:ring-white' : ''}`;
+          cell.innerHTML = `<span>${day}</span>${mins > 0 ? `<span class="text-[9px] font-semibold opacity-90">${mins}m</span>` : ''}`;
           cell.addEventListener('click', () => {
             monthlySelectedDay = key;
-            renderMonthlyView();
+            renderMonthlyPanel();
           });
           grid.appendChild(cell);
         }
 
-        // Day Preview Panel
-        const previewDateEl = document.getElementById('monthly-preview-date');
-        const previewListEl = document.getElementById('monthly-preview-list');
+        // Day preview
+        const previewDate = document.getElementById('monthly-preview-date');
+        const previewList = document.getElementById('monthly-preview-list');
         const jumpBtn = document.getElementById('btn-jump-to-day');
         if (monthlySelectedDay) {
-          const dObj = parseDateKey(monthlySelectedDay);
-          previewDateEl.textContent = dObj.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+          previewDate.textContent = parseDateKey(monthlySelectedDay).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
           jumpBtn.classList.remove('hidden');
           const ids = state.logs[monthlySelectedDay] || [];
-          if (ids.length === 0) {
-            previewListEl.innerHTML = `<p class="text-slate-400">No blocks logged on this day.</p>`;
-          } else {
-            previewListEl.innerHTML = ids
-              .map((id) => {
+          previewList.innerHTML = ids.length === 0
+            ? `<p class="text-slate-400">No blocks logged.</p>`
+            : ids.map((id) => {
                 const t = state.tasks.find((x) => x.id === id);
-                if (!t) return '';
-                return `<div class="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
-                  <span class="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">${escapeHtml(t.title)}</span>
-                  <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">${t.duration}m</span>
-                </div>`;
-              })
-              .join('');
-          }
+                return t ? `<div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800 last:border-0"><span class="truncate pr-2 text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(t.title)}</span><span class="text-[10px] font-semibold text-emerald-600">${t.duration}m</span></div>` : '';
+              }).join('');
         } else {
-          previewDateEl.textContent = 'Select a day';
+          previewDate.textContent = 'Select a day';
           jumpBtn.classList.add('hidden');
-          previewListEl.textContent = 'Click any date on the calendar to inspect completed blocks.';
+          previewList.textContent = 'Click any date to inspect completed blocks.';
         }
 
-        // Category Breakdown Bars
-        const breakdownEl = document.getElementById('monthly-category-breakdown');
-        breakdownEl.innerHTML = '';
+        // Category breakdown
+        const bd = document.getElementById('monthly-category-breakdown');
+        bd.innerHTML = '';
         state.categories.forEach((cat) => {
-          const count = catBlocks[cat.id] || 0;
-          const pct = totalBlocks > 0 ? Math.round((count / totalBlocks) * 100) : 0;
-          const style = COLOR_STYLES[cat.color] || COLOR_STYLES.indigo;
+          const cnt = catBlocks[cat.id] || 0;
+          const pct = totalBlocks > 0 ? Math.round((cnt / totalBlocks) * 100) : 0;
           const div = document.createElement('div');
           div.className = 'space-y-1';
           div.innerHTML = `
-            <div class="flex items-center justify-between text-xs font-semibold">
-              <span>${escapeHtml(cat.name)}</span>
-              <span class="text-slate-500 dark:text-slate-400">${count} blocks (${pct}%)</span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full ${style.bar} rounded-full" style="width:${pct}%"></div>
-            </div>
+            <div class="flex justify-between text-xs font-semibold"><span>${escapeHtml(cat.name)}</span><span class="text-slate-500">${cnt} (${pct}%)</span></div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%; background:${cat.color}"></div></div>
           `;
-          breakdownEl.appendChild(div);
+          bd.appendChild(div);
         });
-
-        // Monthly-frequency tasks highlight
-        const monthlyTasks = state.tasks.filter((t) => t.frequency === 'Monthly');
-        const freqSec = document.getElementById('monthly-freq-section');
-        const freqList = document.getElementById('monthly-freq-list');
-        if (monthlyTasks.length > 0) {
-          freqSec.classList.remove('hidden');
-          freqList.innerHTML = '';
-          monthlyTasks.forEach((t) => {
-            let doneThisMonth = false;
-            for (let day = 1; day <= daysInMonth; day++) {
-              const key = `${monthPrefix}${String(day).padStart(2, '0')}`;
-              if (isTaskDone(key, t.id)) {
-                doneThisMonth = true;
-                break;
-              }
-            }
-            const div = document.createElement('div');
-            div.className = `flex items-center justify-between p-3 rounded-xl border ${
-              doneThisMonth
-                ? 'bg-emerald-50/70 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800'
-                : 'bg-slate-50 border-slate-200 dark:bg-slate-800/50 dark:border-slate-700'
-            }`;
-            div.innerHTML = `
-              <div class="text-xs font-semibold truncate pr-2">${escapeHtml(t.title)}</div>
-              <span class="text-[11px] font-bold ${doneThisMonth ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${doneThisMonth ? 'Done' : 'Pending'}</span>
-            `;
-            freqList.appendChild(div);
-          });
-        } else {
-          freqSec.classList.add('hidden');
-        }
       }
 
       /* =====================================================================
-         10. VIEW SWITCHING & MODALS
+         8. VIEW 5: MANAGE (CUSTOM EDIT DASHBOARD)
       ===================================================================== */
-      function switchView(view) {
-        currentView = view;
-        ['daily', 'weekly', 'monthly'].forEach((v) => {
-          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      function renderManageView() {
+        // 1. Categories List
+        const catList = document.getElementById('manage-categories-list');
+        catList.innerHTML = '';
+        state.categories.forEach((cat) => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700';
+
+          const colorIn = document.createElement('input');
+          colorIn.type = 'color';
+          colorIn.value = cat.color;
+          colorIn.className = 'w-7 h-7 rounded-lg border-0 bg-transparent cursor-pointer flex-shrink-0';
+          colorIn.addEventListener('change', (e) => {
+            cat.color = e.target.value;
+            saveState();
+            renderManageView();
+          });
+
+          const nameIn = document.createElement('input');
+          nameIn.type = 'text';
+          nameIn.value = cat.name;
+          nameIn.className = 'flex-1 min-w-0 bg-transparent text-xs font-bold focus:outline-none focus:bg-white dark:focus:bg-slate-900 px-1.5 py-1 rounded';
+          nameIn.addEventListener('change', (e) => {
+            const v = e.target.value.trim();
+            if (v) {
+              cat.name = v;
+              saveState();
+              renderManageView();
+            }
+          });
+
+          item.appendChild(colorIn);
+          item.appendChild(nameIn);
+
+          if (state.categories.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'p-1 text-slate-400 hover:text-rose-600 rounded';
+            delBtn.title = 'Delete Category';
+            delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+            delBtn.addEventListener('click', () => {
+              const fallback = state.categories.find((c) => c.id !== cat.id);
+              state.tasks.forEach((t) => {
+                if (t.categoryId === cat.id) t.categoryId = fallback.id;
+              });
+              state.categories = state.categories.filter((c) => c.id !== cat.id);
+              saveState();
+              showToast(`Deleted "${cat.name}". Tasks moved to "${fallback.name}".`, 'info');
+              renderManageView();
+            });
+            item.appendChild(delBtn);
+          }
+
+          catList.appendChild(item);
         });
-        document.querySelectorAll('.view-tab').forEach((btn) => {
-          const active = btn.dataset.view === view;
-          btn.className = `view-tab px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
-            active
-              ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-          }`;
-        });
-        renderAll();
+
+        // Populate Add Task Category Select & Filter Select
+        const addCatSel = document.getElementById('add-task-cat');
+        const prevAddCat = addCatSel.value;
+        addCatSel.innerHTML = state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        if (state.categories.some((c) => c.id === prevAddCat)) addCatSel.value = prevAddCat;
+
+        const filterSel = document.getElementById('manage-cat-filter');
+        const prevFilter = filterSel.value || 'all';
+        filterSel.innerHTML = `<option value="all">All Categories</option>` + state.categories.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        filterSel.value = prevFilter;
+
+        renderManageTasksList();
       }
 
-      function renderAll() {
-        if (currentView === 'daily') renderDailyView();
-        if (currentView === 'weekly') renderWeeklyView();
-        if (currentView === 'monthly') renderMonthlyView();
+      function renderManageTasksList() {
+        const search = document.getElementById('manage-search').value.trim().toLowerCase();
+        const catFilter = document.getElementById('manage-cat-filter').value;
+        const list = document.getElementById('manage-tasks-list');
+        list.innerHTML = '';
+
+        const filtered = state.tasks.filter((t) => {
+          if (catFilter !== 'all' && t.categoryId !== catFilter) return false;
+          if (search && !t.title.toLowerCase().includes(search)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No matching tasks found.</div>`;
+          return;
+        }
+
+        filtered.forEach((task) => {
+          const row = document.createElement('div');
+          row.className = `p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-3 transition-colors ${task.hidden ? 'bg-slate-50/80 dark:bg-slate-900/40 opacity-65' : ''}`;
+
+          // Top/Left: Visibility Toggle + Title
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 flex-1 min-w-0';
+
+          const visBtn = document.createElement('button');
+          visBtn.type = 'button';
+          visBtn.title = task.hidden ? 'Hidden in Focus Dashboard (click to show)' : 'Visible in Focus Dashboard (click to hide)';
+          visBtn.className = `w-10 h-6 rounded-full p-0.5 transition-colors flex-shrink-0 ${task.hidden ? 'bg-slate-300 dark:bg-slate-700' : 'bg-emerald-500'}`;
+          visBtn.innerHTML = `<div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${task.hidden ? 'translate-x-0' : 'translate-x-4'}"></div>`;
+          visBtn.addEventListener('click', () => {
+            task.hidden = !task.hidden;
+            saveState();
+            renderManageTasksList();
+          });
+
+          const titleIn = document.createElement('input');
+          titleIn.type = 'text';
+          titleIn.value = task.title;
+          titleIn.className = 'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500';
+          titleIn.addEventListener('change', (e) => {
+            if (e.target.value.trim()) {
+              task.title = e.target.value.trim();
+              saveState();
+            }
+          });
+
+          left.appendChild(visBtn);
+          left.appendChild(titleIn);
+
+          // Right: Category, Time, Duration, Freq, U, I, Delete
+          const right = document.createElement('div');
+          right.className = 'flex flex-wrap items-center gap-2';
+
+          // Category dropdown
+          const catSel = document.createElement('select');
+          catSel.className = 'px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium';
+          catSel.innerHTML = state.categories.map((c) => `<option value="${c.id}" ${c.id === task.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+          catSel.addEventListener('change', (e) => {
+            task.categoryId = e.target.value;
+            saveState();
+          });
+
+          // Time input
+          const timeIn = document.createElement('input');
+          timeIn.type = 'time';
+          timeIn.value = task.scheduledTime || '';
+          timeIn.className = 'px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs';
+          timeIn.addEventListener('change', (e) => {
+            task.scheduledTime = e.target.value;
+            saveState();
+          });
+
+          // Duration
+          const durIn = document.createElement('input');
+          durIn.type = 'number';
+          durIn.min = 1;
+          durIn.max = 180;
+          durIn.value = task.duration;
+          durIn.title = 'Duration (min)';
+          durIn.className = 'w-14 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-center';
+          durIn.addEventListener('change', (e) => {
+            task.duration = Math.max(1, parseInt(e.target.value, 10) || 15);
+            saveState();
+          });
+
+          // Frequency
+          const freqSel = document.createElement('select');
+          freqSel.className = 'px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs';
+          freqSel.innerHTML = `
+            <option value="daily" ${task.frequency === 'daily' ? 'selected' : ''}>Daily</option>
+            <option value="weekly" ${task.frequency === 'weekly' ? 'selected' : ''}>Weekly</option>
+            <option value="monthly" ${task.frequency === 'monthly' ? 'selected' : ''}>Monthly</option>
+          `;
+          freqSel.addEventListener('change', (e) => {
+            task.frequency = e.target.value;
+            saveState();
+          });
+
+          // Urgency & Importance
+          const uIn = document.createElement('input');
+          uIn.type = 'number';
+          uIn.min = 0; uIn.max = 10; uIn.step = 0.5;
+          uIn.value = task.urgency;
+          uIn.title = 'Urgency (0-10)';
+          uIn.className = 'w-12 px-1.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-center';
+          uIn.addEventListener('change', (e) => {
+            task.urgency = clamp(parseFloat(e.target.value), 0, 10);
+            saveState();
+          });
+
+          const iIn = document.createElement('input');
+          iIn.type = 'number';
+          iIn.min = 0; iIn.max = 10; iIn.step = 0.5;
+          iIn.value = task.importance;
+          iIn.title = 'Importance (0-10)';
+          iIn.className = 'w-12 px-1.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-center';
+          iIn.addEventListener('change', (e) => {
+            task.importance = clamp(parseFloat(e.target.value), 0, 10);
+            saveState();
+          });
+
+          // Delete button
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50';
+          delBtn.title = 'Delete Task';
+          delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+          delBtn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter((x) => x.id !== task.id);
+            saveState();
+            showToast(`Deleted "${task.title}"`, 'info');
+            renderManageTasksList();
+          });
+
+          right.appendChild(catSel);
+          right.appendChild(timeIn);
+          right.appendChild(durIn);
+          right.appendChild(freqSel);
+          right.appendChild(uIn);
+          right.appendChild(iIn);
+          right.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+      }
+
+      /* =====================================================================
+         9. NAVIGATION & MODALS
+      ===================================================================== */
+      function switchView(view) {
+        activeView = view;
+        ['focus', 'calendar', 'matrix', 'history', 'manage'].forEach((v) => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        });
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.view === view;
+          btn.className = btn.className.replace(/bg-white|dark:bg-slate-900|text-indigo-600|dark:text-indigo-400|shadow-sm|text-slate-600|dark:text-slate-400/g, '').trim();
+          if (active) {
+            btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-indigo-600', 'dark:text-indigo-400', 'shadow-sm');
+          } else {
+            btn.classList.add('text-slate-600', 'dark:text-slate-400');
+          }
+        });
+        renderActiveView();
+      }
+
+      function renderActiveView() {
+        if (activeView === 'focus') renderFocusView();
+        else if (activeView === 'calendar') renderCalendarView();
+        else if (activeView === 'matrix') renderMatrixView();
+        else if (activeView === 'history') renderHistoryView();
+        else if (activeView === 'manage') renderManageView();
       }
 
       function openTimerModal() {
@@ -1552,42 +2139,6 @@
 
       function closeTimerModal() {
         const m = document.getElementById('modal-timer');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      }
-
-      function openTaskModal(editTask = null) {
-        const m = document.getElementById('modal-task');
-        const sel = document.getElementById('input-task-category');
-        sel.innerHTML = state.categories
-          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
-          .join('') + `<option value="__new__">+ Create New Category</option>`;
-
-        document.getElementById('new-category-wrap').classList.add('hidden');
-        document.getElementById('input-new-cat-name').value = '';
-
-        if (editTask) {
-          document.getElementById('modal-task-heading').textContent = 'Edit Task';
-          document.getElementById('input-task-id').value = editTask.id;
-          document.getElementById('input-task-title').value = editTask.title;
-          sel.value = editTask.categoryId;
-          document.getElementById('input-task-duration').value = editTask.duration;
-          document.querySelector(`input[name="task-freq"][value="${editTask.frequency}"]`).checked = true;
-        } else {
-          document.getElementById('modal-task-heading').textContent = 'Add New Task';
-          document.getElementById('input-task-id').value = '';
-          document.getElementById('input-task-title').value = '';
-          sel.value = state.categories[0] ? state.categories[0].id : '__new__';
-          document.getElementById('input-task-duration').value = 15;
-          document.querySelector('input[name="task-freq"][value="Daily"]').checked = true;
-        }
-
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      }
-
-      function closeTaskModal() {
-        const m = document.getElementById('modal-task');
         m.classList.add('hidden');
         m.classList.remove('flex');
       }
@@ -1608,177 +2159,175 @@
       }
 
       function applyTheme(theme) {
-        const html = document.documentElement;
-        if (theme === 'dark') {
-          html.classList.add('dark');
-          html.classList.remove('light');
-        } else {
-          html.classList.remove('dark');
-          html.classList.add('light');
-        }
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        document.documentElement.classList.toggle('light', theme !== 'dark');
         state.settings.theme = theme;
         saveState();
       }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
       /* =====================================================================
-         11. EVENT LISTENERS
+         10. EVENT LISTENERS
       ===================================================================== */
-      // View tabs
-      document.querySelectorAll('.view-tab').forEach((btn) => {
+      // Main Nav
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
         btn.addEventListener('click', () => switchView(btn.dataset.view));
       });
+      document.getElementById('btn-goto-manage-from-banner').addEventListener('click', () => switchView('manage'));
 
-      // Theme toggle
+      // Theme
       document.getElementById('btn-theme-toggle').addEventListener('click', () => {
         applyTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
       });
 
-      // Daily Date Nav
-      document.getElementById('btn-prev-day').addEventListener('click', () => {
-        selectedDate = addDays(selectedDate, -1);
-        renderDailyView();
+      // Focus Date & Sort
+      document.getElementById('focus-prev-day').addEventListener('click', () => { selectedDate = addDays(selectedDate, -1); renderFocusView(); });
+      document.getElementById('focus-next-day').addEventListener('click', () => { selectedDate = addDays(selectedDate, 1); renderFocusView(); });
+      document.getElementById('focus-today-btn').addEventListener('click', () => { selectedDate = formatDateKey(new Date()); renderFocusView(); });
+      document.getElementById('focus-date-picker').addEventListener('change', (e) => {
+        if (e.target.value) { selectedDate = e.target.value; renderFocusView(); }
       });
-      document.getElementById('btn-next-day').addEventListener('click', () => {
-        selectedDate = addDays(selectedDate, 1);
-        renderDailyView();
-      });
-      document.getElementById('btn-today').addEventListener('click', () => {
-        selectedDate = formatDateKey(new Date());
-        renderDailyView();
-      });
-
-      // Weekly Nav
-      document.getElementById('btn-prev-week').addEventListener('click', () => {
-        weekOffset--;
-        renderWeeklyView();
-      });
-      document.getElementById('btn-next-week').addEventListener('click', () => {
-        weekOffset++;
-        renderWeeklyView();
-      });
-      document.getElementById('btn-this-week').addEventListener('click', () => {
-        weekOffset = 0;
-        renderWeeklyView();
+      document.querySelectorAll('.sort-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.settings.focusSort = btn.dataset.sort;
+          saveState();
+          renderFocusView();
+        });
       });
 
-      // Monthly Nav
-      document.getElementById('btn-prev-month').addEventListener('click', () => {
-        monthOffset--;
-        monthlySelectedDay = null;
-        renderMonthlyView();
+      // Calendar Nav & Quick Action
+      document.getElementById('cal-prev-day').addEventListener('click', () => { selectedDate = addDays(selectedDate, -1); renderCalendarView(); });
+      document.getElementById('cal-next-day').addEventListener('click', () => { selectedDate = addDays(selectedDate, 1); renderCalendarView(); });
+      document.getElementById('cal-today-btn').addEventListener('click', () => { selectedDate = formatDateKey(new Date()); renderCalendarView(); });
+      document.getElementById('cal-scroll-now').addEventListener('click', () => {
+        const area = document.getElementById('cal-scroll-area');
+        const now = new Date();
+        const mins = Math.max(0, (now.getHours() - CAL_START_HOUR) * 60 + now.getMinutes());
+        area.scrollTo({ top: Math.max(0, (mins / 60) * PX_PER_HOUR - 120), behavior: 'smooth' });
       });
-      document.getElementById('btn-next-month').addEventListener('click', () => {
-        monthOffset++;
-        monthlySelectedDay = null;
-        renderMonthlyView();
+
+      document.getElementById('btn-close-cal-action').addEventListener('click', closeCalActionModal);
+      document.getElementById('cal-act-time').addEventListener('change', (e) => {
+        const t = state.tasks.find((x) => x.id === calActionTaskId);
+        if (t) { t.scheduledTime = e.target.value; saveState(); renderCalendarView(); }
       });
-      document.getElementById('btn-this-month').addEventListener('click', () => {
-        monthOffset = 0;
-        monthlySelectedDay = null;
-        renderMonthlyView();
+      document.getElementById('cal-act-clear-time').addEventListener('click', () => {
+        const t = state.tasks.find((x) => x.id === calActionTaskId);
+        if (t) { t.scheduledTime = ''; saveState(); closeCalActionModal(); renderCalendarView(); }
       });
+      document.getElementById('cal-act-toggle-done').addEventListener('click', () => {
+        if (calActionTaskId) { toggleTaskDone(selectedDate, calActionTaskId); closeCalActionModal(); renderCalendarView(); }
+      });
+      document.getElementById('cal-act-start-timer').addEventListener('click', () => {
+        const t = state.tasks.find((x) => x.id === calActionTaskId);
+        if (t) { closeCalActionModal(); loadTaskIntoTimer(t, true); }
+      });
+
+      // Matrix Controls
+      document.getElementById('matrix-show-hidden').addEventListener('change', renderMatrixView);
+      document.getElementById('insp-urgency').addEventListener('input', (e) => {
+        const t = state.tasks.find((x) => x.id === matrixSelectedTaskId);
+        if (t) { t.urgency = parseFloat(e.target.value); saveState(); renderMatrixView(); }
+      });
+      document.getElementById('insp-importance').addEventListener('input', (e) => {
+        const t = state.tasks.find((x) => x.id === matrixSelectedTaskId);
+        if (t) { t.importance = parseFloat(e.target.value); saveState(); renderMatrixView(); }
+      });
+      document.getElementById('insp-start-timer').addEventListener('click', () => {
+        const t = state.tasks.find((x) => x.id === matrixSelectedTaskId);
+        if (t) loadTaskIntoTimer(t, true);
+      });
+
+      // History Subtabs & Nav
+      document.getElementById('subtab-weekly').addEventListener('click', () => { historySubTab = 'weekly'; renderHistoryView(); });
+      document.getElementById('subtab-monthly').addEventListener('click', () => { historySubTab = 'monthly'; renderHistoryView(); });
+      document.getElementById('btn-prev-week').addEventListener('click', () => { weekOffset--; renderWeeklyPanel(); });
+      document.getElementById('btn-next-week').addEventListener('click', () => { weekOffset++; renderWeeklyPanel(); });
+      document.getElementById('btn-this-week').addEventListener('click', () => { weekOffset = 0; renderWeeklyPanel(); });
+      document.getElementById('btn-prev-month').addEventListener('click', () => { monthOffset--; monthlySelectedDay = null; renderMonthlyPanel(); });
+      document.getElementById('btn-next-month').addEventListener('click', () => { monthOffset++; monthlySelectedDay = null; renderMonthlyPanel(); });
+      document.getElementById('btn-this-month').addEventListener('click', () => { monthOffset = 0; monthlySelectedDay = null; renderMonthlyPanel(); });
       document.getElementById('btn-jump-to-day').addEventListener('click', () => {
-        if (monthlySelectedDay) {
-          selectedDate = monthlySelectedDay;
-          switchView('daily');
-        }
+        if (monthlySelectedDay) { selectedDate = monthlySelectedDay; switchView('focus'); }
       });
 
-      // Timer Bar & Modal Controls
+      // Manage Forms & Filters
+      document.getElementById('form-add-category').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-cat-name').value.trim();
+        const color = document.getElementById('new-cat-color').value;
+        if (!name) return;
+        state.categories.push({ id: 'cat_' + Date.now(), name, color });
+        saveState();
+        document.getElementById('new-cat-name').value = '';
+        showToast(`Category "${name}" added!`, 'success');
+        renderManageView();
+      });
+
+      document.getElementById('form-add-task').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('add-task-title').value.trim();
+        if (!title) return;
+        state.tasks.push({
+          id: 't_' + Date.now(),
+          title,
+          categoryId: document.getElementById('add-task-cat').value,
+          scheduledTime: document.getElementById('add-task-time').value,
+          duration: Math.max(1, parseInt(document.getElementById('add-task-dur').value, 10) || 15),
+          frequency: document.getElementById('add-task-freq').value,
+          hidden: false,
+          urgency: clamp(parseFloat(document.getElementById('add-task-u').value), 0, 10),
+          importance: clamp(parseFloat(document.getElementById('add-task-i').value), 0, 10),
+        });
+        saveState();
+        document.getElementById('add-task-title').value = '';
+        showToast('Task added!', 'success');
+        renderManageTasksList();
+      });
+
+      document.getElementById('manage-search').addEventListener('input', renderManageTasksList);
+      document.getElementById('manage-cat-filter').addEventListener('change', renderManageTasksList);
+
+      document.getElementById('btn-bulk-show').addEventListener('click', () => {
+        const catFilter = document.getElementById('manage-cat-filter').value;
+        state.tasks.forEach((t) => {
+          if (catFilter === 'all' || t.categoryId === catFilter) t.hidden = false;
+        });
+        saveState();
+        renderManageTasksList();
+        showToast('Tasks set to visible.', 'success');
+      });
+
+      document.getElementById('btn-bulk-hide').addEventListener('click', () => {
+        const catFilter = document.getElementById('manage-cat-filter').value;
+        state.tasks.forEach((t) => {
+          if (catFilter === 'all' || t.categoryId === catFilter) t.hidden = true;
+        });
+        saveState();
+        renderManageTasksList();
+        showToast('Filtered tasks hidden from Focus.', 'info');
+      });
+
+      // Timer Bar & Modal
       document.getElementById('btn-expand-timer').addEventListener('click', openTimerModal);
-      document.getElementById('bar-btn-expand-icon').addEventListener('click', openTimerModal);
       document.getElementById('btn-close-timer-modal').addEventListener('click', closeTimerModal);
-
-      document.getElementById('bar-btn-toggle').addEventListener('click', () => {
-        timer.running ? pauseTimer() : startTimer();
-      });
+      document.getElementById('bar-btn-toggle').addEventListener('click', () => (timer.running ? pauseTimer() : startTimer()));
       document.getElementById('bar-btn-reset').addEventListener('click', resetTimer);
-
-      document.getElementById('modal-btn-toggle').addEventListener('click', () => {
-        timer.running ? pauseTimer() : startTimer();
-      });
+      document.getElementById('modal-btn-toggle').addEventListener('click', () => (timer.running ? pauseTimer() : startTimer()));
       document.getElementById('modal-btn-reset').addEventListener('click', resetTimer);
+      document.getElementById('modal-btn-plus1').addEventListener('click', addOneMinute);
       document.getElementById('modal-btn-complete').addEventListener('click', completeTimerSession);
 
-      // Sound Mode & Test Sound
-      const soundSelect = document.getElementById('select-sound-mode');
-      soundSelect.value = state.settings.soundMode || 'both';
-      soundSelect.addEventListener('change', (e) => {
-        state.settings.soundMode = e.target.value;
-        saveState();
-      });
+      const chkChimes = document.getElementById('toggle-chimes');
+      const chkVoice = document.getElementById('toggle-voice');
+      chkChimes.checked = state.settings.chimes;
+      chkVoice.checked = state.settings.voice;
+      chkChimes.addEventListener('change', (e) => { state.settings.chimes = e.target.checked; saveState(); });
+      chkVoice.addEventListener('change', (e) => { state.settings.voice = e.target.checked; saveState(); });
       document.getElementById('btn-test-sound').addEventListener('click', () => {
         unlockAudio();
-        if (state.settings.soundMode === 'mute') {
-          showToast('Audio is currently muted. Switch to Tone or Tone + Voice.', 'warn');
-          return;
-        }
         playChime('double');
-        speakCue('Focus 15 audio reminders are ready.');
-        showToast('Playing test chime & voice cue...', 'info');
-      });
-
-      // Add / Edit Task Modal
-      document.getElementById('btn-open-add-task').addEventListener('click', () => openTaskModal(null));
-      document.getElementById('btn-close-task-modal').addEventListener('click', closeTaskModal);
-      document.getElementById('btn-cancel-task').addEventListener('click', closeTaskModal);
-
-      document.getElementById('input-task-category').addEventListener('change', (e) => {
-        document.getElementById('new-category-wrap').classList.toggle('hidden', e.target.value !== '__new__');
-      });
-
-      document.getElementById('form-task').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('input-task-id').value;
-        const title = document.getElementById('input-task-title').value.trim();
-        let catId = document.getElementById('input-task-category').value;
-        const duration = Math.max(1, parseInt(document.getElementById('input-task-duration').value, 10) || 15);
-        const frequency = document.querySelector('input[name="task-freq"]:checked').value;
-
-        if (!title) return;
-
-        if (catId === '__new__') {
-          const newCatName = document.getElementById('input-new-cat-name').value.trim();
-          const newCatColor = document.getElementById('input-new-cat-color').value;
-          if (!newCatName) {
-            showToast('Please enter a new category name.', 'warn');
-            return;
-          }
-          catId = 'cat_' + Date.now();
-          state.categories.push({ id: catId, name: newCatName, color: newCatColor, collapsed: false });
-        }
-
-        if (id) {
-          const existing = state.tasks.find((t) => t.id === id);
-          if (existing) {
-            existing.title = title;
-            existing.categoryId = catId;
-            existing.duration = duration;
-            existing.frequency = frequency;
-          }
-          showToast('Task updated!', 'success');
-        } else {
-          state.tasks.push({
-            id: 't_' + Date.now(),
-            categoryId: catId,
-            title,
-            duration,
-            frequency,
-          });
-          showToast('Task added!', 'success');
-        }
-
-        saveState();
-        closeTaskModal();
-        renderAll();
+        speakCue('Focus 15 audio reminders are active.');
+        showToast('Playing test audio...', 'info');
       });
 
       // Sync / Backup Modal
@@ -1786,8 +2335,7 @@
       document.getElementById('btn-close-sync-modal').addEventListener('click', closeSyncModal);
 
       document.getElementById('btn-export-file').addEventListener('click', () => {
-        const json = JSON.stringify(state, null, 2);
-        const blob = new Blob([json], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1796,7 +2344,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('Backup JSON file downloaded!', 'success');
+        showToast('Backup JSON downloaded!', 'success');
       });
 
       document.getElementById('input-import-file').addEventListener('change', (e) => {
@@ -1805,15 +2353,12 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!parsed.categories || !parsed.tasks || !parsed.logs) {
-              throw new Error('Invalid backup structure');
-            }
-            state = Object.assign(getDefaultState(), parsed);
+            state = normalizeState(JSON.parse(ev.target.result));
             saveState();
-            applyTheme(state.settings.theme || 'light');
-            soundSelect.value = state.settings.soundMode || 'both';
-            renderAll();
+            applyTheme(state.settings.theme);
+            chkChimes.checked = state.settings.chimes;
+            chkVoice.checked = state.settings.voice;
+            renderActiveView();
             closeSyncModal();
             showToast('Backup restored successfully!', 'success');
           } catch (err) {
@@ -1831,36 +2376,29 @@
         ta.setSelectionRange(0, 99999);
         try {
           document.execCommand('copy');
-          showToast('Backup JSON copied to clipboard!', 'success');
+          showToast('JSON copied to clipboard!', 'success');
         } catch (err) {
-          showToast('Selected JSON—press Ctrl+C / Cmd+C to copy.', 'info');
+          showToast('JSON selected — press Ctrl+C / Cmd+C.', 'info');
         }
       });
 
       document.getElementById('btn-restore-pasted').addEventListener('click', () => {
         const raw = document.getElementById('textarea-sync-json').value.trim();
-        if (!raw) {
-          showToast('Paste your backup JSON first.', 'warn');
-          return;
-        }
+        if (!raw) { showToast('Paste backup JSON first.', 'warn'); return; }
         try {
-          const parsed = JSON.parse(raw);
-          if (!parsed.categories || !parsed.tasks || !parsed.logs) {
-            throw new Error('Invalid format');
-          }
-          state = Object.assign(getDefaultState(), parsed);
+          state = normalizeState(JSON.parse(raw));
           saveState();
-          applyTheme(state.settings.theme || 'light');
-          soundSelect.value = state.settings.soundMode || 'both';
-          renderAll();
+          applyTheme(state.settings.theme);
+          chkChimes.checked = state.settings.chimes;
+          chkVoice.checked = state.settings.voice;
+          renderActiveView();
           closeSyncModal();
           showToast('Restored from pasted JSON!', 'success');
         } catch (err) {
-          showToast('Invalid JSON format. Please check and try again.', 'error');
+          showToast('Invalid JSON format.', 'error');
         }
       });
 
-      // Two-step Reset to Default
       document.getElementById('btn-reset-init').addEventListener('click', () => {
         document.getElementById('reset-default-box').classList.add('hidden');
         document.getElementById('reset-confirm-box').classList.remove('hidden');
@@ -1873,18 +2411,19 @@
         state = getDefaultState();
         saveState();
         applyTheme('light');
-        soundSelect.value = 'both';
-        selectedCategoryFilter = 'all';
-        renderAll();
+        chkChimes.checked = true;
+        chkVoice.checked = true;
+        renderActiveView();
         closeSyncModal();
-        showToast('Reset to default tasks complete.', 'info');
+        showToast('Reset to 20 default tasks complete.', 'info');
       });
 
       /* =====================================================================
-         12. INITIALIZATION
+         11. INITIALIZATION
       ===================================================================== */
+      initMatrixAxes();
       applyTheme(state.settings.theme || 'light');
-      switchView('daily');
+      switchView('focus');
       updateTimerUI();
     })();
   </script>
