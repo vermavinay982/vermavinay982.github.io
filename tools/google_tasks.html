@@ -1,0 +1,2655 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasks — Tag-Driven Dynamic Board</title>
+  <style>
+    :root {
+      --bg-app: #131314;
+      --bg-sidebar: #131314;
+      --bg-surface: #1e1f20;
+      --bg-surface-hover: #282a2c;
+      --bg-surface-active: #333537;
+      --bg-pill-active: #004a77;
+      --text-pill-active: #c2e7ff;
+      --border-subtle: #2e3033;
+      --border-strong: #444746;
+      --text-primary: #e3e3e3;
+      --text-secondary: #9aa0a6;
+      --text-muted: #757b80;
+      --accent-blue: #a8c7fa;
+      --accent-blue-solid: #8ab4f8;
+      --accent-blue-dark: #062e6f;
+      --danger: #f28b82;
+      --star-gold: #fdd663;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3c4043;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5f6368;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 60px;
+      min-height: 60px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 16px;
+      background: var(--bg-app);
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 210px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+      color: var(--text-primary);
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #4285f4, #1a73e8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(66, 133, 244, 0.35);
+    }
+
+    .topbar-center {
+      flex: 1;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box {
+      width: 100%;
+      height: 40px;
+      background: var(--bg-surface);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .search-box:focus-within {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+    .search-box input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .toggle-chip:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .toggle-chip.active {
+      background: var(--bg-pill-active);
+      border-color: transparent;
+      color: var(--text-pill-active);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 268px;
+      min-width: 268px;
+      background: var(--bg-sidebar);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      transition: margin-left 0.2s ease, opacity 0.2s ease;
+      border-right: 1px solid var(--border-subtle);
+    }
+    .sidebar.collapsed {
+      margin-left: -268px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .create-btn {
+      width: fit-content;
+      height: 48px;
+      padding: 0 20px 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .create-btn:hover {
+      background: var(--bg-surface-hover);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.12s;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover {
+      background: var(--bg-surface-hover);
+    }
+    .nav-item.active {
+      background: var(--bg-pill-active);
+      color: var(--text-pill-active);
+    }
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .nav-item-count {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .nav-item.active .nav-item-count {
+      color: var(--text-pill-active);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 2px 6px;
+    }
+
+    .section-header {
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .text-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-blue);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .text-link-btn:hover {
+      background: rgba(168, 199, 250, 0.12);
+    }
+
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .group-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+      user-select: none;
+    }
+    .group-row:hover {
+      background: var(--bg-surface-hover);
+    }
+    .group-row.selected {
+      background: rgba(168, 199, 250, 0.12);
+    }
+
+    .group-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .custom-checkbox {
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
+      border-radius: 4px;
+      border: 2px solid var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+      color: #062e6f;
+    }
+    .group-row.selected .custom-checkbox {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .group-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .group-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .group-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .group-row-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .order-badge {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      color: #062e6f;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .group-edit-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.12s, background 0.12s;
+    }
+    .group-row:hover .group-edit-btn {
+      opacity: 1;
+    }
+    .group-edit-btn:hover {
+      background: var(--bg-surface-active);
+      color: var(--text-primary);
+    }
+
+    .add-group-btn {
+      margin-top: 4px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .add-group-btn:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-footer-btn {
+      flex: 1;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .mini-footer-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-app);
+    }
+
+    /* Active View Subheader & Tag Filter Bar */
+    .subbar {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-app);
+    }
+
+    .subbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .view-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .view-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .view-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .filter-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-group-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 92px;
+    }
+
+    .filter-tag-chip {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .filter-tag-chip:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .filter-tag-chip.included {
+      background: rgba(168, 199, 250, 0.16);
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Full-Height Board */
+    .board {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+      padding: 16px 20px;
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* Empty State (0 Groups Selected) */
+    .empty-board-state {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      color: var(--text-secondary);
+    }
+    .empty-illustration {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-blue);
+      margin-bottom: 16px;
+    }
+    .empty-board-state h2 {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .empty-board-state p {
+      font-size: 13.5px;
+      max-width: 380px;
+      margin-bottom: 18px;
+    }
+    .quick-select-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Full-Height Task Column */
+    .task-column {
+      width: 312px;
+      min-width: 312px;
+      max-width: 312px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .task-column.drag-over {
+      border-color: var(--accent-blue);
+      background: #23272e;
+    }
+    .task-column.untagged-col {
+      background: #191a1c;
+      border: 1px dashed var(--border-strong);
+    }
+    .task-column.untagged-col.drag-over {
+      border-style: solid;
+      border-color: var(--accent-blue);
+    }
+
+    .col-header {
+      padding: 14px 14px 8px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .col-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .col-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-count-badge {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--bg-surface-hover);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .col-compound-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-tag-pill {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Inline Add Task Row */
+    .add-task-area {
+      padding: 4px 10px 8px 10px;
+    }
+
+    .add-task-trigger {
+      width: 100%;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--accent-blue);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .add-task-trigger:hover {
+      background: rgba(168, 199, 250, 0.1);
+    }
+
+    .inline-add-form {
+      background: var(--bg-surface-hover);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1px solid var(--border-strong);
+    }
+    .inline-add-form input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      width: 100%;
+    }
+    .inline-add-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* Scrollable Column Task Body */
+    .col-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px 8px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .col-empty-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 24px 16px;
+      gap: 6px;
+      user-select: none;
+    }
+
+    /* Task Item Card */
+    .task-card {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: grab;
+      transition: background 0.12s, opacity 0.15s;
+      position: relative;
+    }
+    .task-card:hover {
+      background: var(--bg-surface-hover);
+    }
+    .task-card.dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+
+    .check-circle {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 2px solid var(--text-secondary);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: transparent;
+      transition: all 0.12s;
+    }
+    .check-circle:hover {
+      border-color: var(--accent-blue);
+      background: rgba(168, 199, 250, 0.14);
+      color: var(--accent-blue);
+    }
+    .task-card.completed .check-circle {
+      border-color: var(--accent-blue);
+      background: transparent;
+      color: var(--accent-blue);
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .task-title {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .task-notes-preview {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .task-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .due-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .due-pill.overdue {
+      border-color: rgba(242, 139, 130, 0.5);
+      color: var(--danger);
+    }
+
+    .task-tag-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .task-card:hover .task-actions,
+    .task-card.starred .task-actions {
+      opacity: 1;
+    }
+
+    .star-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .star-btn:hover {
+      background: var(--bg-surface-active);
+      color: var(--text-primary);
+    }
+    .star-btn.active {
+      color: var(--accent-blue);
+    }
+
+    /* Completed Footer Drawer Pinned at Bottom of Each Full-Height Column */
+    .col-completed-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      max-height: 42%;
+    }
+
+    .completed-toggle-btn {
+      height: 38px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .completed-toggle-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .completed-list {
+      overflow-y: auto;
+      padding: 0 8px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      background: #242628;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-elevated);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-control, .textarea-control, .select-control {
+      width: 100%;
+      background: #18191b;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input-control:focus, .textarea-control:focus, .select-control:focus {
+      border-color: var(--accent-blue);
+    }
+    .textarea-control {
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #062e6f;
+    }
+    .btn-primary:hover {
+      background: #bfd6fb;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .btn-danger {
+      background: rgba(242, 139, 130, 0.14);
+      color: var(--danger);
+    }
+    .btn-danger:hover {
+      background: rgba(242, 139, 130, 0.24);
+    }
+
+    /* Tag Picker Grid in Task Modal */
+    .tag-assignment-box {
+      background: #18191b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tag-assignment-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .tag-options-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag-option-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag-option-pill.selected {
+      background: var(--bg-pill-active);
+      border-color: var(--accent-blue);
+      color: var(--text-pill-active);
+      font-weight: 500;
+    }
+
+    /* Group Editor Tag List */
+    .editor-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #18191b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+    .editor-tag-row input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .editor-tag-row input[type="text"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+    .default-radio-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="toggleSidebarBtn" title="Toggle sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span>Tasks</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search tasks, notes, or tags..." />
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="toggle-chip" id="hideEmptyBtn" title="Hide columns with 0 active tasks">
+          <span>Hide empty</span>
+        </button>
+        <button class="toggle-chip" id="newGroupHeaderBtn" title="Create a new tag group">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Tag Group</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <button class="create-btn" id="openCreateTaskBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8c7fa" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Create</span>
+        </button>
+
+        <div class="nav-list">
+          <button class="nav-item active" id="filterAllBtn">
+            <span class="nav-item-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 11 12 14 22 4"></polyline>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+              <span>All tasks</span>
+            </span>
+            <span class="nav-item-count" id="allTasksCount">0</span>
+          </button>
+          <button class="nav-item" id="filterStarredBtn">
+            <span class="nav-item-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Starred</span>
+            </span>
+            <span class="nav-item-count" id="starredTasksCount">0</span>
+          </button>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div>
+          <div class="section-header">
+            <span>Tag Groups</span>
+            <button class="text-link-btn" id="clearGroupsBtn">Clear</button>
+          </div>
+          <div class="group-list" id="groupList"></div>
+          <button class="add-group-btn" id="openNewGroupBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Create new group</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="mini-footer-btn" id="exportDataBtn" title="Download JSON backup">Export</button>
+          <button class="mini-footer-btn" id="importDataBtn" title="Restore JSON backup">Import</button>
+          <button class="mini-footer-btn" id="resetDemoBtn" title="Restore default sample tasks & groups">Reset</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" />
+        </div>
+      </aside>
+
+      <!-- Main Board Column -->
+      <main class="main-area">
+        <div class="subbar" id="subbar" style="display: none;">
+          <div class="subbar-top">
+            <div class="view-title-wrap">
+              <span class="view-title" id="viewTitle"></span>
+              <span class="view-subtitle" id="viewSubtitle"></span>
+            </div>
+            <button class="text-link-btn" id="clearTagFiltersBtn" style="display:none;">Reset tag filters</button>
+          </div>
+          <div class="filter-rows" id="filterRows"></div>
+        </div>
+
+        <div class="board" id="board"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Task Create / Edit Modal -->
+  <div class="modal-backdrop" id="taskModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">New Task</h3>
+        <button class="icon-btn" id="closeTaskModalBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Task title</label>
+          <input type="text" class="input-control" id="taskTitleInput" placeholder="e.g., Revise Computer Networks PYQs" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Details / Notes</label>
+          <textarea class="textarea-control" id="taskNotesInput" placeholder="Add notes, links, or subtasks..."></textarea>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <div class="field-group" style="flex: 1;">
+            <label class="field-label">Due date</label>
+            <input type="date" class="input-control" id="taskDueInput" />
+          </div>
+          <div class="field-group" style="justify-content: flex-end;">
+            <button type="button" class="toggle-chip" id="taskStarToggle" style="height: 38px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Starred</span>
+            </button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tags by Group (defaults pre-applied)</label>
+          <div id="modalTagGroupsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="deleteTaskBtn" style="display: none;">Delete</button>
+        <div style="margin-left: auto; display: flex; gap: 8px;">
+          <button type="button" class="btn btn-ghost" id="cancelTaskModalBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveTaskModalBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tag Group Create / Edit Modal -->
+  <div class="modal-backdrop" id="groupModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="groupModalTitle">Create Tag Group</h3>
+        <button class="icon-btn" id="closeGroupModalBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Group Name</label>
+          <input type="text" class="input-control" id="groupNameInput" placeholder="e.g., Subject, Exam Type, Urgency" />
+        </div>
+
+        <div class="field-group">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <label class="field-label">Tags & Default Assignment</label>
+            <label class="default-radio-label">
+              <input type="radio" name="defaultTagRadio" value="" id="noDefaultTagRadio" />
+              <span>No default (leave untagged)</span>
+            </label>
+          </div>
+          <div id="groupEditorTagsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <input type="color" id="newTagColorInput" value="#8ab4f8" style="width: 38px; height: 36px; border: 1px solid var(--border-strong); border-radius: 8px; background: #18191b; cursor: pointer;" />
+            <input type="text" class="input-control" id="newTagNameInput" placeholder="Add new tag name..." />
+            <button type="button" class="btn btn-primary" id="addTagToGroupBtn">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="deleteGroupBtn" style="display: none;">Delete Group</button>
+        <div style="margin-left: auto; display: flex; gap: 8px;">
+          <button type="button" class="btn btn-ghost" id="cancelGroupModalBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveGroupModalBtn">Save Group</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gtasks_dynamic_tag_board_v1";
+
+    const PALETTE = [
+      "#f28b82", "#fbbc04", "#fff475", "#ccff90",
+      "#a7ffeb", "#cbf0f8", "#aecbfa", "#d7aefb",
+      "#fdcfe8", "#e6c9a8"
+    ];
+
+    function uid(prefix = "id") {
+      return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function createDefaultData() {
+      const grpAbcde = {
+        id: "grp_abcde",
+        name: "ABCDE Method",
+        defaultTagId: "tag_b",
+        tags: [
+          { id: "tag_a", name: "A - Must Do", color: "#f28b82" },
+          { id: "tag_b", name: "B - Should Do", color: "#fbbc04" },
+          { id: "tag_c", name: "C - Nice to Do", color: "#8ab4f8" },
+          { id: "tag_d", name: "D - Delay", color: "#a7ffeb" },
+          { id: "tag_e", name: "E - Eliminate", color: "#9aa0a6" }
+        ]
+      };
+
+      const grpUrgency = {
+        id: "grp_urgency",
+        name: "Urgency",
+        defaultTagId: "tag_normal",
+        tags: [
+          { id: "tag_critical", name: "Critical / Today", color: "#f28b82" },
+          { id: "tag_soon", name: "This Week", color: "#fbbc04" },
+          { id: "tag_normal", name: "Normal", color: "#81c995" },
+          { id: "tag_backlog", name: "Later", color: "#9aa0a6" }
+        ]
+      };
+
+      const grpExam = {
+        id: "grp_exam",
+        name: "Exam / Track",
+        defaultTagId: "tag_ugc",
+        tags: [
+          { id: "tag_ugc", name: "UGC CSE", color: "#aecbfa" },
+          { id: "tag_gate", name: "GATE", color: "#d7aefb" },
+          { id: "tag_mtech", name: "MTech", color: "#a7ffeb" },
+          { id: "tag_phd", name: "PhD / Research", color: "#fdcfe8" }
+        ]
+      };
+
+      const grpSubject = {
+        id: "grp_subject",
+        name: "Subject",
+        defaultTagId: null,
+        tags: [
+          { id: "tag_cn", name: "Computer Networks", color: "#8ab4f8" },
+          { id: "tag_ai", name: "AI", color: "#d7aefb" },
+          { id: "tag_dl", name: "DL", color: "#f28b82" },
+          { id: "tag_ml", name: "ML", color: "#fbbc04" },
+          { id: "tag_dip", name: "DIP", color: "#a7ffeb" },
+          { id: "tag_dbms", name: "DBMS", color: "#81c995" },
+          { id: "tag_maths", name: "Maths", color: "#fdcfe8" }
+        ]
+      };
+
+      const tasks = [
+        {
+          id: "t_1",
+          title: "UGC NET CSE Paper 2 mock & routing protocols",
+          notes: "Focus on BGP, OSPF, and sliding window numericals",
+          dueDate: "2026-12-14",
+          completed: false,
+          starred: true,
+          tags: {
+            grp_abcde: "tag_a",
+            grp_urgency: "tag_critical",
+            grp_exam: "tag_ugc",
+            grp_subject: "tag_cn"
+          }
+        },
+        {
+          id: "t_2",
+          title: "Submit WWW pending paper reviews",
+          notes: "Complete meta-review comments before portal closes",
+          dueDate: "2026-12-14",
+          completed: false,
+          starred: true,
+          tags: {
+            grp_abcde: "tag_a",
+            grp_urgency: "tag_critical",
+            grp_exam: "tag_phd",
+            grp_subject: "tag_ai"
+          }
+        },
+        {
+          id: "t_3",
+          title: "Linear Algebra & Eigenvalues PYQs",
+          notes: "Solve last 5 years GATE & UGC discrete maths set",
+          dueDate: "2026-12-16",
+          completed: false,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_b",
+            grp_urgency: "tag_soon",
+            grp_exam: "tag_ugc",
+            grp_subject: "tag_maths"
+          }
+        },
+        {
+          id: "t_4",
+          title: "MTech thesis: Backpropagation & CNN ablation notes",
+          notes: "Compare ResNet50 vs ViT baseline metrics",
+          dueDate: "2026-12-18",
+          completed: false,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_b",
+            grp_urgency: "tag_soon",
+            grp_exam: "tag_mtech",
+            grp_subject: "tag_dl"
+          }
+        },
+        {
+          id: "t_5",
+          title: "Database normalization & B+ Tree indexing drill",
+          notes: "3NF vs BCNF decomposition edge cases",
+          dueDate: "",
+          completed: false,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_b",
+            grp_urgency: "tag_normal",
+            grp_exam: "tag_gate",
+            grp_subject: "tag_dbms"
+          }
+        },
+        {
+          id: "t_6",
+          title: "Digital Image Processing histogram equalization lab",
+          notes: "Spatial filtering & Fourier transform recap",
+          dueDate: "",
+          completed: false,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_c",
+            grp_urgency: "tag_normal",
+            grp_exam: "tag_mtech",
+            grp_subject: "tag_dip"
+          }
+        },
+        {
+          id: "t_7",
+          title: "Probability & Matrix Calculus refresher",
+          notes: "",
+          dueDate: "",
+          completed: false,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_b",
+            grp_urgency: "tag_normal",
+            grp_exam: "tag_mtech",
+            grp_subject: "tag_maths"
+          }
+        },
+        {
+          id: "t_8",
+          title: "Return library books at IIITD",
+          notes: "No subject assigned yet — appears in Untagged when viewing Subject",
+          dueDate: "2026-12-11",
+          completed: false,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_a",
+            grp_urgency: "tag_critical",
+            grp_exam: "tag_phd"
+          }
+        },
+        {
+          id: "t_9",
+          title: "Evaluate USS assignment 2 & quiz sheets",
+          notes: "",
+          dueDate: "",
+          completed: true,
+          starred: false,
+          tags: {
+            grp_abcde: "tag_b",
+            grp_urgency: "tag_normal",
+            grp_exam: "tag_phd",
+            grp_subject: "tag_ml"
+          }
+        }
+      ];
+
+      return {
+        groups: [grpAbcde, grpUrgency, grpExam, grpSubject],
+        tasks,
+        selectedGroupIds: ["grp_abcde"],
+        starredOnly: false,
+        hideEmpty: false,
+        searchQuery: "",
+        includedTagFilters: {}, // { [groupId]: [tagId, ...] }
+        collapsedCompletedCols: {} // { [colKey]: true }
+      };
+    }
+
+    let state = loadState();
+    let draggedTaskId = null;
+
+    // Modal temp states
+    let editingTaskId = null;
+    let modalTaskTags = {};
+    let modalTaskStarred = false;
+
+    let editingGroupId = null;
+    let modalGroupTags = [];
+    let modalGroupDefaultTagId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultData();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.groups) || !Array.isArray(parsed.tasks)) {
+          return createDefaultData();
+        }
+        return {
+          groups: parsed.groups,
+          tasks: parsed.tasks,
+          selectedGroupIds: Array.isArray(parsed.selectedGroupIds) ? parsed.selectedGroupIds : [],
+          starredOnly: !!parsed.starredOnly,
+          hideEmpty: !!parsed.hideEmpty,
+          searchQuery: parsed.searchQuery || "",
+          includedTagFilters: parsed.includedTagFilters || {},
+          collapsedCompletedCols: parsed.collapsedCompletedCols || {}
+        };
+      } catch (e) {
+        return createDefaultData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDefaultTagsMap() {
+      const map = {};
+      for (const grp of state.groups) {
+        if (grp.defaultTagId && grp.tags.some(t => t.id === grp.defaultTagId)) {
+          map[grp.id] = grp.defaultTagId;
+        }
+      }
+      return map;
+    }
+
+    function getSelectedGroups() {
+      return state.selectedGroupIds
+        .map(id => state.groups.find(g => g.id === id))
+        .filter(Boolean);
+    }
+
+    function formatDueDate(dateStr) {
+      if (!dateStr) return null;
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const label = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      return { label, overdue: d < today };
+    }
+
+    function taskMatchesGlobalFilters(task) {
+      if (state.starredOnly && !task.starred) return false;
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      if (task.title.toLowerCase().includes(q)) return true;
+      if (task.notes && task.notes.toLowerCase().includes(q)) return true;
+      for (const grp of state.groups) {
+        const tid = task.tags?.[grp.id];
+        if (tid) {
+          const tag = grp.tags.find(t => t.id === tid);
+          if (tag && tag.name.toLowerCase().includes(q)) return true;
+        }
+      }
+      return false;
+    }
+
+    // Build dynamic columns based on 0, 1, or N selected groups
+    function buildBoardColumns() {
+      const selectedGroups = getSelectedGroups();
+      if (selectedGroups.length === 0) return [];
+
+      // Single Group Selected
+      if (selectedGroups.length === 1) {
+        const grp = selectedGroups[0];
+        const allowed = state.includedTagFilters[grp.id];
+        const activeTags = (allowed && allowed.length > 0)
+          ? grp.tags.filter(t => allowed.includes(t.id))
+          : grp.tags;
+
+        const cols = activeTags.map(tag => ({
+          key: `single_${grp.id}_${tag.id}`,
+          title: tag.name,
+          color: tag.color,
+          isUntagged: false,
+          tagAssignment: { [grp.id]: tag.id },
+          pills: [{ groupName: grp.name, tagName: tag.name, color: tag.color }],
+          matches: (task) => task.tags?.[grp.id] === tag.id
+        }));
+
+        // Always include Untagged column for items without a tag in this group
+        cols.push({
+          key: `untagged_${grp.id}`,
+          title: "Untagged",
+          color: "#9aa0a6",
+          isUntagged: true,
+          tagAssignment: { [grp.id]: null },
+          pills: [],
+          matches: (task) => {
+            const tid = task.tags?.[grp.id];
+            return !tid || !grp.tags.some(t => t.id === tid);
+          }
+        });
+
+        return cols;
+      }
+
+      // Multiple Groups Selected -> Cartesian Product in Selection Order
+      const tagListsPerGroup = selectedGroups.map(grp => {
+        const allowed = state.includedTagFilters[grp.id];
+        const tags = (allowed && allowed.length > 0)
+          ? grp.tags.filter(t => allowed.includes(t.id))
+          : grp.tags;
+        return tags.map(tag => ({ group: grp, tag }));
+      });
+
+      function cartesian(arrays) {
+        return arrays.reduce(
+          (acc, curr) => acc.flatMap(prefix => curr.map(item => [...prefix, item])),
+          [[]]
+        );
+      }
+
+      const combinations = cartesian(tagListsPerGroup);
+      const cols = combinations.map(combo => {
+        const assignment = {};
+        combo.forEach(item => {
+          assignment[item.group.id] = item.tag.id;
+        });
+        return {
+          key: "combo_" + combo.map(c => c.tag.id).join("_"),
+          title: combo.map(c => c.tag.name).join(" - "),
+          color: combo[0]?.tag.color || "#8ab4f8",
+          isUntagged: false,
+          tagAssignment: assignment,
+          pills: combo.map(c => ({
+            groupName: c.group.name,
+            tagName: c.tag.name,
+            color: c.tag.color
+          })),
+          matches: (task) => combo.every(c => task.tags?.[c.group.id] === c.tag.id)
+        };
+      });
+
+      // Untagged / Partial column for tasks missing a tag in any selected group (or filtered out)
+      const clearAssignment = {};
+      selectedGroups.forEach(g => { clearAssignment[g.id] = null; });
+
+      cols.push({
+        key: "untagged_multi_" + selectedGroups.map(g => g.id).join("_"),
+        title: "Untagged / Partial",
+        color: "#9aa0a6",
+        isUntagged: true,
+        tagAssignment: clearAssignment,
+        pills: [],
+        matches: (task) => !cols.some(c => !c.isUntagged && c.matches(task))
+      });
+
+      return cols;
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderSubbar();
+      renderBoard();
+    }
+
+    function renderSidebar() {
+      const visibleTasks = state.tasks.filter(t => !t.completed);
+      document.getElementById("allTasksCount").textContent = visibleTasks.length;
+      document.getElementById("starredTasksCount").textContent = visibleTasks.filter(t => t.starred).length;
+
+      document.getElementById("filterAllBtn").classList.toggle("active", !state.starredOnly);
+      document.getElementById("filterStarredBtn").classList.toggle("active", state.starredOnly);
+      document.getElementById("hideEmptyBtn").classList.toggle("active", state.hideEmpty);
+
+      const groupListEl = document.getElementById("groupList");
+      groupListEl.innerHTML = "";
+
+      state.groups.forEach(grp => {
+        const selIndex = state.selectedGroupIds.indexOf(grp.id);
+        const isSelected = selIndex !== -1;
+        const defaultTag = grp.tags.find(t => t.id === grp.defaultTagId);
+
+        const row = document.createElement("div");
+        row.className = "group-row" + (isSelected ? " selected" : "");
+        row.onclick = () => toggleGroupSelection(grp.id);
+
+        row.innerHTML = `
+          <div class="group-row-left">
+            <span class="custom-checkbox">
+              ${isSelected ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ""}
+            </span>
+            <div class="group-info">
+              <span class="group-name">${escapeHtml(grp.name)}</span>
+              <span class="group-meta">${grp.tags.length} tags${defaultTag ? ` · Default: ${escapeHtml(defaultTag.name)}` : ""}</span>
+            </div>
+          </div>
+          <div class="group-row-right">
+            ${isSelected && state.selectedGroupIds.length > 1 ? `<span class="order-badge" title="Combination order #${selIndex + 1}">${selIndex + 1}</span>` : ""}
+            <button class="group-edit-btn" title="Edit group & default tag">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        row.querySelector(".group-edit-btn").onclick = (e) => {
+          e.stopPropagation();
+          openGroupModal(grp.id);
+        };
+
+        groupListEl.appendChild(row);
+      });
+    }
+
+    function renderSubbar() {
+      const selectedGroups = getSelectedGroups();
+      const subbarEl = document.getElementById("subbar");
+
+      if (selectedGroups.length === 0) {
+        subbarEl.style.display = "none";
+        return;
+      }
+
+      subbarEl.style.display = "flex";
+      const titleEl = document.getElementById("viewTitle");
+      const subtitleEl = document.getElementById("viewSubtitle");
+
+      if (selectedGroups.length === 1) {
+        titleEl.textContent = selectedGroups[0].name;
+        subtitleEl.textContent = "Drag tasks across columns to assign tags";
+      } else {
+        titleEl.textContent = selectedGroups.map(g => g.name).join(" × ");
+        subtitleEl.textContent = "Combined tag columns · Drag tasks to assign all tags in a column";
+      }
+
+      const hasActiveFilters = selectedGroups.some(g => (state.includedTagFilters[g.id]?.length || 0) > 0);
+      const clearFiltersBtn = document.getElementById("clearTagFiltersBtn");
+      clearFiltersBtn.style.display = hasActiveFilters ? "inline-block" : "none";
+
+      const filterRowsEl = document.getElementById("filterRows");
+      filterRowsEl.innerHTML = "";
+
+      selectedGroups.forEach(grp => {
+        const line = document.createElement("div");
+        line.className = "filter-group-line";
+
+        const label = document.createElement("span");
+        label.className = "filter-group-label";
+        label.textContent = `${grp.name}:`;
+        line.appendChild(label);
+
+        const includedList = state.includedTagFilters[grp.id] || [];
+
+        grp.tags.forEach(tag => {
+          const chip = document.createElement("button");
+          const isInc = includedList.includes(tag.id);
+          chip.className = "filter-tag-chip" + (isInc ? " included" : "");
+          chip.innerHTML = `<span class="tag-dot" style="background:${tag.color}"></span><span>${escapeHtml(tag.name)}</span>`;
+          chip.onclick = () => toggleTagFilter(grp.id, tag.id);
+          line.appendChild(chip);
+        });
+
+        filterRowsEl.appendChild(line);
+      });
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+
+      const selectedGroups = getSelectedGroups();
+
+      // 0 groups selected -> simple clean empty state
+      if (selectedGroups.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-board-state";
+        empty.innerHTML = `
+          <div class="empty-illustration">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="7" height="16" rx="2"></rect>
+              <rect x="14" y="4" width="7" height="16" rx="2"></rect>
+            </svg>
+          </div>
+          <h2>Nothing selected</h2>
+          <p>Select one or more tag groups in the sidebar to view tasks by tag or combine multiple groups automatically.</p>
+          <div class="quick-select-pills"></div>
+        `;
+
+        const pillsWrap = empty.querySelector(".quick-select-pills");
+        state.groups.forEach(grp => {
+          const btn = document.createElement("button");
+          btn.className = "toggle-chip";
+          btn.textContent = grp.name;
+          btn.onclick = () => toggleGroupSelection(grp.id);
+          pillsWrap.appendChild(btn);
+        });
+
+        boardEl.appendChild(empty);
+        return;
+      }
+
+      const columns = buildBoardColumns();
+      const matchingTasks = state.tasks.filter(taskMatchesGlobalFilters);
+
+      columns.forEach(col => {
+        const colTasks = matchingTasks.filter(col.matches);
+        const activeTasks = colTasks.filter(t => !t.completed);
+        const completedTasks = colTasks.filter(t => t.completed);
+
+        if (state.hideEmpty && activeTasks.length === 0 && !col.isUntagged) {
+          return;
+        }
+
+        const colEl = document.createElement("section");
+        colEl.className = "task-column" + (col.isUntagged ? " untagged-col" : "");
+
+        // Drag & Drop handlers on entire full-height column
+        colEl.ondragover = (e) => {
+          e.preventDefault();
+          colEl.classList.add("drag-over");
+        };
+        colEl.ondragleave = (e) => {
+          if (!colEl.contains(e.relatedTarget)) {
+            colEl.classList.remove("drag-over");
+          }
+        };
+        colEl.ondrop = (e) => {
+          e.preventDefault();
+          colEl.classList.remove("drag-over");
+          const taskId = e.dataTransfer.getData("text/plain") || draggedTaskId;
+          if (taskId) {
+            assignColumnTagsToTask(taskId, col.tagAssignment);
+          }
+        };
+
+        // Column Header
+        const headerEl = document.createElement("div");
+        headerEl.className = "col-header";
+        headerEl.innerHTML = `
+          <div class="col-title-block">
+            <div class="col-title-row">
+              <span class="tag-dot" style="background:${col.color}; width:9px; height:9px;"></span>
+              <h3 class="col-title" title="${escapeHtml(col.title)}">${escapeHtml(col.title)}</h3>
+              <span class="col-count-badge">${activeTasks.length}</span>
+            </div>
+            ${col.pills.length > 1 ? `
+              <div class="col-compound-pills">
+                ${col.pills.map(p => `<span class="mini-tag-pill"><span class="tag-dot" style="background:${p.color}"></span>${escapeHtml(p.tagName)}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+        colEl.appendChild(headerEl);
+
+        // Inline Add Task Section
+        const addArea = document.createElement("div");
+        addArea.className = "add-task-area";
+
+        const triggerBtn = document.createElement("button");
+        triggerBtn.className = "add-task-trigger";
+        triggerBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add a task</span>
+        `;
+
+        triggerBtn.onclick = () => {
+          addArea.innerHTML = `
+            <form class="inline-add-form">
+              <input type="text" placeholder="Title" required autofocus />
+              <div class="inline-add-actions">
+                <button type="button" class="btn btn-ghost" style="height:28px; padding:0 10px;">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="height:28px; padding:0 12px;">Add</button>
+              </div>
+            </form>
+          `;
+          const form = addArea.querySelector("form");
+          const input = form.querySelector("input");
+          input.focus();
+
+          form.querySelector(".btn-ghost").onclick = () => renderBoard();
+          form.onsubmit = (ev) => {
+            ev.preventDefault();
+            const val = input.value.trim();
+            if (!val) return;
+            createQuickTask(val, col.tagAssignment);
+          };
+        };
+
+        addArea.appendChild(triggerBtn);
+        colEl.appendChild(addArea);
+
+        // Scrollable Task List Body
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "col-body";
+
+        if (activeTasks.length === 0) {
+          const emptyCol = document.createElement("div");
+          emptyCol.className = "col-empty-placeholder";
+          emptyCol.innerHTML = `
+            <span>${col.isUntagged ? "No untagged tasks" : "No tasks here"}</span>
+            <span style="font-size:11.5px;">Drop a task here to tag it</span>
+          `;
+          bodyEl.appendChild(emptyCol);
+        } else {
+          activeTasks.forEach(task => {
+            bodyEl.appendChild(createTaskCardElement(task));
+          });
+        }
+
+        colEl.appendChild(bodyEl);
+
+        // Collapsible Completed Drawer Pinned at Bottom
+        if (completedTasks.length > 0) {
+          const footerEl = document.createElement("div");
+          footerEl.className = "col-completed-footer";
+          const isCollapsed = !!state.collapsedCompletedCols[col.key];
+
+          const toggleBtn = document.createElement("button");
+          toggleBtn.className = "completed-toggle-btn";
+          toggleBtn.innerHTML = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="transform: rotate(${isCollapsed ? "-90deg" : "0deg"}); transition: transform 0.15s;">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span>Completed (${completedTasks.length})</span>
+          `;
+          toggleBtn.onclick = () => {
+            state.collapsedCompletedCols[col.key] = !isCollapsed;
+            saveState();
+            renderBoard();
+          };
+          footerEl.appendChild(toggleBtn);
+
+          if (!isCollapsed) {
+            const compList = document.createElement("div");
+            compList.className = "completed-list";
+            completedTasks.forEach(task => {
+              compList.appendChild(createTaskCardElement(task));
+            });
+            footerEl.appendChild(compList);
+          }
+
+          colEl.appendChild(footerEl);
+        }
+
+        boardEl.appendChild(colEl);
+      });
+    }
+
+    function createTaskCardElement(task) {
+      const card = document.createElement("div");
+      card.className = "task-card" + (task.completed ? " completed" : "") + (task.starred ? " starred" : "");
+      card.draggable = true;
+
+      card.ondragstart = (e) => {
+        draggedTaskId = task.id;
+        card.classList.add("dragging");
+        e.dataTransfer.setData("text/plain", task.id);
+        e.dataTransfer.effectAllowed = "move";
+      };
+      card.ondragend = () => {
+        draggedTaskId = null;
+        card.classList.remove("dragging");
+      };
+
+      // Badges from OTHER unselected groups so user has full context without visual clutter
+      const unselectedGroupBadges = [];
+      for (const grp of state.groups) {
+        if (state.selectedGroupIds.includes(grp.id)) continue;
+        const tid = task.tags?.[grp.id];
+        if (!tid) continue;
+        const tag = grp.tags.find(t => t.id === tid);
+        if (tag) {
+          unselectedGroupBadges.push(tag);
+        }
+      }
+
+      const dueInfo = formatDueDate(task.dueDate);
+
+      card.innerHTML = `
+        <button class="check-circle" title="${task.completed ? "Mark incomplete" : "Mark completed"}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <div class="task-content">
+          <div class="task-title">${escapeHtml(task.title)}</div>
+          ${task.notes ? `<div class="task-notes-preview">${escapeHtml(task.notes)}</div>` : ""}
+          ${(dueInfo || unselectedGroupBadges.length > 0) ? `
+            <div class="task-meta-row">
+              ${dueInfo ? `<span class="due-pill ${dueInfo.overdue && !task.completed ? "overdue" : ""}">${dueInfo.label}</span>` : ""}
+              ${unselectedGroupBadges.map(t => `
+                <span class="task-tag-badge">
+                  <span class="tag-dot" style="background:${t.color}"></span>
+                  ${escapeHtml(t.name)}
+                </span>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+        <div class="task-actions">
+          <button class="star-btn ${task.starred ? "active" : ""}" title="${task.starred ? "Remove star" : "Star task"}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="${task.starred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      `;
+
+      card.querySelector(".check-circle").onclick = (e) => {
+        e.stopPropagation();
+        task.completed = !task.completed;
+        saveState();
+        renderAll();
+      };
+
+      card.querySelector(".star-btn").onclick = (e) => {
+        e.stopPropagation();
+        task.starred = !task.starred;
+        saveState();
+        renderAll();
+      };
+
+      card.onclick = () => openTaskModal(task.id);
+
+      return card;
+    }
+
+    // Actions
+    function toggleGroupSelection(groupId) {
+      const idx = state.selectedGroupIds.indexOf(groupId);
+      if (idx === -1) {
+        state.selectedGroupIds.push(groupId);
+      } else {
+        state.selectedGroupIds.splice(idx, 1);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleTagFilter(groupId, tagId) {
+      if (!state.includedTagFilters[groupId]) {
+        state.includedTagFilters[groupId] = [];
+      }
+      const list = state.includedTagFilters[groupId];
+      const idx = list.indexOf(tagId);
+      if (idx === -1) {
+        list.push(tagId);
+      } else {
+        list.splice(idx, 1);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function createQuickTask(title, columnTagAssignment) {
+      const tags = getDefaultTagsMap();
+      for (const [grpId, tagId] of Object.entries(columnTagAssignment || {})) {
+        if (tagId === null) {
+          delete tags[grpId];
+        } else {
+          tags[grpId] = tagId;
+        }
+      }
+
+      state.tasks.unshift({
+        id: uid("task"),
+        title,
+        notes: "",
+        dueDate: "",
+        completed: false,
+        starred: state.starredOnly,
+        tags
+      });
+      saveState();
+      renderAll();
+    }
+
+    function assignColumnTagsToTask(taskId, columnTagAssignment) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (!task.tags) task.tags = {};
+
+      for (const [grpId, tagId] of Object.entries(columnTagAssignment || {})) {
+        if (tagId === null) {
+          delete task.tags[grpId];
+        } else {
+          task.tags[grpId] = tagId;
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    // Task Modal Logic
+    function openTaskModal(taskId = null) {
+      editingTaskId = taskId;
+      const backdrop = document.getElementById("taskModalBackdrop");
+      const titleEl = document.getElementById("taskModalTitle");
+      const titleInput = document.getElementById("taskTitleInput");
+      const notesInput = document.getElementById("taskNotesInput");
+      const dueInput = document.getElementById("taskDueInput");
+      const deleteBtn = document.getElementById("deleteTaskBtn");
+
+      if (taskId) {
+        const task = state.tasks.find(t => t.id === taskId);
+        if (!task) return;
+        titleEl.textContent = "Edit Task";
+        titleInput.value = task.title;
+        notesInput.value = task.notes || "";
+        dueInput.value = task.dueDate || "";
+        modalTaskStarred = !!task.starred;
+        modalTaskTags = { ...(task.tags || {}) };
+        deleteBtn.style.display = "inline-flex";
+      } else {
+        titleEl.textContent = "New Task";
+        titleInput.value = "";
+        notesInput.value = "";
+        dueInput.value = "";
+        modalTaskStarred = state.starredOnly;
+        modalTaskTags = getDefaultTagsMap();
+        deleteBtn.style.display = "none";
+      }
+
+      updateModalStarButton();
+      renderModalTagGroups();
+      backdrop.classList.add("open");
+      setTimeout(() => titleInput.focus(), 30);
+    }
+
+    function updateModalStarButton() {
+      const btn = document.getElementById("taskStarToggle");
+      btn.classList.toggle("active", modalTaskStarred);
+    }
+
+    function renderModalTagGroups() {
+      const container = document.getElementById("modalTagGroupsContainer");
+      container.innerHTML = "";
+
+      state.groups.forEach(grp => {
+        const box = document.createElement("div");
+        box.className = "tag-assignment-box";
+
+        const currentTagId = modalTaskTags[grp.id] || null;
+        const header = document.createElement("div");
+        header.className = "tag-assignment-header";
+        header.innerHTML = `<span>${escapeHtml(grp.name)}</span>`;
+        box.appendChild(header);
+
+        const optionsWrap = document.createElement("div");
+        optionsWrap.className = "tag-options-wrap";
+
+        // None / Untagged option
+        const nonePill = document.createElement("button");
+        nonePill.type = "button";
+        nonePill.className = "tag-option-pill" + (currentTagId === null ? " selected" : "");
+        nonePill.textContent = "Untagged";
+        nonePill.onclick = () => {
+          delete modalTaskTags[grp.id];
+          renderModalTagGroups();
+        };
+        optionsWrap.appendChild(nonePill);
+
+        grp.tags.forEach(tag => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "tag-option-pill" + (currentTagId === tag.id ? " selected" : "");
+          pill.innerHTML = `<span class="tag-dot" style="background:${tag.color}"></span><span>${escapeHtml(tag.name)}</span>`;
+          pill.onclick = () => {
+            modalTaskTags[grp.id] = tag.id;
+            renderModalTagGroups();
+          };
+          optionsWrap.appendChild(pill);
+        });
+
+        box.appendChild(optionsWrap);
+        container.appendChild(box);
+      });
+    }
+
+    function saveTaskFromModal() {
+      const title = document.getElementById("taskTitleInput").value.trim();
+      if (!title) {
+        document.getElementById("taskTitleInput").focus();
+        return;
+      }
+      const notes = document.getElementById("taskNotesInput").value.trim();
+      const dueDate = document.getElementById("taskDueInput").value;
+
+      if (editingTaskId) {
+        const task = state.tasks.find(t => t.id === editingTaskId);
+        if (task) {
+          task.title = title;
+          task.notes = notes;
+          task.dueDate = dueDate;
+          task.starred = modalTaskStarred;
+          task.tags = { ...modalTaskTags };
+        }
+      } else {
+        state.tasks.unshift({
+          id: uid("task"),
+          title,
+          notes,
+          dueDate,
+          completed: false,
+          starred: modalTaskStarred,
+          tags: { ...modalTaskTags }
+        });
+      }
+
+      closeTaskModal();
+      saveState();
+      renderAll();
+    }
+
+    function closeTaskModal() {
+      document.getElementById("taskModalBackdrop").classList.remove("open");
+      editingTaskId = null;
+    }
+
+    // Tag Group Modal Logic
+    function openGroupModal(groupId = null) {
+      editingGroupId = groupId;
+      const backdrop = document.getElementById("groupModalBackdrop");
+      const titleEl = document.getElementById("groupModalTitle");
+      const nameInput = document.getElementById("groupNameInput");
+      const deleteBtn = document.getElementById("deleteGroupBtn");
+
+      if (groupId) {
+        const grp = state.groups.find(g => g.id === groupId);
+        if (!grp) return;
+        titleEl.textContent = "Edit Tag Group";
+        nameInput.value = grp.name;
+        modalGroupTags = grp.tags.map(t => ({ ...t }));
+        modalGroupDefaultTagId = grp.defaultTagId || null;
+        deleteBtn.style.display = "inline-flex";
+      } else {
+        titleEl.textContent = "Create Tag Group";
+        nameInput.value = "";
+        modalGroupTags = [];
+        modalGroupDefaultTagId = null;
+        deleteBtn.style.display = "none";
+      }
+
+      document.getElementById("newTagColorInput").value = PALETTE[modalGroupTags.length % PALETTE.length];
+      document.getElementById("newTagNameInput").value = "";
+      renderGroupEditorTags();
+      backdrop.classList.add("open");
+      setTimeout(() => nameInput.focus(), 30);
+    }
+
+    function renderGroupEditorTags() {
+      const listEl = document.getElementById("groupEditorTagsList");
+      listEl.innerHTML = "";
+
+      const noDefaultRadio = document.getElementById("noDefaultTagRadio");
+      noDefaultRadio.checked = !modalGroupDefaultTagId;
+      noDefaultRadio.onchange = () => {
+        modalGroupDefaultTagId = null;
+      };
+
+      modalGroupTags.forEach((tag, index) => {
+        const row = document.createElement("div");
+        row.className = "editor-tag-row";
+        row.innerHTML = `
+          <input type="color" value="${tag.color}" title="Tag color" />
+          <input type="text" value="${escapeHtml(tag.name)}" placeholder="Tag name" />
+          <label class="default-radio-label" title="Assign this tag automatically to new tasks">
+            <input type="radio" name="defaultTagRadio" ${modalGroupDefaultTagId === tag.id ? "checked" : ""} />
+            <span>Default</span>
+          </label>
+          <button type="button" class="icon-btn" style="width:28px; height:28px;" title="Remove tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        `;
+
+        row.querySelector('input[type="color"]').oninput = (e) => {
+          tag.color = e.target.value;
+        };
+        row.querySelector('input[type="text"]').oninput = (e) => {
+          tag.name = e.target.value;
+        };
+        row.querySelector('input[type="radio"]').onchange = () => {
+          modalGroupDefaultTagId = tag.id;
+        };
+        row.querySelector("button").onclick = () => {
+          if (modalGroupDefaultTagId === tag.id) {
+            modalGroupDefaultTagId = null;
+          }
+          modalGroupTags.splice(index, 1);
+          renderGroupEditorTags();
+        };
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function addTagInGroupModal() {
+      const nameInput = document.getElementById("newTagNameInput");
+      const colorInput = document.getElementById("newTagColorInput");
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+      const newTag = {
+        id: uid("tag"),
+        name,
+        color: colorInput.value
+      };
+      modalGroupTags.push(newTag);
+      nameInput.value = "";
+      colorInput.value = PALETTE[modalGroupTags.length % PALETTE.length];
+      renderGroupEditorTags();
+      nameInput.focus();
+    }
+
+    function saveGroupFromModal() {
+      const name = document.getElementById("groupNameInput").value.trim();
+      if (!name) {
+        document.getElementById("groupNameInput").focus();
+        return;
+      }
+
+      const cleanTags = modalGroupTags
+        .map(t => ({ ...t, name: t.name.trim() }))
+        .filter(t => t.name.length > 0);
+
+      const validDefault = cleanTags.some(t => t.id === modalGroupDefaultTagId)
+        ? modalGroupDefaultTagId
+        : null;
+
+      if (editingGroupId) {
+        const grp = state.groups.find(g => g.id === editingGroupId);
+        if (grp) {
+          grp.name = name;
+          grp.tags = cleanTags;
+          grp.defaultTagId = validDefault;
+
+          // Clean deleted tag IDs from tasks & filters
+          const validIds = new Set(cleanTags.map(t => t.id));
+          state.tasks.forEach(task => {
+            if (task.tags?.[grp.id] && !validIds.has(task.tags[grp.id])) {
+              delete task.tags[grp.id];
+            }
+          });
+          if (state.includedTagFilters[grp.id]) {
+            state.includedTagFilters[grp.id] = state.includedTagFilters[grp.id].filter(id => validIds.has(id));
+          }
+        }
+      } else {
+        const newGrpId = uid("grp");
+        state.groups.push({
+          id: newGrpId,
+          name,
+          defaultTagId: validDefault,
+          tags: cleanTags
+        });
+        // Apply default tag to existing tasks if configured
+        if (validDefault) {
+          state.tasks.forEach(task => {
+            if (!task.tags) task.tags = {};
+            task.tags[newGrpId] = validDefault;
+          });
+        }
+        state.selectedGroupIds = [newGrpId];
+      }
+
+      closeGroupModal();
+      saveState();
+      renderAll();
+    }
+
+    function deleteGroupFromModal() {
+      if (!editingGroupId) return;
+      const gid = editingGroupId;
+      state.groups = state.groups.filter(g => g.id !== gid);
+      state.selectedGroupIds = state.selectedGroupIds.filter(id => id !== gid);
+      delete state.includedTagFilters[gid];
+      state.tasks.forEach(t => {
+        if (t.tags) delete t.tags[gid];
+      });
+      closeGroupModal();
+      saveState();
+      renderAll();
+    }
+
+    function closeGroupModal() {
+      document.getElementById("groupModalBackdrop").classList.remove("open");
+      editingGroupId = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Event Bindings
+    document.getElementById("toggleSidebarBtn").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    };
+
+    document.getElementById("searchInput").oninput = (e) => {
+      state.searchQuery = e.target.value;
+      renderBoard();
+    };
+
+    document.getElementById("hideEmptyBtn").onclick = () => {
+      state.hideEmpty = !state.hideEmpty;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("filterAllBtn").onclick = () => {
+      state.starredOnly = false;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("filterStarredBtn").onclick = () => {
+      state.starredOnly = true;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("clearGroupsBtn").onclick = () => {
+      state.selectedGroupIds = [];
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("clearTagFiltersBtn").onclick = () => {
+      state.includedTagFilters = {};
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("openCreateTaskBtn").onclick = () => openTaskModal(null);
+    document.getElementById("closeTaskModalBtn").onclick = closeTaskModal;
+    document.getElementById("cancelTaskModalBtn").onclick = closeTaskModal;
+    document.getElementById("saveTaskModalBtn").onclick = saveTaskFromModal;
+    document.getElementById("taskStarToggle").onclick = () => {
+      modalTaskStarred = !modalTaskStarred;
+      updateModalStarButton();
+    };
+    document.getElementById("deleteTaskBtn").onclick = () => {
+      if (!editingTaskId) return;
+      state.tasks = state.tasks.filter(t => t.id !== editingTaskId);
+      closeTaskModal();
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("openNewGroupBtn").onclick = () => openGroupModal(null);
+    document.getElementById("newGroupHeaderBtn").onclick = () => openGroupModal(null);
+    document.getElementById("closeGroupModalBtn").onclick = closeGroupModal;
+    document.getElementById("cancelGroupModalBtn").onclick = closeGroupModal;
+    document.getElementById("saveGroupModalBtn").onclick = saveGroupFromModal;
+    document.getElementById("deleteGroupBtn").onclick = deleteGroupFromModal;
+    document.getElementById("addTagToGroupBtn").onclick = addTagInGroupModal;
+    document.getElementById("newTagNameInput").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTagInGroupModal();
+      }
+    };
+
+    // Backup / Restore / Reset
+    document.getElementById("exportDataBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tasks-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importDataBtn").onclick = () => {
+      document.getElementById("importFileInput").click();
+    };
+
+    document.getElementById("importFileInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.groups) && Array.isArray(parsed.tasks)) {
+            state = { ...createDefaultData(), ...parsed };
+            saveState();
+            renderAll();
+          }
+        } catch (err) {
+          alert("Invalid JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    document.getElementById("resetDemoBtn").onclick = () => {
+      state = createDefaultData();
+      saveState();
+      renderAll();
+    };
+
+    // Close modals on backdrop click or Escape key
+    document.getElementById("taskModalBackdrop").onclick = (e) => {
+      if (e.target.id === "taskModalBackdrop") closeTaskModal();
+    };
+    document.getElementById("groupModalBackdrop").onclick = (e) => {
+      if (e.target.id === "groupModalBackdrop") closeGroupModal();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeTaskModal();
+        closeGroupModal();
+      }
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
