@@ -1,0 +1,3262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agrabah Climb — Multi-Ladder Task Climber</title>
+<style>
+  :root {
+    --bg-top: #F7F1E7;
+    --bg-mid: #EFE3D2;
+    --bg-bot: #E5D4BC;
+    --surface: #FFFDF8;
+    --surface-done: #F3EBDD;
+    --ink: #221A14;
+    --ink-muted: #766657;
+    --border: rgba(120, 88, 54, 0.18);
+    --gold: #C98B2B;
+    --gold-bright: #F4C257;
+    --shadow-sm: 0 1px 3px rgba(68, 45, 22, 0.08);
+    --shadow-md: 0 6px 20px rgba(68, 45, 22, 0.12);
+    --shadow-lg: 0 14px 36px rgba(48, 30, 12, 0.22);
+
+    /* Default Theme (Normal / Warm Oak) */
+    --rail-a: #D79C5E;
+    --rail-b: #B77738;
+    --rail-edge: #8C5320;
+    --accent: #A96828;
+    --accent-soft: #F7EAD6;
+  }
+
+  /* 4 Urgency Themes */
+  .theme-urgent {
+    --rail-a: #CC6355;
+    --rail-b: #A84134;
+    --rail-edge: #7A291F;
+    --accent: #B83527;
+    --accent-soft: #FCE8E5;
+  }
+  .theme-focus {
+    --rail-a: #DDA041;
+    --rail-b: #BA7B1C;
+    --rail-edge: #8A570C;
+    --accent: #B57310;
+    --accent-soft: #FDF2DC;
+  }
+  .theme-normal {
+    --rail-a: #D79C5E;
+    --rail-b: #B77738;
+    --rail-edge: #8C5320;
+    --accent: #9C6226;
+    --accent-soft: #F6E9D7;
+  }
+  .theme-low {
+    --rail-a: #86A58A;
+    --rail-b: #5F8064;
+    --rail-edge: #3F5D44;
+    --accent: #466E4C;
+    --accent-soft: #E8F1E9;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+    user-select: none;
+  }
+
+  /* Subtle Sandstone Palace Silhouette Backdrop */
+  .backdrop-svg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  /* App Shell */
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Top Header Bar */
+  .topbar {
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: rgba(255, 252, 246, 0.78);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #D99B43, #9B5C1E);
+    display: grid;
+    place-items: center;
+    color: #FFFDF8;
+    font-size: 16px;
+    box-shadow: 0 2px 6px rgba(155, 92, 30, 0.25);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .brand-text span {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: block;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: #FBF4E8;
+    border-color: rgba(120, 88, 54, 0.35);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: #8C5320;
+    color: #FFFDF8;
+    border-color: #7A4618;
+  }
+
+  .btn-primary:hover {
+    background: #774418;
+    border-color: #653812;
+  }
+
+  .btn-danger {
+    background: #FCE8E5;
+    color: #A83024;
+    border-color: rgba(184, 53, 39, 0.28);
+  }
+
+  .btn-danger:hover {
+    background: #F9D6D0;
+  }
+
+  /* Account / Cloud Sync Pill */
+  .account-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .account-pill:hover {
+    background: #FBF4E8;
+    border-color: rgba(120, 88, 54, 0.35);
+  }
+
+  .account-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #E8D7C0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6E4720;
+    overflow: hidden;
+  }
+
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #B5A695;
+    flex-shrink: 0;
+  }
+  .sync-dot.synced { background: #2E8B57; }
+  .sync-dot.syncing { background: #D99B26; animation: pulse 1s infinite; }
+  .sync-dot.error { background: #C0392B; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  /* Active 15-Min Timer Floating Bar */
+  .timer-pill {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: #2A2018;
+    color: #FFFDF8;
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-md);
+    font-size: 12.5px;
+  }
+
+  .timer-pill.active {
+    display: flex;
+  }
+
+  .timer-clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--gold-bright);
+    font-size: 14px;
+  }
+
+  .timer-task-name {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.92;
+  }
+
+  .timer-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFDF8;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .timer-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .timer-btn.done { background: #2E8B57; }
+
+  /* Main Zero-Scroll Arena */
+  .arena {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    padding: 12px 18px 14px;
+    overflow: hidden;
+  }
+
+  .empty-arena {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    color: var(--ink-muted);
+  }
+
+  /* Open Ladder Column */
+  .ladder-col {
+    flex: 1 1 0;
+    min-width: 112px;
+    max-width: 340px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 252, 246, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 8px 10px 10px;
+    position: relative;
+    transition: flex 0.25s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    overflow: visible;
+  }
+
+  .ladder-col.drag-over-col {
+    outline: 2px dashed var(--accent);
+    outline-offset: -3px;
+    background: rgba(255, 250, 240, 0.95);
+  }
+
+  .ladder-col.dragging-col {
+    opacity: 0.45;
+  }
+
+  /* Squeezed Ladder Pillar */
+  .ladder-col.squeezed {
+    flex: 0 0 46px;
+    min-width: 46px;
+    max-width: 46px;
+    padding: 10px 4px;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    background: rgba(255, 252, 246, 0.85);
+    border-top: 4px solid var(--accent);
+  }
+
+  .ladder-col.squeezed:hover {
+    background: #FFFDF8;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .squeezed-monkey {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .squeezed-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 58vh;
+    letter-spacing: 0.01em;
+  }
+
+  .squeezed-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Ladder Top Header */
+  .ladder-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(120, 88, 54, 0.12);
+    cursor: grab;
+    flex-shrink: 0;
+  }
+
+  .ladder-head:active {
+    cursor: grabbing;
+  }
+
+  .ladder-title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ladder-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+  }
+
+  .ladder-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .badge-deadline {
+    background: rgba(120, 88, 54, 0.1);
+    color: #5D4735;
+  }
+
+  .badge-deadline.due-soon {
+    background: #FCE8E5;
+    color: #B83527;
+  }
+
+  .badge-daily {
+    background: #E8F1E9;
+    color: #36653E;
+  }
+
+  .menu-trigger {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .menu-trigger:hover {
+    background: rgba(120, 88, 54, 0.12);
+    color: var(--ink);
+  }
+
+  /* Golden Castle Summit */
+  .castle-wrap {
+    flex: 0 0 42px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    margin-top: 2px;
+  }
+
+  .castle-svg {
+    width: 84px;
+    height: 40px;
+    filter: drop-shadow(0 2px 4px rgba(130, 88, 28, 0.18));
+    transition: transform 0.35s ease, filter 0.35s ease;
+  }
+
+  .ladder-col.completed .castle-svg {
+    transform: scale(1.09);
+    filter: drop-shadow(0 0 10px rgba(244, 194, 87, 0.95));
+  }
+
+  /* Wooden Ladder Frame */
+  .ladder-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 13px 6px 13px;
+    margin-right: 14px; /* Breathing room for side-climbing monkey */
+  }
+
+  /* Left & Right Oak Vertical Rails */
+  .rail {
+    position: absolute;
+    top: -4px;
+    bottom: 0;
+    width: 9px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--rail-a) 0%, var(--rail-b) 65%, var(--rail-edge) 100%);
+    box-shadow: inset 1px 0 1px rgba(255, 255, 255, 0.38), 0 1px 3px rgba(60, 35, 10, 0.22);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .rail.left { left: 2px; }
+  .rail.right { right: 2px; }
+
+  /* Rungs Vertical Container (Zero-Scroll + Dynamic Squeeze) */
+  .rungs-track {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3px;
+    position: relative;
+    z-index: 3;
+    overflow: hidden;
+  }
+
+  .rungs-pending,
+  .rungs-done {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 0;
+  }
+
+  .climb-divider {
+    flex: 0 0 2px;
+    background: repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 10px);
+    opacity: 0.55;
+    margin: 1px 0;
+  }
+
+  /* Individual Rung Plank */
+  .rung {
+    flex: 1 1 0;
+    min-height: 15px;
+    max-height: 44px;
+    background: var(--surface);
+    border: 1px solid rgba(130, 92, 52, 0.24);
+    border-bottom: 3px solid var(--rail-b);
+    border-radius: 7px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(72, 46, 18, 0.08);
+    transition:
+      flex 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      min-height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.15s ease,
+      box-shadow 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  /* Fisheye Hover Expansion on Squeezed Rungs */
+  .rung:hover {
+    flex: 0 0 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    z-index: 15;
+    background: #FFFFFF;
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(72, 46, 18, 0.16);
+  }
+
+  .rung.is-next {
+    border-left: 3.5px solid var(--accent);
+  }
+
+  .rung.done {
+    background: var(--surface-done);
+    border-bottom-color: rgba(130, 92, 52, 0.28);
+    opacity: 0.78;
+  }
+
+  .rung.done:hover {
+    opacity: 1;
+  }
+
+  .rung.done .rung-text {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  .rung.drag-over-rung {
+    border-top: 2.5px solid var(--accent);
+  }
+
+  .rung.dragging-rung {
+    opacity: 0.4;
+  }
+
+  .rung-text {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: clamp(10px, 1.35vh, 12.5px);
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .rung:hover .rung-text {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .rung-inline-edit {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 12.5px;
+    font-family: inherit;
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    padding: 3px 6px;
+    outline: none;
+    background: #FFFDF8;
+    color: var(--ink);
+  }
+
+  .rung-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .rung-min {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: rgba(120, 88, 54, 0.09);
+    padding: 1px 5px;
+    border-radius: 5px;
+    display: none;
+  }
+
+  /* Show minute badge when spacious or hovered */
+  .ladder-col.spacious .rung-min,
+  .rung:hover .rung-min {
+    display: inline-block;
+  }
+
+  .rung-act {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 11px;
+    cursor: pointer;
+    display: none;
+    place-items: center;
+  }
+
+  .rung:hover .rung-act {
+    display: grid;
+  }
+
+  .rung-act:hover {
+    background: rgba(120, 88, 54, 0.14);
+    color: var(--ink);
+  }
+
+  .rung-act.del:hover {
+    background: #FCE8E5;
+    color: #B83527;
+  }
+
+  /* Side-Climbing Monkey Track on Right Rail */
+  .monkey-track {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    right: -24px;
+    width: 56px;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  .monkey-actor {
+    position: absolute;
+    right: 0;
+    width: 54px;
+    height: 64px;
+    transform: translateY(50%);
+    transition: bottom 0.55s cubic-bezier(0.34, 1.38, 0.64, 1);
+    filter: drop-shadow(0 3px 4px rgba(58, 32, 12, 0.22));
+  }
+
+  /* Articulated Monkey Animations */
+  .monkey-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .monkey-body-group {
+    transform-origin: 42px 58px;
+    animation: monkeyIdle 2.8s ease-in-out infinite;
+  }
+
+  .monkey-tail {
+    transform-origin: 54px 66px;
+    animation: tailSway 2.4s ease-in-out infinite;
+  }
+
+  .monkey-eye {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: eyeBlink 4.6s infinite;
+  }
+
+  .monkey-actor.climb-up .monkey-body-group {
+    animation: climbUpBob 0.52s ease-in-out;
+  }
+  .monkey-actor.climb-up .arm-front {
+    transform-origin: 42px 46px;
+    animation: reachFront 0.52s ease-in-out;
+  }
+  .monkey-actor.climb-up .arm-back {
+    transform-origin: 38px 50px;
+    animation: reachBack 0.52s ease-in-out;
+  }
+  .monkey-actor.climb-up .leg-front {
+    transform-origin: 44px 70px;
+    animation: stepFront 0.52s ease-in-out;
+  }
+  .monkey-actor.climb-up .leg-back {
+    transform-origin: 48px 70px;
+    animation: stepBack 0.52s ease-in-out;
+  }
+
+  .monkey-actor.climb-down .monkey-body-group {
+    animation: climbDownBob 0.48s ease-in-out;
+  }
+  .monkey-actor.climb-down .arm-front {
+    transform-origin: 42px 46px;
+    animation: reachBack 0.48s ease-in-out;
+  }
+  .monkey-actor.climb-down .leg-front {
+    transform-origin: 44px 70px;
+    animation: stepBack 0.48s ease-in-out;
+  }
+
+  .monkey-actor.victory .monkey-body-group {
+    animation: victoryJump 0.65s ease-in-out infinite;
+  }
+
+  @keyframes monkeyIdle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-1.6px) rotate(-1.2deg); }
+  }
+  @keyframes tailSway {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(7deg); }
+  }
+  @keyframes eyeBlink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.1); }
+  }
+  @keyframes climbUpBob {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-5px) rotate(-6deg) scale(1.04); }
+    65% { transform: translateY(1px) rotate(4deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+  @keyframes climbDownBob {
+    0% { transform: translateY(0); }
+    45% { transform: translateY(4px) rotate(6deg); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes reachFront {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(22deg) translateY(-4px); }
+  }
+  @keyframes reachBack {
+    0%, 100% { transform: rotate(0deg); }
+    55% { transform: rotate(-18deg) translateY(-3px); }
+  }
+  @keyframes stepFront {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(16deg) translateY(-4px); }
+  }
+  @keyframes stepBack {
+    0%, 100% { transform: rotate(0deg); }
+    55% { transform: rotate(-14deg) translateY(-3px); }
+  }
+  @keyframes victoryJump {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    40% { transform: translateY(-7px) rotate(-5deg); }
+    70% { transform: translateY(-2px) rotate(4deg); }
+  }
+
+  /* Sparkle Burst */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-size: 14px;
+    animation: sparkleFly 0.7s ease-out forwards;
+  }
+  @keyframes sparkleFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25); }
+  }
+
+  /* Minimal Add Rung Bar at Ladder Bottom */
+  .add-bar {
+    flex: 0 0 auto;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px 6px;
+  }
+
+  .add-bar:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .add-input {
+    flex: 1 1 0;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--ink);
+    padding: 3px 2px;
+  }
+
+  .add-input::placeholder {
+    color: #9C8C7B;
+  }
+
+  .add-min-select {
+    border: none;
+    background: rgba(120, 88, 54, 0.08);
+    color: var(--ink-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 2px 4px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Floating Options Menu Popover */
+  .popover-menu {
+    position: fixed;
+    z-index: 120;
+    width: 215px;
+    background: #FFFDF8;
+    border: 1px solid rgba(120, 88, 54, 0.22);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .popover-menu.open {
+    display: flex;
+  }
+
+  .popover-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    padding: 5px 8px 3px;
+  }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 6px;
+    gap: 6px;
+  }
+
+  .swatch {
+    flex: 1;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    color: #FFFDF8;
+    display: grid;
+    place-items: center;
+    transition: transform 0.12s;
+  }
+  .swatch:hover { transform: scale(1.06); }
+  .swatch.active { border-color: #221A14; }
+  .swatch.urgent { background: #B83527; }
+  .swatch.focus { background: #C27F18; }
+  .swatch.normal { background: #A96C30; }
+  .swatch.low { background: #557B5A; }
+
+  .menu-item {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 9px;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .menu-item:hover { background: #F5EBDD; }
+  .menu-item.danger { color: #B83527; }
+  .menu-item.danger:hover { background: #FCE8E5; }
+  .menu-sep {
+    height: 1px;
+    background: rgba(120, 88, 54, 0.14);
+    margin: 4px 4px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 24, 16, 0.48);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    background: #FFFDF8;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal.wide {
+    max-width: 780px;
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h2 {
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--ink-muted);
+  }
+  .modal-close:hover { background: #F3E8D8; color: var(--ink); }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #FAF4EA;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #544437;
+  }
+
+  .field input[type="text"],
+  .field input[type="date"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid rgba(120, 88, 54, 0.28);
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #FFFFFF;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 90px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Split Bites List */
+  .bite-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bite-row input[type="text"] { flex: 1; }
+  .bite-row input[type="number"] { width: 68px; }
+
+  /* Bulk Editor Cards */
+  .bulk-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: #FAF5EC;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bulk-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bulk-card-head input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    padding: 6px 8px;
+    border: 1px solid rgba(120, 88, 54, 0.25);
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* Archive Cards */
+  .archive-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 13px;
+    background: #FAF5EC;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .archive-info h4 {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .archive-info p {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  /* Cloud Account Box */
+  .cloud-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #FAF4EA;
+    border: 1px solid var(--border);
+  }
+
+  .cloud-profile img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .uid-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+  }
+  .uid-box span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .code-snippet {
+    background: #231C16;
+    color: #F4E6D0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre;
+    user-select: text;
+  }
+
+  .hint-box {
+    font-size: 12px;
+    color: #5D4A3A;
+    background: #FBF3E4;
+    border-left: 3px solid var(--gold);
+    padding: 8px 10px;
+    border-radius: 6px;
+    line-height: 1.45;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2A2018;
+    color: #FFFDF8;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 300;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  .toast button {
+    border: none;
+    background: var(--gold-bright);
+    color: #221A14;
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- Calm Sandstone Silhouette Backdrop -->
+<svg class="backdrop-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="duneGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D9C1A3" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#C8A983" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <circle cx="1220" cy="145" r="56" fill="#FBE8BE" opacity="0.65"/>
+  <!-- Distant Palace Domes -->
+  <path d="M90 790 L90 710 Q130 650 170 710 L170 790 Z" fill="#D8C0A2" opacity="0.35"/>
+  <path d="M1260 790 L1260 695 Q1310 625 1360 695 L1360 790 Z" fill="#D8C0A2" opacity="0.35"/>
+  <!-- Pyramids -->
+  <polygon points="360,810 490,645 620,810" fill="#D3B997" opacity="0.32"/>
+  <polygon points="560,810 655,695 750,810" fill="#C9AC88" opacity="0.26"/>
+  <!-- Rolling Sand Dunes -->
+  <path d="M0 785 Q360 730 720 778 T1440 760 L1440 900 L0 900 Z" fill="url(#duneGrad)"/>
+</svg>
+
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🪜</div>
+      <div class="brand-text">
+        <h1>Agrabah Climb</h1>
+        <span>Click rung to climb • ≤15m bites • Zero-scroll focus</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-primary" id="btnNewLadder">+ Ladder</button>
+      <button class="btn" id="btnBulkEdit">Bulk Edit</button>
+      <button class="btn" id="btnArchive">Archive (<span id="archiveCount">0</span>)</button>
+      <button class="account-pill" id="btnAccount" title="Google Sign-In & Cloud Sync">
+        <span class="account-avatar" id="accountAvatar">☁</span>
+        <span id="accountLabel">Cloud Sync</span>
+        <span class="sync-dot" id="syncDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Active 15m Timer Pill -->
+  <div class="timer-pill" id="timerPill">
+    <span>⏱</span>
+    <span class="timer-clock" id="timerClock">15:00</span>
+    <span class="timer-task-name" id="timerTaskName"></span>
+    <button class="timer-btn" id="timerPauseBtn">Pause</button>
+    <button class="timer-btn done" id="timerCompleteBtn">Done ✓</button>
+    <button class="timer-btn" id="timerStopBtn">×</button>
+  </div>
+
+  <!-- Main Ladder Arena -->
+  <main class="arena" id="arena"></main>
+</div>
+
+<!-- Single Shared Ladder Options Popover -->
+<div class="popover-menu" id="ladderMenu">
+  <div class="popover-section-label">Urgency Theme</div>
+  <div class="swatch-row">
+    <button class="swatch urgent" data-theme="urgent" title="Urgent">Urg</button>
+    <button class="swatch focus" data-theme="focus" title="Focus">Foc</button>
+    <button class="swatch normal" data-theme="normal" title="Normal">Oak</button>
+    <button class="swatch low" data-theme="low" title="Low / Routine">Low</button>
+  </div>
+  <div class="menu-sep"></div>
+  <button class="menu-item" data-action="squeeze">⫴ Squeeze Pillar</button>
+  <button class="menu-item" data-action="edit">✎ Edit Ladder & Deadline</button>
+  <button class="menu-item" data-action="import-csv">⇪ Import CSV Rungs</button>
+  <button class="menu-item" data-action="export-csv">⇩ Download CSV</button>
+  <button class="menu-item" data-action="reset">↺ Reset Climb Progress</button>
+  <div class="menu-sep"></div>
+  <button class="menu-item danger" data-action="delete">✕ Delete Ladder</button>
+</div>
+
+<!-- Hidden CSV Upload Input -->
+<input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none" />
+
+<!-- Modal: Create / Edit Ladder -->
+<div class="modal-backdrop" id="modalLadder">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalLadderTitle">New Ladder</h2>
+      <button class="modal-close" data-close="modalLadder">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="ladTitle">Ladder Name</label>
+        <input type="text" id="ladTitle" placeholder="e.g., UGC NET: Computer Networks" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="ladTheme">Urgency Level</label>
+          <select id="ladTheme">
+            <option value="urgent">Urgent (Terracotta Red)</option>
+            <option value="focus">Focus (Royal Amber)</option>
+            <option value="normal" selected>Normal (Warm Oak)</option>
+            <option value="low">Low / Routine (Sage)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ladDeadline">Deadline (Optional)</label>
+          <input type="date" id="ladDeadline" />
+        </div>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="ladDaily" />
+        <span>♻️ Daily / Reusable Ladder (stays on board when completed)</span>
+      </label>
+      <div class="field" id="ladInitialTasksWrap">
+        <label for="ladInitialTasks">Initial Rungs (optional, one per line — max 15m each)</label>
+        <textarea id="ladInitialTasks" placeholder="OSI vs TCP/IP layers&#10;IPv4 subnetting drill&#10;TCP congestion control"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalLadder">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveLadder">Save Ladder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: 15-Minute Micro-Bite Splitter -->
+<div class="modal-backdrop" id="modalSplit">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Break into ≤15-Minute Micro-Bites</h2>
+      <button class="modal-close" data-close="modalSplit">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="hint-box" id="splitHint">
+        Every rung must take <strong>15 minutes or less</strong> so you never stall. Edit or add smaller sequential bites below:
+      </div>
+      <div id="splitBitesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="btn" id="btnAddSplitRow" style="align-self:flex-start;">+ Add Another Bite</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalSplit">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmSplit">Add Micro-Bites</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Bulk Edit All Ladders -->
+<div class="modal-backdrop" id="modalBulk">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2>Bulk Edit All Ladders & Rungs</h2>
+      <button class="modal-close" data-close="modalBulk">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="hint-box">
+        One rung per line. Prefix with <code>[x]</code> for completed rungs, and optionally append <code>| 10m</code> (max 15m; longer tasks auto-split into 15m chunks). Reorder ladders with ▲ / ▼.
+      </div>
+      <div id="bulkContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalBulk">Cancel</button>
+      <button class="btn btn-primary" id="btnSaveBulk">Save All Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Archive Vault -->
+<div class="modal-backdrop" id="modalArchive">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Archive Vault</h2>
+      <button class="modal-close" data-close="modalArchive">×</button>
+    </div>
+    <div class="modal-body" id="archiveBody"></div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <button class="btn btn-danger" id="btnResetDemo">Reset Starter Ladders</button>
+      <button class="btn" data-close="modalArchive">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Google Account & Firebase Cloud Sync -->
+<div class="modal-backdrop" id="modalAccount">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2>Google Sign-In & Multi-Device Cloud Sync</h2>
+      <button class="modal-close" data-close="modalAccount">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="cloudAuthArea"></div>
+
+      <details id="fbConfigDetails">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#6E4720;padding:4px 0;">
+          ⚙ Firebase Project Config & Private Security Rules
+        </summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+          <div class="hint-box">
+            Paste your <code>firebaseConfig</code> JSON below to connect immediately (saved in this browser), or hardcode it into <code>DEFAULT_FIREBASE_CONFIG</code> inside this HTML file before pushing to GitHub Pages.
+          </div>
+          <div class="field">
+            <label for="fbConfigInput">Firebase Config JSON</label>
+            <textarea id="fbConfigInput" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" id="btnSaveFbConfig">Connect Firebase</button>
+            <button class="btn" id="btnClearFbConfig">Disconnect / Local Only</button>
+          </div>
+
+          <div class="field">
+            <label>Firestore Security Rules — Option A: Lock Strictly to Your UID</label>
+            <div class="code-snippet" id="rulePrivateSnippet"></div>
+          </div>
+          <div class="field">
+            <label>Firestore Security Rules — Option B: Multi-User (Each Google Login Gets Own Private Ladders)</label>
+            <div class="code-snippet">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</div>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalAccount">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <span id="toastText"></span>
+  <button id="toastBtn" style="display:none"></button>
+</div>
+
+<script type="module">
+/* ============================================================================
+   1. FIREBASE CONFIGURATION (Replace placeholders for GitHub Pages deployment)
+   ============================================================================ */
+const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCp3K9T-N3zQxoxb356YaN1lrsgrk9XlR8",
+    authDomain: "task-tracker-c2cfe.firebaseapp.com",
+    projectId: "task-tracker-c2cfe",
+    storageBucket: "task-tracker-c2cfe.firebasestorage.app",
+    messagingSenderId: "23465692712",
+    appId: "1:23465692712:web:31a9c066bc641274aeef1d",
+    measurementId: "G-6GHTRB7XSF"
+};
+
+const STORAGE_KEY = "agrabah_climb_state_v5";
+const FB_CFG_KEY = "agrabah_climb_fb_config_v1";
+
+/* ============================================================================
+   2. STARTER DATA (Preloaded on First Launch)
+   ============================================================================ */
+const uid = () => "id_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+function makeRung(title, minutes = 15, done = false) {
+  return { id: uid(), title: title.trim(), minutes: Math.min(15, Math.max(1, Number(minutes) || 15)), done: !!done };
+}
+
+function createStarterState() {
+  const deepfakePapers = [
+    "1. FaceForensics++ (Rossler et al.)",
+    "2. Celeb-DF v2 Benchmark",
+    "3. DFDC Challenge Analysis",
+    "4. FakeCatcher (Biological PPG)",
+    "5. F3-Net Frequency Forgery",
+    "6. SBI Self-Blended Images",
+    "7. AltFreezing Spatio-Temporal",
+    "8. FTCN Temporal Coherence",
+    "9. RealForensics Self-Supervised",
+    "10. LipForensics Mouth Dynamics",
+    "11. DIRE Diffusion Reconstruction",
+    "12. NPR Neighboring Pixel Rel.",
+    "13. UnivFD CLIP Feature Space",
+    "14. FreqNet High-Freq Artifacts",
+    "15. ForgeryNet Multi-Task",
+    "16. Audio-Visual Sync AV-HuBERT",
+    "17. Explainable Grad-CAM Maps",
+    "18. Scene-Graph Temporal Cues",
+    "19. Physics-Informed Lighting",
+    "20. VLM Deepfake Reasoning Survey"
+  ];
+
+  return {
+    updatedAt: Date.now(),
+    ladders: [
+      {
+        id: uid(),
+        title: "Research Meeting",
+        theme: "urgent",
+        deadline: "2026-12-15",
+        daily: false,
+        squeezed: false,
+        rungs: [
+          makeRung("Consolidate PPT slides", 15, false),
+          makeRung("Present current work flow", 15, false),
+          makeRung("Explain dataset & metrics", 15, false)
+        ]
+      },
+      {
+        id: uid(),
+        title: "PhD Milestones",
+        theme: "focus",
+        deadline: "",
+        daily: false,
+        squeezed: false,
+        rungs: [
+          makeRung("Complete research course", 15, false),
+          makeRung("Write literature review", 15, false),
+          makeRung("Draft problem statement", 15, false),
+          makeRung("Sync plan with advisor", 15, false)
+        ]
+      },
+      {
+        id: uid(),
+        title: "Lit Review: 20 Deepfake Papers",
+        theme: "normal",
+        deadline: "",
+        daily: false,
+        squeezed: false,
+        rungs: deepfakePapers.map((p, i) => makeRung(p, 15, i < 2))
+      },
+      {
+        id: uid(),
+        title: "UGC NET: All Subjects",
+        theme: "urgent",
+        deadline: "2026-12-14",
+        daily: false,
+        squeezed: false,
+        rungs: [
+          makeRung("Paper 1: Teaching & Research", 15, true),
+          makeRung("Paper 1: DI & Logical Reasoning", 15, false),
+          makeRung("Discrete Math & Graphs", 15, false),
+          makeRung("Operating Systems Core", 15, false),
+          makeRung("DBMS & Normalization", 15, false),
+          makeRung("Computer Networks", 15, false),
+          makeRung("Data Structures & Algos", 15, false),
+          makeRung("AI & ML Fundamentals", 15, false),
+          makeRung("TOC & Compiler Basics", 15, false),
+          makeRung("Full 3-Hr Mock Review", 15, false)
+        ]
+      },
+      {
+        id: uid(),
+        title: "UGC NET: Networks",
+        theme: "focus",
+        deadline: "2026-12-14",
+        daily: false,
+        squeezed: false,
+        rungs: [
+          makeRung("OSI vs TCP/IP Layers", 15, true),
+          makeRung("IPv4 Subnetting & CIDR", 15, false),
+          makeRung("Routing: RIP, OSPF, BGP", 15, false),
+          makeRung("TCP Flow & Congestion Ctrl", 15, false),
+          makeRung("HTTP, DNS, SMTP Basics", 15, false),
+          makeRung("Network Security & RSA", 15, false)
+        ]
+      },
+      {
+        id: uid(),
+        title: "UGC NET: Algorithms",
+        theme: "normal",
+        deadline: "2026-12-14",
+        daily: false,
+        squeezed: true,
+        rungs: [
+          makeRung("Asymptotics & Master Thm", 15, false),
+          makeRung("Divide & Conquer PYQs", 15, false),
+          makeRung("Greedy vs DP Patterns", 15, false),
+          makeRung("BFS, DFS & MST", 15, false),
+          makeRung("Dijkstra & Bellman-Ford", 15, false),
+          makeRung("P, NP & NP-Complete", 15, false)
+        ]
+      },
+      {
+        id: uid(),
+        title: "Daily Climb",
+        theme: "low",
+        deadline: "",
+        daily: true,
+        squeezed: true,
+        rungs: [
+          makeRung("Morning yoga & reset", 15, true),
+          makeRung("Lock #1 Red Line task", 5, false),
+          makeRung("15m Foundations math drill", 15, false),
+          makeRung("Clear Parking Lot at 8 PM", 10, false),
+          makeRung("11:00 PM Shutdown ritual", 5, false)
+        ]
+      }
+    ],
+    archive: []
+  };
+}
+
+/* ============================================================================
+   3. STATE & LOCAL PERSISTENCE
+   ============================================================================ */
+let state = loadLocalState();
+let activeMenuLadderId = null;
+let editingLadderId = null;
+let pendingSplitContext = null; // { ladderId, originalText }
+let monkeyAnimState = {}; // ladderId -> 'climb-up' | 'climb-down' | 'victory'
+let dragState = null; // { type: 'ladder' | 'rung', ladderId, rungId? }
+let clickTimer = null;
+
+// Timer State
+let timer = {
+  interval: null,
+  ladderId: null,
+  rungId: null,
+  secondsLeft: 0,
+  paused: false
+};
+
+// Cloud Sync State
+let fb = {
+  ready: false,
+  modules: null,
+  app: null,
+  auth: null,
+  db: null,
+  user: null,
+  unsubSnap: null,
+  initialSyncDone: false,
+  writeTimer: null,
+  status: "local", // 'local' | 'signed-out' | 'syncing' | 'synced' | 'error'
+  errorMsg: ""
+};
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.ladders)) {
+        return {
+          updatedAt: parsed.updatedAt || Date.now(),
+          ladders: parsed.ladders,
+          archive: Array.isArray(parsed.archive) ? parsed.archive : []
+        };
+      }
+    }
+  } catch (e) {
+    console.warn("Failed to load local state:", e);
+  }
+  return createStarterState();
+}
+
+function saveState(skipCloud = false) {
+  state.updatedAt = Date.now();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("localStorage save failed:", e);
+  }
+  if (!skipCloud && fb.user && fb.db && fb.initialSyncDone) {
+    scheduleCloudWrite();
+  }
+}
+
+/* ============================================================================
+   4. FIREBASE AUTH + REAL-TIME FIRESTORE SYNC
+   ============================================================================ */
+function getActiveFirebaseConfig() {
+  try {
+    const saved = localStorage.getItem(FB_CFG_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+    }
+  } catch {}
+  if (
+    DEFAULT_FIREBASE_CONFIG.apiKey &&
+    !DEFAULT_FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+    DEFAULT_FIREBASE_CONFIG.projectId &&
+    !DEFAULT_FIREBASE_CONFIG.projectId.startsWith("YOUR_")
+  ) {
+    return DEFAULT_FIREBASE_CONFIG;
+  }
+  return null;
+}
+
+function updateAccountUI() {
+  const avatar = document.getElementById("accountAvatar");
+  const label = document.getElementById("accountLabel");
+  const dot = document.getElementById("syncDot");
+
+  dot.className = "sync-dot";
+  if (fb.user) {
+    if (fb.user.photoURL) {
+      avatar.innerHTML = `<img src="${escapeHtml(fb.user.photoURL)}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+    } else {
+      avatar.textContent = (fb.user.displayName || fb.user.email || "U")[0].toUpperCase();
+    }
+    const firstName = (fb.user.displayName || fb.user.email || "Account").split(" ")[0];
+    label.textContent = firstName;
+    if (fb.status === "synced") dot.classList.add("synced");
+    else if (fb.status === "syncing") dot.classList.add("syncing");
+    else if (fb.status === "error") dot.classList.add("error");
+  } else {
+    avatar.textContent = "☁";
+    label.textContent = fb.ready ? "Sign In" : "Cloud Sync";
+    if (fb.status === "error") dot.classList.add("error");
+  }
+}
+
+async function initFirebase() {
+  const cfg = getActiveFirebaseConfig();
+  if (!cfg) {
+    fb.ready = false;
+    fb.status = "local";
+    updateAccountUI();
+    return;
+  }
+
+  try {
+    fb.status = "syncing";
+    updateAccountUI();
+
+    if (!fb.modules) {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+      ]);
+      fb.modules = { ...appMod, ...authMod, ...fsMod };
+    }
+
+    const { initializeApp, getApps, deleteApp, getAuth, onAuthStateChanged, getFirestore } = fb.modules;
+
+    if (fb.unsubSnap) { fb.unsubSnap(); fb.unsubSnap = null; }
+    for (const existing of getApps()) {
+      await deleteApp(existing);
+    }
+
+    fb.app = initializeApp(cfg);
+    fb.auth = getAuth(fb.app);
+    fb.db = getFirestore(fb.app);
+    fb.ready = true;
+    fb.errorMsg = "";
+
+    onAuthStateChanged(fb.auth, (user) => {
+      if (fb.unsubSnap) { fb.unsubSnap(); fb.unsubSnap = null; }
+      fb.user = user || null;
+      fb.initialSyncDone = false;
+
+      if (user) {
+        fb.status = "syncing";
+        updateAccountUI();
+        attachUserFirestoreListener(user);
+      } else {
+        fb.status = "signed-out";
+        updateAccountUI();
+      }
+      if (document.getElementById("modalAccount").classList.contains("open")) {
+        renderAccountModal();
+      }
+    });
+  } catch (err) {
+    console.error("Firebase init error:", err);
+    fb.ready = false;
+    fb.status = "error";
+    fb.errorMsg = err.message || "Could not initialize Firebase.";
+    updateAccountUI();
+  }
+}
+
+function attachUserFirestoreListener(user) {
+  const { doc, onSnapshot, setDoc } = fb.modules;
+  const ref = doc(fb.db, "users", user.uid, "appData", "agrabah_climb");
+
+  fb.unsubSnap = onSnapshot(
+    ref,
+    async (snap) => {
+      if (snap.metadata && snap.metadata.hasPendingWrites) return;
+
+      if (snap.exists()) {
+        const remote = snap.data();
+        const remoteTime = Number(remote.updatedAt) || 0;
+        const shouldApply = !fb.initialSyncDone || remoteTime > (state.updatedAt || 0);
+
+        if (shouldApply && Array.isArray(remote.ladders)) {
+          state = {
+            updatedAt: remoteTime || Date.now(),
+            ladders: remote.ladders,
+            archive: Array.isArray(remote.archive) ? remote.archive : []
+          };
+          saveState(true);
+          render();
+        }
+        fb.initialSyncDone = true;
+        fb.status = "synced";
+        fb.errorMsg = "";
+        updateAccountUI();
+      } else {
+        // First time this Google account connects: seed cloud with current local ladders
+        try {
+          await setDoc(ref, {
+            ladders: state.ladders,
+            archive: state.archive,
+            updatedAt: state.updatedAt || Date.now()
+          });
+          fb.initialSyncDone = true;
+          fb.status = "synced";
+          fb.errorMsg = "";
+          updateAccountUI();
+          showToast("Synced your ladders to Google Cloud!");
+        } catch (err) {
+          handleCloudError(err);
+        }
+      }
+      if (document.getElementById("modalAccount").classList.contains("open")) {
+        renderAccountModal();
+      }
+    },
+    (err) => {
+      handleCloudError(err);
+    }
+  );
+}
+
+function scheduleCloudWrite() {
+  clearTimeout(fb.writeTimer);
+  fb.status = "syncing";
+  updateAccountUI();
+
+  fb.writeTimer = setTimeout(async () => {
+    if (!fb.user || !fb.db) return;
+    try {
+      const { doc, setDoc } = fb.modules;
+      const ref = doc(fb.db, "users", fb.user.uid, "appData", "agrabah_climb");
+      await setDoc(ref, {
+        ladders: state.ladders,
+        archive: state.archive,
+        updatedAt: state.updatedAt
+      });
+      fb.status = "synced";
+      fb.errorMsg = "";
+      updateAccountUI();
+    } catch (err) {
+      handleCloudError(err);
+    }
+  }, 400);
+}
+
+function handleCloudError(err) {
+  console.error("Firestore sync error:", err);
+  fb.status = "error";
+  if (err && err.code === "permission-denied") {
+    fb.errorMsg = "Permission denied by Firestore Rules. Copy your UID in Cloud Sync and add it to your Firestore Rules.";
+  } else {
+    fb.errorMsg = err?.message || "Cloud sync failed.";
+  }
+  updateAccountUI();
+  showToast(fb.errorMsg);
+  if (document.getElementById("modalAccount").classList.contains("open")) {
+    renderAccountModal();
+  }
+}
+
+async function signInWithGoogle() {
+  if (!fb.ready || !fb.auth) {
+    showToast("Add your Firebase config first in Cloud Sync.");
+    return;
+  }
+  const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = fb.modules;
+  const provider = new GoogleAuthProvider();
+  try {
+    await signInWithPopup(fb.auth, provider);
+    showToast("Signed in with Google!");
+  } catch (err) {
+    if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+      await signInWithRedirect(fb.auth, provider);
+    } else {
+      fb.errorMsg = err.message || "Google Sign-In failed.";
+      showToast(fb.errorMsg);
+      renderAccountModal();
+    }
+  }
+}
+
+async function signOutGoogle() {
+  if (!fb.auth) return;
+  const { signOut } = fb.modules;
+  if (fb.unsubSnap) { fb.unsubSnap(); fb.unsubSnap = null; }
+  await signOut(fb.auth);
+  fb.user = null;
+  fb.initialSyncDone = false;
+  fb.status = "signed-out";
+  updateAccountUI();
+  renderAccountModal();
+  showToast("Signed out. Changes now save locally.");
+}
+
+/* ============================================================================
+   5. AUDIO CHIME & SPARKLE EFFECTS
+   ============================================================================ */
+function playChime(type = "up") {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const notes =
+      type === "victory" ? [523.25, 659.25, 783.99, 1046.5] :
+      type === "down" ? [440, 349.23] :
+      [523.25, 659.25];
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + idx * 0.08;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.09, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.27);
+    });
+  } catch {}
+}
+
+function spawnSparkles(x, y, count = 6) {
+  const glyphs = ["✦", "✧", "★", "✨"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("div");
+    el.className = "sparkle";
+    el.textContent = glyphs[i % glyphs.length];
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.color = i % 2 === 0 ? "#E8A72E" : "#C96A22";
+    const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+    const dist = 26 + Math.random() * 34;
+    el.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+    el.style.setProperty("--dy", Math.sin(angle) * dist - 14 + "px");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 720);
+  }
+}
+
+/* ============================================================================
+   6. SVG ASSETS (Castle + Side-Climbing Flat-Vector Monkey)
+   ============================================================================ */
+function castleSVG() {
+  return `
+    <svg class="castle-svg" viewBox="0 0 120 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Base Wall -->
+      <rect x="18" y="34" width="84" height="20" rx="3" fill="#E3B35C" stroke="#9B661C" stroke-width="2"/>
+      <!-- Side Towers -->
+      <rect x="20" y="20" width="16" height="34" rx="2" fill="#ECC374" stroke="#9B661C" stroke-width="1.8"/>
+      <rect x="84" y="20" width="16" height="34" rx="2" fill="#ECC374" stroke="#9B661C" stroke-width="1.8"/>
+      <!-- Side Onion Domes -->
+      <path d="M20 20 Q28 7 36 20 Z" fill="#C97D28" stroke="#8C5318" stroke-width="1.5"/>
+      <path d="M84 20 Q92 7 100 20 Z" fill="#C97D28" stroke="#8C5318" stroke-width="1.5"/>
+      <!-- Central Dome -->
+      <path d="M41 34 C41 18 52 10 60 5 C68 10 79 18 79 34 Z" fill="#F4C769" stroke="#9B661C" stroke-width="2"/>
+      <line x1="60" y1="1" x2="60" y2="6" stroke="#9B661C" stroke-width="2" stroke-linecap="round"/>
+      <!-- Arched Gate -->
+      <path d="M52 54 L52 43 Q60 36 68 43 L68 54 Z" fill="#6E4116"/>
+      <!-- Small Arched Windows -->
+      <path d="M25 34 L25 29 Q28 26 31 29 L31 34 Z" fill="#8C5318"/>
+      <path d="M89 34 L89 29 Q92 26 95 29 L95 34 Z" fill="#8C5318"/>
+    </svg>`;
+}
+
+function sideMonkeySVG() {
+  /* Flat-vector side-climbing chestnut monkey facing left toward the ladder rungs */
+  return `
+    <svg class="monkey-svg" viewBox="0 0 92 106" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="monkey-body-group">
+        <!-- Curly Spiral Tail Extending Right -->
+        <path class="monkey-tail"
+          d="M55 68 C74 72 86 60 83 47 C80 37 68 38 67 47 C66 53 74 56 76 50"
+          stroke="#8E3E20" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+        <!-- Rear Arm (Darker Brown) Gripping Lower Rung -->
+        <g class="arm-back">
+          <path d="M39 51 C26 53 18 48 12 40" stroke="#6B2B14" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="10" cy="38" r="4.6" fill="#FAD2AA"/>
+        </g>
+
+        <!-- Rear Leg (Darker Brown) -->
+        <g class="leg-back">
+          <path d="M47 71 C51 82 52 89 49 95" stroke="#6B2B14" stroke-width="9.5" stroke-linecap="round"/>
+          <ellipse cx="46" cy="96" rx="6" ry="3.5" fill="#FAD2AA"/>
+        </g>
+
+        <!-- Torso -->
+        <ellipse cx="46" cy="59" rx="14.5" ry="18.5" transform="rotate(8 46 59)" fill="#8E3E20"/>
+        <!-- Peach Belly -->
+        <ellipse cx="40.5" cy="60" rx="7.5" ry="13" transform="rotate(8 40.5 60)" fill="#FAD2AA"/>
+
+        <!-- Front Leg Reaching Left onto Rung -->
+        <g class="leg-front">
+          <path d="M41 72 C33 78 32 85 33 92" stroke="#8E3E20" stroke-width="9.5" stroke-linecap="round"/>
+          <ellipse cx="29" cy="93" rx="6.5" ry="3.6" fill="#FAD2AA"/>
+        </g>
+
+        <!-- Front Arm Reaching High Left onto Upper Rung -->
+        <g class="arm-front">
+          <path d="M43 47 C30 43 22 35 16 25" stroke="#8E3E20" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="14" cy="23" r="5" fill="#FAD2AA"/>
+        </g>
+
+        <!-- Tilted Head -->
+        <g transform="rotate(14 48 26)">
+          <!-- Left & Right Ears -->
+          <circle cx="28" cy="22" r="6.8" fill="#8E3E20"/>
+          <circle cx="28" cy="22" r="3.6" fill="#FAD2AA"/>
+          <circle cx="66" cy="24" r="6.8" fill="#8E3E20"/>
+          <circle cx="66" cy="24" r="3.6" fill="#FAD2AA"/>
+
+          <!-- Head Sphere + Hair Tuft -->
+          <ellipse cx="47" cy="26" rx="18.5" ry="16" fill="#8E3E20"/>
+          <path d="M44 10 Q48 4 51 10 Q55 6 54 12 Z" fill="#8E3E20"/>
+
+          <!-- Heart-Shaped Peach Face Mask -->
+          <circle cx="41" cy="24" r="8.2" fill="#FAD2AA"/>
+          <circle cx="52" cy="24" r="8.2" fill="#FAD2AA"/>
+          <ellipse cx="46.5" cy="30" rx="13.5" ry="9.5" fill="#FAD2AA"/>
+
+          <!-- Rosy Cheeks -->
+          <ellipse cx="36" cy="30.5" rx="3.4" ry="2.1" fill="#F48C9C" opacity="0.85"/>
+          <ellipse cx="56.5" cy="31" rx="3.4" ry="2.1" fill="#F48C9C" opacity="0.85"/>
+
+          <!-- Eyes -->
+          <circle class="monkey-eye" cx="40.5" cy="25.5" r="2.6" fill="#2A170D"/>
+          <circle class="monkey-eye" cx="52.5" cy="26" r="2.6" fill="#2A170D"/>
+          <circle cx="39.8" cy="24.6" r="0.8" fill="#FFFFFF"/>
+          <circle cx="51.8" cy="25.1" r="0.8" fill="#FFFFFF"/>
+
+          <!-- Nose & Smile -->
+          <ellipse cx="46.5" cy="28.5" rx="1.4" ry="0.9" fill="#5A2A14"/>
+          <path d="M43.8 31.2 Q46.5 34.4 49.4 31.4" stroke="#3D1F10" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+    </svg>`;
+}
+
+function miniMonkeyFaceSVG() {
+  return `
+    <svg class="squeezed-monkey" viewBox="0 0 44 44" fill="none">
+      <circle cx="8" cy="21" r="5" fill="#8E3E20"/>
+      <circle cx="8" cy="21" r="2.6" fill="#FAD2AA"/>
+      <circle cx="36" cy="21" r="5" fill="#8E3E20"/>
+      <circle cx="36" cy="21" r="2.6" fill="#FAD2AA"/>
+      <ellipse cx="22" cy="22" rx="14" ry="12.5" fill="#8E3E20"/>
+      <circle cx="17.5" cy="20.5" r="6" fill="#FAD2AA"/>
+      <circle cx="26.5" cy="20.5" r="6" fill="#FAD2AA"/>
+      <ellipse cx="22" cy="25" rx="10" ry="7" fill="#FAD2AA"/>
+      <circle cx="17.5" cy="21.5" r="1.9" fill="#2A170D"/>
+      <circle cx="26.5" cy="21.5" r="1.9" fill="#2A170D"/>
+      <ellipse cx="14" cy="25" rx="2.3" ry="1.4" fill="#F48C9C"/>
+      <ellipse cx="30" cy="25" rx="2.3" ry="1.4" fill="#F48C9C"/>
+      <path d="M19.5 25.5 Q22 28 24.5 25.5" stroke="#3D1F10" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`;
+}
+
+/* ============================================================================
+   7. HELPERS (Formatting, Parsing, Escaping)
+   ============================================================================ */
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatDeadline(iso) {
+  if (!iso) return null;
+  const target = new Date(iso + "T00:00:00");
+  if (isNaN(target)) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((target - now) / 86400000);
+  const label = target.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const dueSoon = diffDays <= 3;
+  const suffix =
+    diffDays < 0 ? " (late)" :
+    diffDays === 0 ? " (today)" :
+    diffDays === 1 ? " (tmrw)" : "";
+  return { text: "📅 " + label + suffix, dueSoon };
+}
+
+function extractDurationFromText(rawText, fallbackMinutes) {
+  let text = rawText.trim();
+  let minutes = Number(fallbackMinutes) || 15;
+  // Detect trailing duration patterns like "45m", "30 min", "1.5h", "2 hrs"
+  const hrMatch = text.match(/(?:\s*[-|,]?\s*)(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\s*$/i);
+  const minMatch = text.match(/(?:\s*[-|,]?\s*)(\d+)\s*(?:m|min|mins|minute|minutes)\s*$/i);
+  if (hrMatch) {
+    minutes = Math.round(parseFloat(hrMatch[1]) * 60);
+    text = text.slice(0, hrMatch.index).trim();
+  } else if (minMatch) {
+    minutes = parseInt(minMatch[1], 10);
+    text = text.slice(0, minMatch.index).trim();
+  }
+  return { title: text || rawText.trim(), minutes };
+}
+
+function showToast(msg, actionLabel = "", actionFn = null) {
+  const toast = document.getElementById("toast");
+  const textEl = document.getElementById("toastText");
+  const btnEl = document.getElementById("toastBtn");
+  textEl.textContent = msg;
+  if (actionLabel && actionFn) {
+    btnEl.textContent = actionLabel;
+    btnEl.style.display = "inline-block";
+    btnEl.onclick = () => {
+      actionFn();
+      toast.classList.remove("show");
+    };
+  } else {
+    btnEl.style.display = "none";
+    btnEl.onclick = null;
+  }
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 4200);
+}
+
+/* ============================================================================
+   8. RENDERING THE ARENA
+   ============================================================================ */
+function render() {
+  document.getElementById("archiveCount").textContent = state.archive.length;
+  const arena = document.getElementById("arena");
+
+  if (!state.ladders.length) {
+    arena.innerHTML = `
+      <div class="empty-arena">
+        <div style="font-size:40px;">🏰</div>
+        <h3>All ladders conquered!</h3>
+        <p style="font-size:13px;">Create a new ladder or restore one from the Archive Vault.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('btnNewLadder').click()">+ Create Ladder</button>
+      </div>`;
+    return;
+  }
+
+  arena.innerHTML = state.ladders.map((ladder) => renderLadderHTML(ladder)).join("");
+  bindArenaEvents();
+}
+
+function renderLadderHTML(ladder) {
+  const themeClass = "theme-" + (ladder.theme || "normal");
+  const total = ladder.rungs.length;
+  const pending = ladder.rungs.filter((r) => !r.done);
+  const done = ladder.rungs.filter((r) => r.done);
+  const doneCount = done.length;
+  const isComplete = total > 0 && doneCount === total;
+  const spacious = total <= 10;
+
+  if (ladder.squeezed) {
+    return `
+      <section class="ladder-col squeezed ${themeClass}" data-ladder-id="${ladder.id}" draggable="true" title="Click to expand ${escapeHtml(ladder.title)}">
+        ${miniMonkeyFaceSVG()}
+        <div class="squeezed-title">${escapeHtml(ladder.title)}</div>
+        <div class="squeezed-meta">
+          <span>${doneCount}/${total}</span>
+          ${ladder.daily ? `<span>♻️</span>` : ""}
+        </div>
+      </section>`;
+  }
+
+  // Monkey vertical position: 4% at base, up to 94% at summit
+  const pct = total === 0 ? 6 : 6 + (doneCount / total) * 86;
+  const animCls = isComplete ? "victory" : (monkeyAnimState[ladder.id] || "");
+  const dl = formatDeadline(ladder.deadline);
+
+  // Flex grow proportional to item counts so both pending and done scale zero-scroll
+  const pendingFlex = pending.length;
+  const doneFlex = done.length;
+
+  const renderRung = (rung, isNext) => `
+    <div class="rung ${rung.done ? "done" : ""} ${isNext ? "is-next" : ""}"
+         data-ladder-id="${ladder.id}"
+         data-rung-id="${rung.id}"
+         draggable="true"
+         title="${escapeHtml(rung.title)} (${rung.minutes}m) — Click to ${rung.done ? "undo" : "complete"}, double-click to edit">
+      <span class="rung-text">${escapeHtml(rung.title)}</span>
+      <span class="rung-right">
+        <span class="rung-min">${rung.minutes}m</span>
+        ${!rung.done ? `<button class="rung-act play" data-act="timer" title="Start ${rung.minutes}m focus timer">▶</button>` : ""}
+        <button class="rung-act del" data-act="del" title="Remove rung">×</button>
+      </span>
+    </div>`;
+
+  // Bottom-most pending rung is the immediate next step for the monkey
+  const pendingHtml = pending.map((r, idx) => renderRung(r, idx === pending.length - 1)).join("");
+  const doneHtml = done.map((r) => renderRung(r, false)).join("");
+
+  return `
+    <section class="ladder-col ${themeClass} ${spacious ? "spacious" : ""} ${isComplete ? "completed" : ""}"
+             data-ladder-id="${ladder.id}">
+      <div class="ladder-head" draggable="true" data-ladder-handle="${ladder.id}">
+        <div class="ladder-title-wrap">
+          <div class="ladder-title" title="${escapeHtml(ladder.title)}">${escapeHtml(ladder.title)}</div>
+          <div class="ladder-badges">
+            <span class="badge">${doneCount}/${total}</span>
+            ${dl ? `<span class="badge badge-deadline ${dl.dueSoon ? "due-soon" : ""}">${escapeHtml(dl.text)}</span>` : ""}
+            ${ladder.daily ? `<span class="badge badge-daily">♻️ Daily</span>` : ""}
+          </div>
+        </div>
+        <button class="menu-trigger" data-menu-for="${ladder.id}" title="Ladder options">⋮</button>
+      </div>
+
+      <div class="castle-wrap">${castleSVG()}</div>
+
+      <div class="ladder-frame">
+        <div class="rail left"></div>
+        <div class="rail right"></div>
+
+        <div class="rungs-track">
+          ${pending.length ? `<div class="rungs-pending" style="flex:${pendingFlex} 1 0;">${pendingHtml}</div>` : ""}
+          ${pending.length && done.length ? `<div class="climb-divider"></div>` : ""}
+          ${done.length ? `<div class="rungs-done" style="flex:${doneFlex} 1 0;">${doneHtml}</div>` : ""}
+          ${total === 0 ? `<div style="margin:auto;font-size:11.5px;color:var(--ink-muted);text-align:center;">Add a ≤15m rung below</div>` : ""}
+        </div>
+
+        <div class="monkey-track">
+          <div class="monkey-actor ${animCls}" style="bottom:${pct}%;">
+            ${sideMonkeySVG()}
+          </div>
+        </div>
+      </div>
+
+      <form class="add-bar" data-add-form="${ladder.id}">
+        <input class="add-input" type="text" placeholder="+ Add rung (≤15m)..." autocomplete="off" />
+        <select class="add-min-select" title="Estimated duration">
+          <option value="5">5m</option>
+          <option value="10">10m</option>
+          <option value="15" selected>15m</option>
+          <option value="30">30m ✂</option>
+          <option value="45">45m ✂</option>
+          <option value="60">60m ✂</option>
+        </select>
+      </form>
+    </section>`;
+}
+
+/* ============================================================================
+   9. INTERACTION & DRAG-AND-DROP BINDINGS
+   ============================================================================ */
+function bindArenaEvents() {
+  const arena = document.getElementById("arena");
+
+  // Squeezed pillars click to expand
+  arena.querySelectorAll(".ladder-col.squeezed").forEach((col) => {
+    col.addEventListener("click", () => {
+      const l = findLadder(col.dataset.ladderId);
+      if (!l) return;
+      l.squeezed = false;
+      saveState();
+      render();
+    });
+  });
+
+  // Options menu trigger
+  arena.querySelectorAll(".menu-trigger").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLadderMenu(btn.dataset.menuFor, btn);
+    });
+  });
+
+  // Rung clicks, double-click inline edit, timer & delete icons
+  arena.querySelectorAll(".rung").forEach((rungEl) => {
+    const ladderId = rungEl.dataset.ladderId;
+    const rungId = rungEl.dataset.rungId;
+
+    rungEl.addEventListener("click", (e) => {
+      if (e.target.closest(".rung-inline-edit")) return;
+      const actBtn = e.target.closest(".rung-act");
+      if (actBtn) {
+        e.stopPropagation();
+        if (actBtn.dataset.act === "del") deleteRung(ladderId, rungId);
+        else if (actBtn.dataset.act === "timer") startFocusTimer(ladderId, rungId);
+        return;
+      }
+
+      clearTimeout(clickTimer);
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      clickTimer = setTimeout(() => {
+        toggleRung(ladderId, rungId, clientX, clientY);
+      }, 175);
+    });
+
+    rungEl.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".rung-act")) return;
+      clearTimeout(clickTimer);
+      startInlineEditRung(rungEl, ladderId, rungId);
+    });
+
+    // Rung Drag & Drop
+    rungEl.addEventListener("dragstart", (e) => {
+      e.stopPropagation();
+      dragState = { type: "rung", ladderId, rungId };
+      rungEl.classList.add("dragging-rung");
+      e.dataTransfer.effectAllowed = "move";
+    });
+    rungEl.addEventListener("dragend", () => {
+      rungEl.classList.remove("dragging-rung");
+      clearDragMarkers();
+      dragState = null;
+    });
+    rungEl.addEventListener("dragover", (e) => {
+      if (!dragState || dragState.type !== "rung") return;
+      e.preventDefault();
+      e.stopPropagation();
+      rungEl.classList.add("drag-over-rung");
+    });
+    rungEl.addEventListener("dragleave", () => {
+      rungEl.classList.remove("drag-over-rung");
+    });
+    rungEl.addEventListener("drop", (e) => {
+      if (!dragState || dragState.type !== "rung") return;
+      e.preventDefault();
+      e.stopPropagation();
+      moveRung(dragState.ladderId, dragState.rungId, ladderId, rungId);
+      clearDragMarkers();
+      dragState = null;
+    });
+  });
+
+  // Ladder Drag & Drop
+  arena.querySelectorAll(".ladder-col").forEach((col) => {
+    const colId = col.dataset.ladderId;
+    const handle = col.querySelector(".ladder-head") || col;
+
+    handle.addEventListener("dragstart", (e) => {
+      if (dragState && dragState.type === "rung") return;
+      dragState = { type: "ladder", ladderId: colId };
+      col.classList.add("dragging-col");
+      e.dataTransfer.effectAllowed = "move";
+    });
+    handle.addEventListener("dragend", () => {
+      col.classList.remove("dragging-col");
+      clearDragMarkers();
+      dragState = null;
+    });
+
+    col.addEventListener("dragover", (e) => {
+      if (!dragState) return;
+      e.preventDefault();
+      if (dragState.type === "ladder" && dragState.ladderId !== colId) {
+        col.classList.add("drag-over-col");
+      }
+    });
+    col.addEventListener("dragleave", () => {
+      col.classList.remove("drag-over-col");
+    });
+    col.addEventListener("drop", (e) => {
+      if (!dragState) return;
+      e.preventDefault();
+      if (dragState.type === "ladder" && dragState.ladderId !== colId) {
+        reorderLadders(dragState.ladderId, colId);
+      } else if (dragState.type === "rung" && dragState.ladderId !== colId) {
+        moveRung(dragState.ladderId, dragState.rungId, colId, null);
+      }
+      clearDragMarkers();
+      dragState = null;
+    });
+  });
+
+  // Add Rung Forms
+  arena.querySelectorAll(".add-bar").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ladderId = form.dataset.addForm;
+      const input = form.querySelector(".add-input");
+      const sel = form.querySelector(".add-min-select");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const { title, minutes } = extractDurationFromText(raw, sel.value);
+      input.value = "";
+      sel.value = "15";
+
+      if (minutes > 15) {
+        openSplitModal(ladderId, title, minutes);
+      } else {
+        const l = findLadder(ladderId);
+        if (!l) return;
+        l.rungs.unshift(makeRung(title, minutes, false));
+        saveState();
+        render();
+      }
+    });
+  });
+}
+
+function clearDragMarkers() {
+  document.querySelectorAll(".drag-over-col, .drag-over-rung").forEach((el) => {
+    el.classList.remove("drag-over-col", "drag-over-rung");
+  });
+}
+
+/* ============================================================================
+   10. CORE LADDER & RUNG ACTIONS
+   ============================================================================ */
+function findLadder(id) {
+  return state.ladders.find((l) => l.id === id);
+}
+
+function toggleRung(ladderId, rungId, clickX, clickY) {
+  const ladder = findLadder(ladderId);
+  if (!ladder) return;
+  const idx = ladder.rungs.findIndex((r) => r.id === rungId);
+  if (idx === -1) return;
+
+  const rung = ladder.rungs[idx];
+  const nowDone = !rung.done;
+  rung.done = nowDone;
+
+  // Move completed rung cleanly to top of completed section (or back to pending)
+  ladder.rungs.splice(idx, 1);
+  if (nowDone) {
+    const firstDoneIdx = ladder.rungs.findIndex((r) => r.done);
+    if (firstDoneIdx === -1) ladder.rungs.push(rung);
+    else ladder.rungs.splice(firstDoneIdx, 0, rung);
+  } else {
+    const firstDoneIdx = ladder.rungs.findIndex((r) => r.done);
+    if (firstDoneIdx === -1) ladder.rungs.push(rung);
+    else ladder.rungs.splice(firstDoneIdx, 0, rung);
+  }
+
+  // Stop timer if this rung was active
+  if (nowDone && timer.rungId === rungId) stopFocusTimer();
+
+  const total = ladder.rungs.length;
+  const doneCount = ladder.rungs.filter((r) => r.done).length;
+  const justCompleted = total > 0 && doneCount === total;
+
+  monkeyAnimState[ladderId] = justCompleted ? "victory" : (nowDone ? "climb-up" : "climb-down");
+  playChime(justCompleted ? "victory" : (nowDone ? "up" : "down"));
+
+  if (nowDone && clickX && clickY) {
+    spawnSparkles(clickX, clickY, justCompleted ? 14 : 6);
+  }
+
+  saveState();
+  render();
+
+  setTimeout(() => {
+    if (monkeyAnimState[ladderId] !== "victory") {
+      delete monkeyAnimState[ladderId];
+    }
+  }, 560);
+
+  if (justCompleted) {
+    if (ladder.daily) {
+      showToast(`🎉 "${ladder.title}" conquered!`, "Reset for Tomorrow", () => {
+        ladder.rungs.forEach((r) => (r.done = false));
+        delete monkeyAnimState[ladderId];
+        saveState();
+        render();
+      });
+    } else {
+      setTimeout(() => {
+        const stillThere = findLadder(ladderId);
+        if (!stillThere || !stillThere.rungs.every((r) => r.done)) return;
+        archiveLadder(ladderId);
+      }, 1500);
+    }
+  }
+}
+
+function archiveLadder(ladderId) {
+  const idx = state.ladders.findIndex((l) => l.id === ladderId);
+  if (idx === -1) return;
+  const [removed] = state.ladders.splice(idx, 1);
+  removed.archivedAt = new Date().toISOString();
+  state.archive.unshift(removed);
+  delete monkeyAnimState[ladderId];
+  saveState();
+  render();
+
+  showToast(`🏰 "${removed.title}" archived!`, "Undo", () => {
+    const aIdx = state.archive.findIndex((a) => a.id === removed.id);
+    if (aIdx === -1) return;
+    const [restored] = state.archive.splice(aIdx, 1);
+    delete restored.archivedAt;
+    if (restored.rungs.length) restored.rungs[restored.rungs.length - 1].done = false;
+    state.ladders.splice(idx, 0, restored);
+    saveState();
+    render();
+  });
+}
+
+function deleteRung(ladderId, rungId) {
+  const ladder = findLadder(ladderId);
+  if (!ladder) return;
+  ladder.rungs = ladder.rungs.filter((r) => r.id !== rungId);
+  if (timer.rungId === rungId) stopFocusTimer();
+  saveState();
+  render();
+}
+
+function startInlineEditRung(rungEl, ladderId, rungId) {
+  const ladder = findLadder(ladderId);
+  const rung = ladder?.rungs.find((r) => r.id === rungId);
+  if (!rung) return;
+
+  const textSpan = rungEl.querySelector(".rung-text");
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "rung-inline-edit";
+  input.value = rung.title;
+  textSpan.replaceWith(input);
+  input.focus();
+  input.select();
+
+  const finish = (commit) => {
+    if (commit && input.value.trim()) {
+      const { title, minutes } = extractDurationFromText(input.value, rung.minutes);
+      rung.title = title;
+      rung.minutes = Math.min(15, Math.max(1, minutes));
+      saveState();
+    }
+    render();
+  };
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") finish(true);
+    else if (e.key === "Escape") finish(false);
+  });
+  input.addEventListener("blur", () => finish(true));
+}
+
+function reorderLadders(fromId, toId) {
+  const fromIdx = state.ladders.findIndex((l) => l.id === fromId);
+  const toIdx = state.ladders.findIndex((l) => l.id === toId);
+  if (fromIdx === -1 || toIdx === -1) return;
+  const [item] = state.ladders.splice(fromIdx, 1);
+  state.ladders.splice(toIdx, 0, item);
+  saveState();
+  render();
+}
+
+function moveRung(fromLadderId, rungId, toLadderId, targetRungId) {
+  const fromL = findLadder(fromLadderId);
+  const toL = findLadder(toLadderId);
+  if (!fromL || !toL) return;
+  const fromIdx = fromL.rungs.findIndex((r) => r.id === rungId);
+  if (fromIdx === -1) return;
+  const [rung] = fromL.rungs.splice(fromIdx, 1);
+
+  if (targetRungId) {
+    const toIdx = toL.rungs.findIndex((r) => r.id === targetRungId);
+    if (toIdx !== -1) {
+      rung.done = toL.rungs[toIdx].done;
+      toL.rungs.splice(toIdx, 0, rung);
+    } else {
+      toL.rungs.push(rung);
+    }
+  } else {
+    rung.done = false;
+    toL.rungs.unshift(rung);
+  }
+  saveState();
+  render();
+}
+
+/* ============================================================================
+   11. 15-MINUTE FOCUS TIMER
+   ============================================================================ */
+function startFocusTimer(ladderId, rungId) {
+  const ladder = findLadder(ladderId);
+  const rung = ladder?.rungs.find((r) => r.id === rungId);
+  if (!rung) return;
+
+  stopFocusTimer();
+  timer.ladderId = ladderId;
+  timer.rungId = rungId;
+  timer.secondsLeft = Math.min(15, rung.minutes || 15) * 60;
+  timer.paused = false;
+
+  document.getElementById("timerTaskName").textContent = rung.title;
+  document.getElementById("timerPauseBtn").textContent = "Pause";
+  document.getElementById("timerPill").classList.add("active");
+  renderTimerClock();
+
+  timer.interval = setInterval(() => {
+    if (timer.paused) return;
+    timer.secondsLeft--;
+    renderTimerClock();
+    if (timer.secondsLeft <= 0) {
+      playChime("victory");
+      const lId = timer.ladderId;
+      const rId = timer.rungId;
+      stopFocusTimer();
+      showToast(`⏱ Time's up for "${rung.title}"!`, "Mark Done", () => toggleRung(lId, rId));
+    }
+  }, 1000);
+}
+
+function renderTimerClock() {
+  const m = Math.floor(timer.secondsLeft / 60);
+  const s = timer.secondsLeft % 60;
+  document.getElementById("timerClock").textContent =
+    String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function stopFocusTimer() {
+  clearInterval(timer.interval);
+  timer = { interval: null, ladderId: null, rungId: null, secondsLeft: 0, paused: false };
+  document.getElementById("timerPill").classList.remove("active");
+}
+
+document.getElementById("timerPauseBtn").addEventListener("click", () => {
+  timer.paused = !timer.paused;
+  document.getElementById("timerPauseBtn").textContent = timer.paused ? "Resume" : "Pause";
+});
+document.getElementById("timerCompleteBtn").addEventListener("click", () => {
+  if (timer.ladderId && timer.rungId) {
+    const { ladderId, rungId } = timer;
+    stopFocusTimer();
+    toggleRung(ladderId, rungId, window.innerWidth / 2, 120);
+  }
+});
+document.getElementById("timerStopBtn").addEventListener("click", stopFocusTimer);
+
+/* ============================================================================
+   12. SINGLE LADDER OPTIONS POPOVER & CSV IMPORT / EXPORT
+   ============================================================================ */
+const menuEl = document.getElementById("ladderMenu");
+
+function openLadderMenu(ladderId, anchorBtn) {
+  const ladder = findLadder(ladderId);
+  if (!ladder) return;
+  activeMenuLadderId = ladderId;
+
+  menuEl.querySelectorAll(".swatch").forEach((sw) => {
+    sw.classList.toggle("active", sw.dataset.theme === (ladder.theme || "normal"));
+  });
+
+  menuEl.classList.add("open");
+  const rect = anchorBtn.getBoundingClientRect();
+  const mw = 215;
+  const mh = menuEl.offsetHeight || 270;
+  const left = Math.min(window.innerWidth - mw - 10, Math.max(10, rect.right - mw));
+  const top = Math.min(window.innerHeight - mh - 10, rect.bottom + 6);
+  menuEl.style.left = left + "px";
+  menuEl.style.top = top + "px";
+}
+
+function closeLadderMenu() {
+  menuEl.classList.remove("open");
+  activeMenuLadderId = null;
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#ladderMenu") && !e.target.closest(".menu-trigger")) {
+    closeLadderMenu();
+  }
+});
+
+menuEl.addEventListener("click", (e) => {
+  const sw = e.target.closest(".swatch");
+  if (sw && activeMenuLadderId) {
+    const l = findLadder(activeMenuLadderId);
+    if (l) {
+      l.theme = sw.dataset.theme;
+      saveState();
+      render();
+    }
+    closeLadderMenu();
+    return;
+  }
+
+  const item = e.target.closest(".menu-item");
+  if (!item || !activeMenuLadderId) return;
+  const ladderId = activeMenuLadderId;
+  const ladder = findLadder(ladderId);
+  closeLadderMenu();
+  if (!ladder) return;
+
+  switch (item.dataset.action) {
+    case "squeeze":
+      ladder.squeezed = true;
+      saveState();
+      render();
+      break;
+    case "edit":
+      openLadderModal(ladder);
+      break;
+    case "import-csv":
+      const fileInput = document.getElementById("csvFileInput");
+      fileInput.dataset.ladderId = ladderId;
+      fileInput.value = "";
+      fileInput.click();
+      break;
+    case "export-csv":
+      downloadLadderCSV(ladder);
+      break;
+    case "reset":
+      ladder.rungs.forEach((r) => (r.done = false));
+      delete monkeyAnimState[ladderId];
+      saveState();
+      render();
+      showToast(`Progress reset for "${ladder.title}"`);
+      break;
+    case "delete":
+      if (confirm(`Delete ladder "${ladder.title}"?`)) {
+        state.ladders = state.ladders.filter((x) => x.id !== ladderId);
+        saveState();
+        render();
+      }
+      break;
+  }
+});
+
+function downloadLadderCSV(ladder) {
+  const rows = [["title", "minutes", "done"]];
+  ladder.rungs.forEach((r) => {
+    const safeTitle = '"' + String(r.title).replace(/"/g, '""') + '"';
+    rows.push([safeTitle, r.minutes, r.done ? "true" : "false"]);
+  });
+  const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = ladder.title.toLowerCase().replace(/[^a-z0-9]+/g, "_") + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function parseCSVLine(line) {
+  const out = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (ch === "," && !inQ) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+document.getElementById("csvFileInput").addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  const ladderId = e.target.dataset.ladderId;
+  const ladder = findLadder(ladderId);
+  if (!file || !ladder) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const lines = String(reader.result || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    let added = 0;
+    lines.forEach((line, idx) => {
+      const cols = parseCSVLine(line);
+      if (idx === 0 && /^title|task|topic$/i.test(cols[0])) return;
+      const rawTitle = cols[0];
+      if (!rawTitle) return;
+      const rawMin = parseInt(cols[1], 10) || 15;
+      const isDone = /^(true|1|yes|done|x)$/i.test(cols[2] || "");
+
+      if (rawMin > 15) {
+        const parts = Math.ceil(rawMin / 15);
+        for (let p = 1; p <= parts; p++) {
+          const m = p === parts ? rawMin - (parts - 1) * 15 : 15;
+          ladder.rungs.push(makeRung(`${rawTitle} (Part ${p}/${parts})`, m, isDone));
+          added++;
+        }
+      } else {
+        ladder.rungs.push(makeRung(rawTitle, rawMin, isDone));
+        added++;
+      }
+    });
+    saveState();
+    render();
+    showToast(`Imported ${added} micro-bite rungs into "${ladder.title}"`);
+  };
+  reader.readAsText(file);
+});
+
+/* ============================================================================
+   13. MODALS (New/Edit Ladder, 15m Splitter, Bulk Edit, Archive, Cloud Account)
+   ============================================================================ */
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.addEventListener("click", () => closeModal(btn.dataset.close));
+});
+document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+  bd.addEventListener("click", (e) => {
+    if (e.target === bd) bd.classList.remove("open");
+  });
+});
+
+// New / Edit Ladder Modal
+function openLadderModal(ladder = null) {
+  editingLadderId = ladder ? ladder.id : null;
+  document.getElementById("modalLadderTitle").textContent = ladder ? "Edit Ladder" : "New Ladder";
+  document.getElementById("ladTitle").value = ladder ? ladder.title : "";
+  document.getElementById("ladTheme").value = ladder ? (ladder.theme || "normal") : "normal";
+  document.getElementById("ladDeadline").value = ladder ? (ladder.deadline || "") : "";
+  document.getElementById("ladDaily").checked = ladder ? !!ladder.daily : false;
+  document.getElementById("ladInitialTasks").value = "";
+  document.getElementById("ladInitialTasksWrap").style.display = ladder ? "none" : "flex";
+  openModal("modalLadder");
+  setTimeout(() => document.getElementById("ladTitle").focus(), 40);
+}
+
+document.getElementById("btnNewLadder").addEventListener("click", () => openLadderModal(null));
+
+document.getElementById("btnSaveLadder").addEventListener("click", () => {
+  const title = document.getElementById("ladTitle").value.trim();
+  if (!title) return showToast("Please enter a ladder name.");
+  const theme = document.getElementById("ladTheme").value;
+  const deadline = document.getElementById("ladDeadline").value;
+  const daily = document.getElementById("ladDaily").checked;
+
+  if (editingLadderId) {
+    const l = findLadder(editingLadderId);
+    if (l) {
+      l.title = title;
+      l.theme = theme;
+      l.deadline = deadline;
+      l.daily = daily;
+    }
+  } else {
+    const lines = document.getElementById("ladInitialTasks").value
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const rungs = [];
+    lines.forEach((line) => {
+      const parsed = extractDurationFromText(line, 15);
+      if (parsed.minutes > 15) {
+        const parts = Math.ceil(parsed.minutes / 15);
+        for (let i = 1; i <= parts; i++) {
+          const m = i === parts ? parsed.minutes - (parts - 1) * 15 : 15;
+          rungs.push(makeRung(`${parsed.title} (${i}/${parts})`, m, false));
+        }
+      } else {
+        rungs.push(makeRung(parsed.title, parsed.minutes, false));
+      }
+    });
+    state.ladders.push({ id: uid(), title, theme, deadline, daily, squeezed: false, rungs });
+  }
+  saveState();
+  render();
+  closeModal("modalLadder");
+});
+
+// 15-Minute Micro-Bite Splitter Modal
+function openSplitModal(ladderId, taskTitle, totalMinutes) {
+  pendingSplitContext = { ladderId };
+  const parts = Math.max(2, Math.ceil(totalMinutes / 15));
+  document.getElementById("splitHint").innerHTML =
+    `<strong>"${escapeHtml(taskTitle)}"</strong> is ${totalMinutes}m. Break it into <strong>≤15m micro-bites</strong> so each rung is easy to start:`;
+
+  const list = document.getElementById("splitBitesList");
+  list.innerHTML = "";
+  for (let i = 1; i <= parts; i++) {
+    const m = i === parts ? Math.min(15, Math.max(5, totalMinutes - (parts - 1) * 15)) : 15;
+    addSplitRow(`${taskTitle} — Part ${i}`, m);
+  }
+  openModal("modalSplit");
+}
+
+function addSplitRow(title = "", minutes = 15) {
+  const row = document.createElement("div");
+  row.className = "bite-row";
+  row.innerHTML = `
+    <input type="text" value="${escapeHtml(title)}" placeholder="Short 15m step..." />
+    <input type="number" min="1" max="15" value="${Math.min(15, Math.max(1, minutes))}" title="Minutes (max 15)" />
+    <button class="btn" type="button" style="padding:6px 9px;">×</button>`;
+  row.querySelector("button").addEventListener("click", () => row.remove());
+  document.getElementById("splitBitesList").appendChild(row);
+}
+
+document.getElementById("btnAddSplitRow").addEventListener("click", () => addSplitRow("", 15));
+
+document.getElementById("btnConfirmSplit").addEventListener("click", () => {
+  if (!pendingSplitContext) return;
+  const ladder = findLadder(pendingSplitContext.ladderId);
+  if (!ladder) return;
+
+  const rows = [...document.querySelectorAll("#splitBitesList .bite-row")];
+  const bites = [];
+  for (const r of rows) {
+    const t = r.querySelector('input[type="text"]').value.trim();
+    const m = parseInt(r.querySelector('input[type="number"]').value, 10) || 15;
+    if (!t) continue;
+    if (m > 15) return showToast("Every micro-bite must be 15 minutes or less!");
+    bites.push(makeRung(t, m, false));
+  }
+  if (!bites.length) return showToast("Add at least one micro-bite.");
+
+  ladder.rungs.unshift(...bites);
+  saveState();
+  render();
+  closeModal("modalSplit");
+});
+
+// Bulk Edit All Modal
+document.getElementById("btnBulkEdit").addEventListener("click", () => {
+  renderBulkEditor();
+  openModal("modalBulk");
+});
+
+function renderBulkEditor() {
+  const box = document.getElementById("bulkContainer");
+  if (!state.ladders.length) {
+    box.innerHTML = `<p style="font-size:13px;color:var(--ink-muted);">No active ladders to edit.</p>`;
+    return;
+  }
+  box.innerHTML = state.ladders.map((l, idx) => {
+    const lines = l.rungs.map((r) => `${r.done ? "[x] " : ""}${r.title} | ${r.minutes}m`).join("\n");
+    return `
+      <div class="bulk-card" data-bulk-id="${l.id}">
+        <div class="bulk-card-head">
+          <button class="btn" type="button" data-move="up" ${idx === 0 ? "disabled" : ""} style="padding:4px 8px;">▲</button>
+          <button class="btn" type="button" data-move="down" ${idx === state.ladders.length - 1 ? "disabled" : ""} style="padding:4px 8px;">▼</button>
+          <input type="text" class="bulk-title" value="${escapeHtml(l.title)}" />
+          <select class="bulk-theme" style="padding:5px 7px;border-radius:7px;border:1px solid rgba(120,88,54,0.25);font-size:12px;">
+            <option value="urgent" ${l.theme === "urgent" ? "selected" : ""}>Urgent</option>
+            <option value="focus" ${l.theme === "focus" ? "selected" : ""}>Focus</option>
+            <option value="normal" ${l.theme === "normal" ? "selected" : ""}>Oak</option>
+            <option value="low" ${l.theme === "low" ? "selected" : ""}>Low</option>
+          </select>
+          <input type="date" class="bulk-deadline" value="${escapeHtml(l.deadline || "")}" style="padding:4px 7px;border-radius:7px;border:1px solid rgba(120,88,54,0.25);font-size:12px;" />
+        </div>
+        <textarea class="bulk-lines" rows="4">${escapeHtml(lines)}</textarea>
+      </div>`;
+  }).join("");
+
+  box.querySelectorAll("[data-move]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const card = btn.closest(".bulk-card");
+      if (btn.dataset.move === "up" && card.previousElementSibling) {
+        box.insertBefore(card, card.previousElementSibling);
+      } else if (btn.dataset.move === "down" && card.nextElementSibling) {
+        box.insertBefore(card.nextElementSibling, card);
+      }
+    });
+  });
+}
+
+document.getElementById("btnSaveBulk").addEventListener("click", () => {
+  const cards = [...document.querySelectorAll("#bulkContainer .bulk-card")];
+  const updatedLadders = [];
+
+  cards.forEach((card) => {
+    const existing = findLadder(card.dataset.bulkId);
+    if (!existing) return;
+    const title = card.querySelector(".bulk-title").value.trim() || existing.title;
+    const theme = card.querySelector(".bulk-theme").value;
+    const deadline = card.querySelector(".bulk-deadline").value;
+    const rawLines = card.querySelector(".bulk-lines").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+    const rungs = [];
+    rawLines.forEach((line) => {
+      let done = false;
+      let rest = line;
+      if (/^\[x\]\s*/i.test(rest)) {
+        done = true;
+        rest = rest.replace(/^\[x\]\s*/i, "");
+      } else if (/^\[\s*\]\s*/.test(rest)) {
+        rest = rest.replace(/^\[\s*\]\s*/, "");
+      }
+      let minutes = 15;
+      if (rest.includes("|")) {
+        const parts = rest.split("|");
+        rest = parts[0].trim();
+        const mParsed = parseInt(parts[1], 10);
+        if (!isNaN(mParsed)) minutes = mParsed;
+      } else {
+        const ex = extractDurationFromText(rest, 15);
+        rest = ex.title;
+        minutes = ex.minutes;
+      }
+
+      if (minutes > 15) {
+        const chunks = Math.ceil(minutes / 15);
+        for (let i = 1; i <= chunks; i++) {
+          const m = i === chunks ? minutes - (chunks - 1) * 15 : 15;
+          rungs.push(makeRung(`${rest} (${i}/${chunks})`, m, done));
+        }
+      } else {
+        rungs.push(makeRung(rest, minutes, done));
+      }
+    });
+
+    // Keep pending above, done below
+    const sorted = [...rungs.filter((r) => !r.done), ...rungs.filter((r) => r.done)];
+    updatedLadders.push({ ...existing, title, theme, deadline, rungs: sorted });
+  });
+
+  state.ladders = updatedLadders;
+  saveState();
+  render();
+  closeModal("modalBulk");
+  showToast("Saved bulk edits!");
+});
+
+// Archive Vault Modal
+document.getElementById("btnArchive").addEventListener("click", () => {
+  renderArchiveModal();
+  openModal("modalArchive");
+});
+
+function renderArchiveModal() {
+  const body = document.getElementById("archiveBody");
+  if (!state.archive.length) {
+    body.innerHTML = `<p style="font-size:13px;color:var(--ink-muted);text-align:center;padding:18px 0;">No archived ladders yet. Complete every rung on a ladder to conquer its castle!</p>`;
+    return;
+  }
+  body.innerHTML = state.archive.map((l) => {
+    const dt = l.archivedAt ? new Date(l.archivedAt).toLocaleDateString() : "";
+    return `
+      <div class="archive-card">
+        <div class="archive-info">
+          <h4>🏰 ${escapeHtml(l.title)}</h4>
+          <p>${l.rungs.length} rungs completed ${dt ? "• " + dt : ""}</p>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" data-arch-restore="${l.id}">Restore</button>
+          <button class="btn" data-arch-csv="${l.id}">CSV</button>
+          <button class="btn btn-danger" data-arch-del="${l.id}">×</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  body.querySelectorAll("[data-arch-restore]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const idx = state.archive.findIndex((a) => a.id === b.dataset.archRestore);
+      if (idx === -1) return;
+      const [item] = state.archive.splice(idx, 1);
+      delete item.archivedAt;
+      item.rungs.forEach((r) => (r.done = false));
+      item.squeezed = false;
+      state.ladders.push(item);
+      saveState();
+      render();
+      renderArchiveModal();
+    });
+  });
+
+  body.querySelectorAll("[data-arch-csv]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const item = state.archive.find((a) => a.id === b.dataset.archCsv);
+      if (item) downloadLadderCSV(item);
+    });
+  });
+
+  body.querySelectorAll("[data-arch-del]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.archive = state.archive.filter((a) => a.id !== b.dataset.archDel);
+      saveState();
+      render();
+      renderArchiveModal();
+    });
+  });
+}
+
+document.getElementById("btnResetDemo").addEventListener("click", () => {
+  if (!confirm("Replace current ladders with the starter set?")) return;
+  state = createStarterState();
+  saveState();
+  render();
+  closeModal("modalArchive");
+  showToast("Starter ladders restored.");
+});
+
+// Cloud Account & Firebase Modal
+document.getElementById("btnAccount").addEventListener("click", () => {
+  renderAccountModal();
+  openModal("modalAccount");
+});
+
+function renderAccountModal() {
+  const area = document.getElementById("cloudAuthArea");
+  const cfg = getActiveFirebaseConfig();
+  document.getElementById("fbConfigInput").value = cfg ? JSON.stringify(cfg, null, 2) : "";
+
+  const uidPlaceholder = fb.user ? fb.user.uid : "YOUR_USER_UID_HERE";
+  document.getElementById("rulePrivateSnippet").textContent =
+`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == "${uidPlaceholder}";
+    }
+  }
+}`;
+
+  const details = document.getElementById("fbConfigDetails");
+  if (!cfg) details.open = true;
+
+  if (fb.user) {
+    const statusLabel =
+      fb.status === "synced" ? "● Synced in real time across devices" :
+      fb.status === "syncing" ? "● Syncing..." :
+      "● Sync error — check Firestore Rules";
+    const statusColor =
+      fb.status === "synced" ? "#2E8B57" :
+      fb.status === "syncing" ? "#B57310" : "#B83527";
+
+    area.innerHTML = `
+      <div class="cloud-profile">
+        ${fb.user.photoURL ? `<img src="${escapeHtml(fb.user.photoURL)}" alt="" />` : `<div class="account-avatar" style="width:44px;height:44px;font-size:18px;">${escapeHtml((fb.user.displayName || "U")[0])}</div>`}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:700;">${escapeHtml(fb.user.displayName || "Google User")}</div>
+          <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(fb.user.email || "")}</div>
+          <div style="font-size:11.5px;font-weight:700;color:${statusColor};margin-top:3px;">${statusLabel}</div>
+        </div>
+        <button class="btn" id="btnSignOutInner">Sign Out</button>
+      </div>
+      ${fb.errorMsg ? `<div class="hint-box" style="border-left-color:#B83527;background:#FCE8E5;color:#8D2217;">${escapeHtml(fb.errorMsg)}</div>` : ""}
+      <div class="field">
+        <label>Your Firebase User UID (paste into Firestore Rules for strict private access)</label>
+        <div class="uid-box">
+          <span>${escapeHtml(fb.user.uid)}</span>
+          <button class="btn" id="btnCopyUid" style="padding:3px 9px;">Copy UID</button>
+        </div>
+      </div>`;
+
+    document.getElementById("btnSignOutInner").addEventListener("click", signOutGoogle);
+    document.getElementById("btnCopyUid").addEventListener("click", () => {
+      navigator.clipboard?.writeText(fb.user.uid);
+      showToast("Copied your Firebase UID!");
+    });
+  } else if (fb.ready) {
+    area.innerHTML = `
+      <div class="hint-box">
+        Firebase is connected. Sign in with your Google account to sync the exact same ladders across your phone, tablet, and desktop in real time.
+      </div>
+      ${fb.errorMsg ? `<div class="hint-box" style="border-left-color:#B83527;background:#FCE8E5;color:#8D2217;">${escapeHtml(fb.errorMsg)}</div>` : ""}
+      <div style="display:flex;justify-content:center;padding:8px 0;">
+        <button class="btn btn-primary" id="btnGoogleSignIn" style="padding:9px 18px;font-size:13.5px;">
+          Sign in with Google
+        </button>
+      </div>`;
+    document.getElementById("btnGoogleSignIn").addEventListener("click", signInWithGoogle);
+  } else {
+    area.innerHTML = `
+      <div class="hint-box">
+        Currently running in <strong>Local Browser Mode</strong> (saved in <code>localStorage</code>). To sync across devices with Google Sign-In, paste your Firebase config JSON below and click <strong>Connect Firebase</strong>.
+      </div>
+      ${fb.errorMsg ? `<div class="hint-box" style="border-left-color:#B83527;background:#FCE8E5;color:#8D2217;">${escapeHtml(fb.errorMsg)}</div>` : ""}`;
+  }
+}
+
+document.getElementById("btnSaveFbConfig").addEventListener("click", async () => {
+  const raw = document.getElementById("fbConfigInput").value.trim();
+  try {
+    // Allow pasting either strict JSON or a JS object literal from Firebase Console
+    const cleaned = raw
+      .replace(/^(?:const|let|var)\s+\w+\s*=\s*/, "")
+      .replace(/;\s*$/, "")
+      .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+    const parsed = JSON.parse(cleaned);
+    if (!parsed.apiKey || !parsed.projectId) {
+      throw new Error("Config must include apiKey and projectId.");
+    }
+    localStorage.setItem(FB_CFG_KEY, JSON.stringify(parsed));
+    await initFirebase();
+    renderAccountModal();
+    showToast("Firebase connected! Click Sign in with Google.");
+  } catch (err) {
+    showToast("Invalid Firebase config: " + err.message);
+  }
+});
+
+document.getElementById("btnClearFbConfig").addEventListener("click", async () => {
+  if (fb.user) await signOutGoogle();
+  localStorage.removeItem(FB_CFG_KEY);
+  fb.ready = false;
+  fb.status = "local";
+  fb.errorMsg = "";
+  updateAccountUI();
+  renderAccountModal();
+  showToast("Switched back to local browser storage.");
+});
+
+/* ============================================================================
+   14. BOOT
+   ============================================================================ */
+render();
+initFirebase();
+</script>
+</body>
+</html>
