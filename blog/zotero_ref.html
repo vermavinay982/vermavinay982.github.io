@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference Batch Opener for Zotero</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 span.badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 165px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 400;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button, .btn {
+      font-family: var(--font);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    button:disabled, .btn.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover:not(:disabled):not(.disabled) { background: var(--accent-hover); }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #0f172a;
+    }
+    .btn-warning:hover:not(:disabled):not(.disabled) { background: #d97706; }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled):not(.disabled) { background: #334155; }
+
+    .btn-purple {
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--purple);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+    .btn-purple:hover:not(:disabled):not(.disabled) { background: rgba(167, 139, 250, 0.28); }
+
+    .btn-success {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.38);
+    }
+    .btn-success:hover:not(:disabled):not(.disabled) { background: rgba(34, 197, 94, 0.3); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover:not(:disabled):not(.disabled) { background: rgba(239, 68, 68, 0.28); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 5px;
+    }
+
+    .banner {
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .banner.show { display: flex; }
+
+    .banner-warning {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .banner-warning code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    .banner-active {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stats-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.86rem;
+    }
+
+    .stat strong {
+      color: var(--accent);
+      font-size: 0.98rem;
+    }
+
+    .action-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .progress-track.show { display: block; }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 62vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ref-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+
+    .ref-item.next-up {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .ref-item.opened {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .ref-item.saved {
+      opacity: 0.6;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .ref-index {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 36px;
+    }
+
+    .ref-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .ref-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ref-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .ref-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .pill-pending { background: var(--surface-2); color: var(--text-muted); }
+    .pill-next { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .pill-opened { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .pill-saved { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .pill-doi { background: rgba(167, 139, 250, 0.18); color: var(--purple); }
+    .pill-err { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+    .resolved-title {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .ref-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .hidden { display: none !important; }
+    .filter-input { max-width: 260px; }
+
+    @media (max-width: 720px) {
+      body { padding: 14px; }
+      .ref-item { grid-template-columns: auto 1fr; }
+      .ref-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Reference Batch Opener <span class="badge">Zotero Helper</span></h1>
+        <p>Hold <strong>Ctrl + Click</strong> (or <strong>Middle-Click</strong>) on <strong>Open Next</strong> to open references in background tabs while staying on this page.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary btn-sm" id="loadSampleBtn">Load Sample</button>
+        <button class="btn-danger btn-sm" id="clearAllBtn">Reset All</button>
+      </div>
+    </header>
+
+    <!-- Popup Blocker Warning -->
+    <div class="banner banner-warning" id="popupBanner">
+      <div><strong>Your browser blocked additional tabs from opening!</strong></div>
+      <div>
+        Use <strong>Ctrl + Click</strong> or <strong>Middle-Click</strong> on <strong>Open Next</strong> (never blocked, opens in background),
+        or allow pop-ups for <code>file:///*</code> in <code>chrome://settings/content/popups</code> to use Auto-Open / Batch.
+      </div>
+    </div>
+
+    <!-- Auto-Open Active Status Banner -->
+    <div class="banner banner-active" id="autoBanner">
+      <div id="autoStatusText">Auto-opening references one by one...</div>
+      <button class="btn-danger btn-sm" id="stopAutoBannerBtn">Stop Auto-Open</button>
+    </div>
+
+    <!-- Input & Parsing Card -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">1. Paste References &amp; Choose Delimiter</span>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">Auto-saved locally</span>
+      </div>
+
+      <textarea id="rawInput" placeholder="Paste your paper's references here..."></textarea>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="delimiterMode">Separator / Split Mode</label>
+          <select id="delimiterMode">
+            <option value="newline">New Line (1 reference per line)</option>
+            <option value="brackets">Square Brackets — [1], [2], [Author20]</option>
+            <option value="blankline">Blank Line (Paragraph separated)</option>
+            <option value="numbered">Numbered List — 1., 2., 3.</option>
+            <option value="custom">Custom Character / Pattern</option>
+          </select>
+        </div>
+
+        <div class="control-group hidden" id="customDelimiterGroup">
+          <label for="customDelimiter">Custom Separator</label>
+          <input type="text" id="customDelimiter" placeholder="e.g. [  or  ;  or  \n---" value="[" />
+        </div>
+
+        <div class="control-group">
+          <label for="openMode">Target Page to Open</label>
+          <select id="openMode">
+            <option value="google">Google Search</option>
+            <option value="scholar">Google Scholar (Best for Zotero)</option>
+            <option value="lucky">Google "I'm Feeling Lucky" (1st Page)</option>
+            <option value="direct">Direct Paper Page (DOI / arXiv / Crossref)</option>
+            <option value="google_and_direct">Both: Google Search + Direct Page</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="autoInterval">Auto-Open Interval (Seconds)</label>
+          <input type="number" id="autoInterval" min="0.5" max="60" step="0.5" value="1" />
+        </div>
+
+        <div class="control-group">
+          <label for="batchSize">Tabs per Instant Batch</label>
+          <input type="number" id="batchSize" min="1" max="50" value="5" />
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="stripMarkers" checked />
+          Strip leading citation markers (<code>[1]</code>, <code>1.</code>, <code>(1)</code>)
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="mergeLines" checked />
+          Merge wrapped PDF lines within each reference
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="customIsRegex" />
+          Treat custom separator as Regex
+        </label>
+      </div>
+    </section>
+
+    <!-- Batch Actions & Queue Card -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">2. Queue &amp; Opening Controls</span>
+        <input type="text" id="filterInput" class="filter-input" placeholder="Filter parsed references..." />
+      </div>
+
+      <div class="stats-bar">
+        <div class="stats-items">
+          <span class="stat">Total: <strong id="statTotal">0</strong></span>
+          <span class="stat">Opened: <strong id="statOpened">0</strong></span>
+          <span class="stat">Saved to Zotero: <strong id="statSaved">0</strong></span>
+          <span class="stat">Direct Links: <strong id="statResolved">0</strong></span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-purple btn-sm" id="resolveBtn" disabled>Resolve Direct Paper Links (Crossref)</button>
+          <button class="btn-success btn-sm" id="exportRisBtn" disabled>Export Resolved (.RIS)</button>
+        </div>
+      </div>
+
+      <div class="progress-track" id="resolveProgressTrack">
+        <div class="progress-fill" id="resolveProgressFill"></div>
+      </div>
+
+      <div class="action-panel">
+        <div class="btn-row">
+          <!-- Real <a> tag so Ctrl+Click / Cmd+Click / Middle-Click opens in a BACKGROUND tab natively -->
+          <a class="btn btn-primary disabled" id="openNextOneBtn" href="#" target="_blank" rel="noopener">
+            Open Next (#1) <span class="kbd">Ctrl+Click / Middle-Click</span>
+          </a>
+          <button class="btn-warning" id="autoOpenBtn" disabled>Start Auto-Open (1-by-1)</button>
+          <button class="btn-secondary" id="openBatchBtn" disabled>Open Next 5 Tabs Now</button>
+          <button class="btn-secondary" id="resetStatusBtn" disabled>Reset Opened Status</button>
+        </div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">
+          <strong>Stay on this page:</strong> Hold <span class="kbd">Ctrl</span> (Mac: <span class="kbd">Cmd</span>) and click <strong>Open Next</strong> repeatedly — or <strong>Middle-Click</strong> it — to queue background tabs one by one without switching tabs.
+        </div>
+      </div>
+
+      <div id="refList" class="ref-list">
+        <div class="empty-state">
+          Paste your references above to automatically parse and queue them.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'zotero_ref_batch_opener_v3';
+
+      // DOM elements
+      const rawInput = document.getElementById('rawInput');
+      const delimiterMode = document.getElementById('delimiterMode');
+      const customDelimiterGroup = document.getElementById('customDelimiterGroup');
+      const customDelimiter = document.getElementById('customDelimiter');
+      const customIsRegex = document.getElementById('customIsRegex');
+      const openMode = document.getElementById('openMode');
+      const autoIntervalInput = document.getElementById('autoInterval');
+      const batchSizeInput = document.getElementById('batchSize');
+      const stripMarkers = document.getElementById('stripMarkers');
+      const mergeLines = document.getElementById('mergeLines');
+      const filterInput = document.getElementById('filterInput');
+
+      const loadSampleBtn = document.getElementById('loadSampleBtn');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const autoOpenBtn = document.getElementById('autoOpenBtn');
+      const stopAutoBannerBtn = document.getElementById('stopAutoBannerBtn');
+      const openNextOneBtn = document.getElementById('openNextOneBtn');
+      const openBatchBtn = document.getElementById('openBatchBtn');
+      const resetStatusBtn = document.getElementById('resetStatusBtn');
+      const resolveBtn = document.getElementById('resolveBtn');
+      const exportRisBtn = document.getElementById('exportRisBtn');
+
+      const statTotal = document.getElementById('statTotal');
+      const statOpened = document.getElementById('statOpened');
+      const statSaved = document.getElementById('statSaved');
+      const statResolved = document.getElementById('statResolved');
+      const refListEl = document.getElementById('refList');
+      const popupBanner = document.getElementById('popupBanner');
+      const autoBanner = document.getElementById('autoBanner');
+      const autoStatusText = document.getElementById('autoStatusText');
+      const resolveProgressTrack = document.getElementById('resolveProgressTrack');
+      const resolveProgressFill = document.getElementById('resolveProgressFill');
+
+      // State
+      let references = [];
+      let isResolving = false;
+      let autoTimer = null;
+      let autoCountdownTimer = null;
+      let nextTickTime = 0;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      function extractInstantLink(text) {
+        const doiMatch = text.match(/\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)\b/);
+        if (doiMatch) {
+          const cleanDoi = doiMatch[1].replace(/[.,;)\]]+$/, '');
+          return { directUrl: `https://doi.org/${cleanDoi}`, doi: cleanDoi, source: 'Extracted DOI' };
+        }
+        const arxivMatch = text.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i);
+        if (arxivMatch) {
+          return { directUrl: `https://arxiv.org/abs/${arxivMatch[1]}`, doi: null, source: 'Extracted arXiv' };
+        }
+        const urlMatch = text.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/i);
+        if (urlMatch) {
+          const cleanUrl = urlMatch[0].replace(/[.,;)\]]+$/, '');
+          return { directUrl: cleanUrl, doi: null, source: 'Extracted URL' };
+        }
+        return null;
+      }
+
+      function parseReferences() {
+        stopAutoOpen();
+        const text = rawInput.value.trim();
+        if (!text) {
+          references = [];
+          render();
+          saveState();
+          return;
+        }
+
+        const prevMap = new Map();
+        for (const r of references) prevMap.set(r.raw, r);
+
+        const mode = delimiterMode.value;
+        let parts = [];
+
+        if (mode === 'newline') {
+          parts = text.split(/\r?\n/);
+        } else if (mode === 'blankline') {
+          parts = text.split(/\r?\n\s*\r?\n/);
+        } else if (mode === 'brackets') {
+          parts = text.split(/(?=\[\s*[A-Za-z0-9][^\]]{0,30}\])/);
+        } else if (mode === 'numbered') {
+          parts = text.split(/(?:^|\r?\n)(?=\s*\d+[\.\)]\s+)/);
+        } else if (mode === 'custom') {
+          const delim = customDelimiter.value;
+          if (!delim) {
+            parts = [text];
+          } else if (customIsRegex.checked) {
+            try { parts = text.split(new RegExp(delim, 'g')); }
+            catch (_) { parts = [text]; }
+          } else {
+            const unescaped = delim.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+            parts = text.split(unescaped);
+          }
+        }
+
+        const parsed = [];
+        for (let raw of parts) {
+          let cleaned = raw.trim();
+          if (!cleaned || cleaned.length < 4) continue;
+
+          if (mergeLines.checked) {
+            cleaned = cleaned.replace(/-\r?\n\s*/g, '').replace(/\r?\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+          }
+
+          let query = cleaned;
+          if (stripMarkers.checked) {
+            query = query
+              .replace(/^\[\s*[A-Za-z0-9][^\]]{0,30}\]\s*/, '')
+              .replace(/^\(\s*\d+\s*\)\s*/, '')
+              .replace(/^\d+[\.\)]\s+/, '')
+              .trim();
+          }
+
+          if (!query) continue;
+
+          const prev = prevMap.get(cleaned);
+          if (prev) {
+            prev.query = query;
+            parsed.push(prev);
+          } else {
+            const instant = extractInstantLink(cleaned);
+            parsed.push({
+              id: parsed.length + 1,
+              raw: cleaned,
+              query,
+              opened: false,
+              saved: false,
+              directUrl: instant ? instant.directUrl : null,
+              doi: instant ? instant.doi : null,
+              resolvedTitle: instant ? instant.source : null,
+              risData: null,
+              resolveStatus: instant ? 'resolved' : 'idle'
+            });
+          }
+        }
+
+        references = parsed.map((item, idx) => ({ ...item, id: idx + 1 }));
+        render();
+        saveState();
+      }
+
+      function getUrls(ref) {
+        const q = encodeURIComponent(ref.query);
+        return {
+          google: `https://www.google.com/search?q=${q}`,
+          scholar: `https://scholar.google.com/scholar?q=${q}`,
+          lucky: `https://www.google.com/search?q=${q}&btnI=I`,
+          direct: ref.directUrl || `https://www.google.com/search?q=${q}&btnI=I`
+        };
+      }
+
+      function getPrimaryUrl(ref) {
+        const urls = getUrls(ref);
+        const mode = openMode.value;
+        if (mode === 'google_and_direct') return urls.direct;
+        return urls[mode] || urls.google;
+      }
+
+      function getNextUnopened() {
+        return references.find(r => !r.opened && !r.saved) || null;
+      }
+
+      function openUrl(url) {
+        const win = window.open(url, '_blank');
+        if (!win || win.closed || typeof win.closed === 'undefined') {
+          popupBanner.classList.add('show');
+          return false;
+        }
+        // Best-effort attempt to keep focus on current page (honored in some setups)
+        try { window.focus(); } catch (_) {}
+        return true;
+      }
+
+      function openReferenceByMode(ref, modeOverride = null) {
+        const mode = modeOverride || openMode.value;
+        const urls = getUrls(ref);
+        let ok = true;
+
+        if (mode === 'google_and_direct') {
+          const ok1 = openUrl(urls.google);
+          const ok2 = openUrl(urls.direct);
+          ok = ok1 && ok2;
+        } else {
+          ok = openUrl(urls[mode]);
+        }
+
+        if (ok) ref.opened = true;
+        return ok;
+      }
+
+      function markRefOpened(id) {
+        const ref = references.find(r => r.id === id);
+        if (!ref) return;
+        ref.opened = true;
+        render();
+        saveState();
+        const nextEl = refListEl.querySelector('.ref-item.next-up');
+        if (nextEl) nextEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      // Synchronous batch open
+      function openBatchSync(limit) {
+        stopAutoOpen();
+        popupBanner.classList.remove('show');
+        const candidates = references.filter(r => !r.opened && !r.saved);
+        const targets = limit ? candidates.slice(0, limit) : candidates;
+        if (targets.length === 0) return;
+
+        for (let i = 0; i < targets.length; i++) {
+          const ok = openReferenceByMode(targets[i]);
+          if (!ok) break;
+        }
+        render();
+        saveState();
+      }
+
+      // Auto-Open One-by-One
+      function startAutoOpen() {
+        if (autoTimer) {
+          stopAutoOpen();
+          return;
+        }
+
+        popupBanner.classList.remove('show');
+        const first = getNextUnopened();
+        if (!first) return;
+
+        const firstOk = openReferenceByMode(first);
+        render();
+        saveState();
+        if (!firstOk) return;
+
+        if (!getNextUnopened()) return;
+
+        const intervalMs = Math.max(500, Math.round((parseFloat(autoIntervalInput.value) || 2) * 1000));
+        autoBanner.classList.add('show');
+        scheduleNextAutoTick(intervalMs);
+        render();
+      }
+
+      function scheduleNextAutoTick(intervalMs) {
+        nextTickTime = Date.now() + intervalMs;
+        updateAutoStatusText();
+
+        clearInterval(autoCountdownTimer);
+        autoCountdownTimer = setInterval(updateAutoStatusText, 200);
+
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(() => {
+          const next = getNextUnopened();
+          if (!next) { stopAutoOpen(); return; }
+
+          const ok = openReferenceByMode(next);
+          render();
+          saveState();
+
+          if (!ok) { stopAutoOpen(); return; }
+          if (getNextUnopened()) scheduleNextAutoTick(intervalMs);
+          else stopAutoOpen();
+        }, intervalMs);
+      }
+
+      function updateAutoStatusText() {
+        const next = getNextUnopened();
+        if (!next || !autoTimer) return;
+        const secsLeft = Math.max(0, (nextTickTime - Date.now()) / 1000).toFixed(1);
+        const remainingCount = references.filter(r => !r.opened && !r.saved).length;
+        autoStatusText.innerHTML = `<strong>Auto-Open running:</strong> Opening <strong>#${next.id}</strong> in <strong>${secsLeft}s</strong> (${remainingCount} remaining)`;
+      }
+
+      function stopAutoOpen() {
+        if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+        if (autoCountdownTimer) { clearInterval(autoCountdownTimer); autoCountdownTimer = null; }
+        autoBanner.classList.remove('show');
+        render();
+      }
+
+      // Crossref resolver
+      async function resolveSingleCrossref(ref) {
+        ref.resolveStatus = 'loading';
+        render();
+        try {
+          const url = `https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(ref.query)}&rows=1&select=DOI,title,author,issued,container-title,URL,type,volume,issue,page`;
+          const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const item = data?.message?.items?.[0];
+
+          if (item && (item.DOI || item.URL)) {
+            ref.doi = item.DOI || null;
+            ref.directUrl = item.DOI ? `https://doi.org/${item.DOI}` : item.URL;
+            ref.resolvedTitle = Array.isArray(item.title) ? item.title[0] : (item.title || 'Matched via Crossref');
+            ref.risData = item;
+            ref.resolveStatus = 'resolved';
+          } else {
+            ref.resolveStatus = 'not_found';
+          }
+        } catch (_) {
+          ref.resolveStatus = 'error';
+        }
+      }
+
+      async function resolveAllCrossref() {
+        if (isResolving) return;
+        const toResolve = references.filter(r => !r.directUrl);
+        if (toResolve.length === 0) return;
+
+        isResolving = true;
+        resolveBtn.disabled = true;
+        resolveBtn.textContent = 'Resolving...';
+        resolveProgressTrack.classList.add('show');
+        resolveProgressFill.style.width = '0%';
+
+        for (let i = 0; i < toResolve.length; i++) {
+          await resolveSingleCrossref(toResolve[i]);
+          resolveProgressFill.style.width = `${Math.round(((i + 1) / toResolve.length) * 100)}%`;
+          render();
+          saveState();
+          if (i < toResolve.length - 1) await sleep(220);
+        }
+
+        isResolving = false;
+        resolveBtn.textContent = 'Resolve Direct Paper Links (Crossref)';
+        setTimeout(() => resolveProgressTrack.classList.remove('show'), 800);
+        render();
+      }
+
+      function exportRIS() {
+        const resolved = references.filter(r => r.risData);
+        if (resolved.length === 0) return;
+
+        const lines = [];
+        for (const r of resolved) {
+          const d = r.risData;
+          lines.push('TY  - JOUR');
+          if (d.title && d.title[0]) lines.push(`TI  - ${d.title[0]}`);
+          if (Array.isArray(d.author)) {
+            for (const a of d.author) {
+              const name = [a.family, a.given].filter(Boolean).join(', ');
+              if (name) lines.push(`AU  - ${name}`);
+            }
+          }
+          const year = d.issued?.['date-parts']?.[0]?.[0];
+          if (year) lines.push(`PY  - ${year}`);
+          if (d['container-title']?.[0]) lines.push(`JO  - ${d['container-title'][0]}`);
+          if (d.volume) lines.push(`VL  - ${d.volume}`);
+          if (d.issue) lines.push(`IS  - ${d.issue}`);
+          if (d.page) lines.push(`SP  - ${d.page}`);
+          if (d.DOI) lines.push(`DO  - ${d.DOI}`);
+          if (r.directUrl) lines.push(`UR  - ${r.directUrl}`);
+          lines.push('ER  - ');
+          lines.push('');
+        }
+
+        const blob = new Blob([lines.join('\n')], { type: 'application/x-research-info-systems;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'resolved-references-zotero.ris';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function render() {
+        const total = references.length;
+        const openedCount = references.filter(r => r.opened).length;
+        const savedCount = references.filter(r => r.saved).length;
+        const resolvedCount = references.filter(r => r.directUrl).length;
+        const risCount = references.filter(r => r.risData).length;
+        const remainingCount = references.filter(r => !r.opened && !r.saved).length;
+        const nextRef = getNextUnopened();
+        const batchSize = Math.max(1, parseInt(batchSizeInput.value, 10) || 5);
+
+        statTotal.textContent = total;
+        statOpened.textContent = openedCount;
+        statSaved.textContent = savedCount;
+        statResolved.textContent = resolvedCount;
+
+        // Update the stationary <a> button for Ctrl+Click / Middle-Click background tabs
+        if (nextRef) {
+          openNextOneBtn.classList.remove('disabled');
+          openNextOneBtn.href = getPrimaryUrl(nextRef);
+          openNextOneBtn.dataset.refId = String(nextRef.id);
+          openNextOneBtn.innerHTML = `Open Next (#${nextRef.id}) <span class="kbd">Ctrl+Click / Middle-Click</span>`;
+        } else {
+          openNextOneBtn.classList.add('disabled');
+          openNextOneBtn.removeAttribute('href');
+          delete openNextOneBtn.dataset.refId;
+          openNextOneBtn.textContent = total > 0 ? 'All References Opened' : 'Open Next';
+        }
+
+        // Auto-open button state
+        autoOpenBtn.disabled = remainingCount === 0 && !autoTimer;
+        if (autoTimer) {
+          autoOpenBtn.textContent = 'Stop Auto-Open';
+          autoOpenBtn.className = 'btn-danger';
+        } else {
+          autoOpenBtn.textContent = remainingCount > 0 ? 'Start Auto-Open (1-by-1)' : 'All Opened';
+          autoOpenBtn.className = 'btn-warning';
+        }
+
+        openBatchBtn.disabled = remainingCount === 0;
+        openBatchBtn.textContent = remainingCount > 0
+          ? `Open Next ${Math.min(batchSize, remainingCount)} Tabs Now`
+          : 'All Opened';
+
+        resetStatusBtn.disabled = openedCount === 0 && savedCount === 0;
+        resolveBtn.disabled = isResolving || total === 0 || resolvedCount === total;
+        exportRisBtn.disabled = risCount === 0;
+
+        if (total === 0) {
+          refListEl.innerHTML = `<div class="empty-state">Paste your references above to automatically parse and queue them.</div>`;
+          return;
+        }
+
+        const filterText = filterInput.value.trim().toLowerCase();
+        const visible = filterText
+          ? references.filter(r => r.query.toLowerCase().includes(filterText) || (r.resolvedTitle || '').toLowerCase().includes(filterText))
+          : references;
+
+        if (visible.length === 0) {
+          refListEl.innerHTML = `<div class="empty-state">No references match "${escapeHtml(filterText)}".</div>`;
+          return;
+        }
+
+        refListEl.innerHTML = visible.map(ref => {
+          const isNext = nextRef && ref.id === nextRef.id;
+          const itemClass = `ref-item${isNext ? ' next-up' : ''}${ref.opened ? ' opened' : ''}${ref.saved ? ' saved' : ''}`;
+          const urls = getUrls(ref);
+
+          let statusPill = `<span class="pill pill-pending">Pending</span>`;
+          if (ref.saved) statusPill = `<span class="pill pill-saved">Saved to Zotero</span>`;
+          else if (ref.opened) statusPill = `<span class="pill pill-opened">Opened</span>`;
+          else if (isNext) statusPill = `<span class="pill pill-next">Next Up</span>`;
+
+          let resolveBadge = '';
+          if (ref.resolveStatus === 'loading') resolveBadge = `<span class="pill pill-pending">Resolving...</span>`;
+          else if (ref.directUrl) resolveBadge = `<span class="pill pill-doi">${escapeHtml(ref.doi ? `DOI: ${ref.doi}` : 'Direct Link Ready')}</span>`;
+          else if (ref.resolveStatus === 'not_found') resolveBadge = `<span class="pill pill-err">No DOI match</span>`;
+          else if (ref.resolveStatus === 'error') resolveBadge = `<span class="pill pill-err">Lookup error</span>`;
+
+          return `
+            <div class="${itemClass}" data-id="${ref.id}">
+              <div class="ref-index">
+                <span class="ref-num">#${ref.id}</span>
+                <input type="checkbox" class="save-checkbox" title="Mark as Saved to Zotero" ${ref.saved ? 'checked' : ''} />
+              </div>
+              <div class="ref-body">
+                <div class="ref-text">${escapeHtml(ref.query)}</div>
+                <div class="ref-meta">
+                  ${statusPill}
+                  ${resolveBadge}
+                  ${ref.resolvedTitle ? `<span class="resolved-title">${escapeHtml(ref.resolvedTitle)}</span>` : ''}
+                </div>
+              </div>
+              <div class="ref-actions">
+                <a class="btn btn-secondary btn-sm action-link" href="${escapeHtml(urls.google)}" target="_blank" rel="noopener">Google</a>
+                <a class="btn btn-secondary btn-sm action-link" href="${escapeHtml(urls.scholar)}" target="_blank" rel="noopener">Scholar</a>
+                <a class="btn btn-secondary btn-sm action-link" href="${escapeHtml(urls.lucky)}" target="_blank" rel="noopener">1st Page</a>
+                ${ref.directUrl
+                  ? `<a class="btn btn-purple btn-sm action-link" href="${escapeHtml(urls.direct)}" target="_blank" rel="noopener">Direct Paper</a>`
+                  : `<button class="btn-purple btn-sm action-resolve">Find DOI</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            rawInput: rawInput.value,
+            delimiterMode: delimiterMode.value,
+            customDelimiter: customDelimiter.value,
+            customIsRegex: customIsRegex.checked,
+            openMode: openMode.value,
+            autoInterval: autoIntervalInput.value,
+            batchSize: batchSizeInput.value,
+            stripMarkers: stripMarkers.checked,
+            mergeLines: mergeLines.checked,
+            references
+          }));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (typeof data.rawInput === 'string') rawInput.value = data.rawInput;
+          if (data.delimiterMode) delimiterMode.value = data.delimiterMode;
+          if (typeof data.customDelimiter === 'string') customDelimiter.value = data.customDelimiter;
+          if (typeof data.customIsRegex === 'boolean') customIsRegex.checked = data.customIsRegex;
+          if (data.openMode) openMode.value = data.openMode;
+          if (data.autoInterval) autoIntervalInput.value = data.autoInterval;
+          if (data.batchSize) batchSizeInput.value = data.batchSize;
+          if (typeof data.stripMarkers === 'boolean') stripMarkers.checked = data.stripMarkers;
+          if (typeof data.mergeLines === 'boolean') mergeLines.checked = data.mergeLines;
+          if (Array.isArray(data.references)) references = data.references;
+          toggleCustomInput();
+          render();
+        } catch (_) {}
+      }
+
+      function toggleCustomInput() {
+        customDelimiterGroup.classList.toggle('hidden', delimiterMode.value !== 'custom');
+      }
+
+      // Advance the stationary Open Next link AFTER the browser opens the current href
+      function handleNextLinkActivate(e) {
+        const refId = parseInt(openNextOneBtn.dataset.refId, 10);
+        if (!refId) {
+          e.preventDefault();
+          return;
+        }
+        // Only trigger on left-click (button 0) or middle-click (button 1)
+        if (e.type === 'auxclick' && e.button !== 1) return;
+        // Let the browser natively open the href (in background if Ctrl/Cmd/Middle-click),
+        // then advance the queue 60ms later so the next click opens the next reference.
+        setTimeout(() => markRefOpened(refId), 60);
+      }
+
+      openNextOneBtn.addEventListener('click', handleNextLinkActivate);
+      openNextOneBtn.addEventListener('auxclick', handleNextLinkActivate);
+
+      // Events
+      rawInput.addEventListener('input', parseReferences);
+      delimiterMode.addEventListener('change', () => { toggleCustomInput(); parseReferences(); });
+      customDelimiter.addEventListener('input', parseReferences);
+      customIsRegex.addEventListener('change', parseReferences);
+      stripMarkers.addEventListener('change', parseReferences);
+      mergeLines.addEventListener('change', parseReferences);
+      openMode.addEventListener('change', () => { render(); saveState(); });
+      autoIntervalInput.addEventListener('input', () => { render(); saveState(); });
+      batchSizeInput.addEventListener('input', () => { render(); saveState(); });
+      filterInput.addEventListener('input', render);
+
+      autoOpenBtn.addEventListener('click', startAutoOpen);
+      stopAutoBannerBtn.addEventListener('click', stopAutoOpen);
+      openBatchBtn.addEventListener('click', () => {
+        const size = Math.max(1, parseInt(batchSizeInput.value, 10) || 5);
+        openBatchSync(size);
+      });
+
+      resetStatusBtn.addEventListener('click', () => {
+        stopAutoOpen();
+        references.forEach(r => { r.opened = false; r.saved = false; });
+        render();
+        saveState();
+      });
+
+      resolveBtn.addEventListener('click', resolveAllCrossref);
+      exportRisBtn.addEventListener('click', exportRIS);
+
+      // Per-row links (supports both normal click and Ctrl/Middle-click)
+      function handleRowLink(e) {
+        const link = e.target.closest('.action-link');
+        if (!link) return;
+        if (e.type === 'auxclick' && e.button !== 1) return;
+        const itemEl = link.closest('.ref-item');
+        if (!itemEl) return;
+        const id = parseInt(itemEl.dataset.id, 10);
+        setTimeout(() => {
+          const ref = references.find(r => r.id === id);
+          if (ref) { ref.opened = true; render(); saveState(); }
+        }, 60);
+      }
+
+      refListEl.addEventListener('click', async (e) => {
+        const itemEl = e.target.closest('.ref-item');
+        if (!itemEl) return;
+        const id = parseInt(itemEl.dataset.id, 10);
+        const ref = references.find(r => r.id === id);
+        if (!ref) return;
+
+        if (e.target.classList.contains('save-checkbox')) {
+          ref.saved = e.target.checked;
+          render();
+          saveState();
+          return;
+        }
+
+        if (e.target.closest('.action-link')) {
+          handleRowLink(e);
+          return;
+        }
+
+        const resolveOneBtn = e.target.closest('.action-resolve');
+        if (resolveOneBtn) {
+          await resolveSingleCrossref(ref);
+          render();
+          saveState();
+        }
+      });
+
+      refListEl.addEventListener('auxclick', handleRowLink);
+
+      loadSampleBtn.addEventListener('click', () => {
+        delimiterMode.value = 'brackets';
+        toggleCustomInput();
+        rawInput.value = `[1] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., & Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30.
+[2] Devlin, J., Chang, M. W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. NAACL-HLT. arXiv:1810.04805
+[3] He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for image recognition. CVPR. 10.1109/CVPR.2016.90
+[4] Brown, T., Mann, B., Ryder, N., et al. (2020). Language models are few-shot learners. Advances in Neural Information Processing Systems, 33, 1877-1901.`;
+        parseReferences();
+      });
+
+      clearAllBtn.addEventListener('click', () => {
+        if (rawInput.value && !confirm('Clear all pasted references and saved progress?')) return;
+        stopAutoOpen();
+        rawInput.value = '';
+        references = [];
+        popupBanner.classList.remove('show');
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      });
+
+      loadState();
+      toggleCustomInput();
+    })();
+  </script>
+</body>
+</html>
