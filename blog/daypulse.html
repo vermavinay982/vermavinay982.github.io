@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayPulse — Activity & Routine Tracker</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            glow: '0 0 0 3px rgba(99, 102, 241, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Smooth scrolling and subtle custom scrollbar */
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+
+    /* Tag pill transition */
+    .tag-pill {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .tag-pill:active {
+      transform: scale(0.95);
+    }
+
+    /* Subtle pulse dot animation */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-200 dark:selection:bg-indigo-800">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('log')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3l2.5-7 4 14 2.5-7H21" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight leading-none bg-gradient-to-r from-indigo-600 to-pink-600 dark:from-indigo-400 dark:to-pink-400 bg-clip-text text-transparent">DayPulse</h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">Track routines, meals & EPIC work</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl">
+        <button data-tab="log" onclick="switchTab('log')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">⚡ Log</button>
+        <button data-tab="trends" onclick="switchTab('trends')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">📈 Trends</button>
+        <button data-tab="history" onclick="switchTab('history')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">📋 History</button>
+        <button data-tab="tags" onclick="switchTab('tags')" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">🏷️ Tags</button>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-2">
+        <button onclick="openDataModal()" title="Backup, Export & Sample Data" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors text-sm font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span class="hidden sm:inline">Data</span>
+        </button>
+        <button id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden border-t border-slate-200/70 dark:border-slate-800 px-2 py-1.5 flex justify-around bg-white/90 dark:bg-slate-900/90">
+      <button data-tab="log" onclick="switchTab('log')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all">⚡ Log</button>
+      <button data-tab="trends" onclick="switchTab('trends')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all">📈 Trends</button>
+      <button data-tab="history" onclick="switchTab('history')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all">📋 History</button>
+      <button data-tab="tags" onclick="switchTab('tags')" class="nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all">🏷️ Tags</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-20">
+
+    <!-- ==================== VIEW 1: QUICK LOGGER ==================== -->
+    <section id="view-log" class="space-y-6">
+      <!-- Logger Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse-dot"></span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">What are you doing right now?</h2>
+          </div>
+          <span id="live-clock" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"></span>
+        </div>
+
+        <!-- Activity Text Input -->
+        <div class="mb-5">
+          <input
+            id="log-text-input"
+            type="text"
+            placeholder="e.g., Running ablation experiment, Having Dal & Rice, Reading Paper #4..."
+            class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all placeholder:text-slate-400"
+          />
+        </div>
+
+        <!-- Grouped Tag Selector -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Select Tags (Optional or Multiple)</label>
+            <button id="clear-selected-tags-btn" onclick="clearSelectedTags()" class="hidden text-xs font-semibold text-rose-500 hover:text-rose-600">Clear selected</button>
+          </div>
+          <div id="logger-tag-groups" class="space-y-3.5">
+            <!-- Dynamically populated grouped tag pills -->
+          </div>
+        </div>
+
+        <!-- Date, Time & Submit Bar -->
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="log-date-input" type="date" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="log-time-input" type="time" class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onclick="setLoggerToNow()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+              🕒 Now
+            </button>
+          </div>
+
+          <button
+            id="log-submit-btn"
+            onclick="handleLogSubmit()"
+            class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          >
+            <span>✨ Log Activity</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Today's Pulse Live Timeline -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold flex items-center gap-2">
+              <span>⚡ Today's Pulse</span>
+              <span id="today-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">0</span>
+            </h3>
+            <p id="today-date-label" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button onclick="switchTab('trends')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">View Trends →</button>
+        </div>
+
+        <div id="today-timeline" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRENDS & CHARTS ==================== -->
+    <section id="view-trends" class="hidden space-y-6">
+      <!-- Top Bar with Timeframe Filter & Sample Data shortcut -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Routine & EPIC Trends</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Visualize your sleep, meals, and EPIC focus over time.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="trends-timeframe" onchange="renderTrends()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="7">Last 7 Days</option>
+            <option value="14">Last 14 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="today">Today</option>
+            <option value="all">All Time</option>
+          </select>
+          <button onclick="loadSampleWeek()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition-colors">
+            🎲 Load Sample Week
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stat Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">🌅 Avg Wake-up</p>
+          <p id="stat-avg-wake" class="text-xl font-extrabold mt-1 text-teal-600 dark:text-teal-400">--</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">🌙 Avg Sleep</p>
+          <p id="stat-avg-sleep" class="text-xl font-extrabold mt-1 text-blue-600 dark:text-blue-400">--</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">🍱 Avg Lunch</p>
+          <p id="stat-avg-lunch" class="text-xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">--</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">🍽️ Avg Dinner</p>
+          <p id="stat-avg-dinner" class="text-xl font-extrabold mt-1 text-orange-600 dark:text-orange-400">--</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">🚀 Total EPIC Logs</p>
+          <p id="stat-total-epic" class="text-xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">0</p>
+        </div>
+      </div>
+
+      <!-- Chart 1: Time-of-Day Trend Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-bold">⏰ Time-of-Day Trend Chart</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Track when your daily habits happen across dates (12:00 AM – 11:59 PM).</p>
+          </div>
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyTrendPreset('sleep_wake')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-300">Sleep & Wake</button>
+            <button onclick="applyTrendPreset('lunch_dinner')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300">Lunch & Dinner</button>
+            <button onclick="applyTrendPreset('all_meals')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-orange-950/60 dark:text-orange-300">All Meals</button>
+            <button onclick="applyTrendPreset('epic')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300">EPIC Work</button>
+          </div>
+        </div>
+
+        <!-- Individual Tag Toggle Checkboxes -->
+        <div id="trend-tag-toggles" class="flex flex-wrap gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="timeOfDayChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bottom Row: EPIC Balance & Daily Activity Stacked Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 2: EPIC Balance -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-lg font-bold">🚀 EPIC Balance</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Experiments, Papers, Collab (I), and Courses distribution.</p>
+          </div>
+          <div class="relative h-64 w-full flex-1 flex items-center justify-center">
+            <canvas id="epicBalanceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Daily Activity Stacked Bar -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-lg font-bold">📊 Daily Activity by Group</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Number of logged activities per day broken down by tag group.</p>
+          </div>
+          <div class="relative h-64 w-full flex-1">
+            <canvas id="dailyGroupChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RECORDS / HISTORY ==================== -->
+    <section id="view-history" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Activity History</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Search, filter, edit, or delete any logged activity.</p>
+        </div>
+        <span id="history-count-label" class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 self-start sm:self-auto">0 records</span>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <input id="filter-search" oninput="renderHistory()" type="text" placeholder="🔍 Search notes or tags..." class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="filter-group" onchange="onFilterGroupChange()" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="">All Groups</option>
+        </select>
+        <select id="filter-tag" onchange="renderHistory()" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="">All Tags</option>
+        </select>
+        <input id="filter-date-from" onchange="renderHistory()" type="date" title="From Date" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="filter-date-to" onchange="renderHistory()" type="date" title="To Date" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <!-- Records List -->
+      <div id="history-list" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TAG & GROUP MANAGER ==================== -->
+    <section id="view-tags" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Tag & Group Manager</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Customize your tag groups, colors, and emojis to match your lifestyle.</p>
+        </div>
+        <button onclick="openGroupModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-sm transition-all self-start sm:self-auto">
+          + New Tag Group
+        </button>
+      </div>
+
+      <div id="tag-manager-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: EDIT LOG ENTRY ==================== -->
+  <div id="edit-log-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">✏️ Edit Activity</h3>
+        <button onclick="closeEditLogModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <input type="hidden" id="edit-log-id" />
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Activity / Note</label>
+          <input id="edit-log-text" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date</label>
+            <input id="edit-log-date" type="date" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Time</label>
+            <input id="edit-log-time" type="time" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Tags</label>
+          <div id="edit-log-tags-container" class="space-y-2.5"></div>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeEditLogModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+        <button onclick="saveEditedLog()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT TAG GROUP ==================== -->
+  <div id="group-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="group-modal-title" class="text-lg font-bold">New Tag Group</h3>
+        <button onclick="closeGroupModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <input type="hidden" id="group-modal-id" />
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Group Name</label>
+          <input id="group-modal-name" type="text" placeholder="e.g., Fitness, Side Projects" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Theme Color</label>
+          <div class="flex items-center gap-3">
+            <input id="group-modal-color" type="color" value="#6366f1" class="w-12 h-10 rounded-lg cursor-pointer border-0 bg-transparent" />
+            <span class="text-xs text-slate-500">Pick a vibrant color for this group's tags & charts.</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeGroupModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+        <button onclick="saveGroupModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Save Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT TAG ==================== -->
+  <div id="tag-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="tag-modal-title" class="text-lg font-bold">Add Tag</h3>
+        <button onclick="closeTagModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <input type="hidden" id="tag-modal-group-id" />
+      <input type="hidden" id="tag-modal-tag-id" />
+      <div class="space-y-4">
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Emoji</label>
+            <input id="tag-modal-emoji" type="text" placeholder="🏷️" maxlength="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-base" />
+          </div>
+          <div class="col-span-3">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tag Name</label>
+            <input id="tag-modal-name" type="text" placeholder="e.g., Meditation, Tea" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeTagModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+        <button onclick="saveTagModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Save Tag</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DATA / BACKUP / DEMO ==================== -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">💾 Data, Backup & Demo</h3>
+        <button onclick="closeDataModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
+          <p class="text-xs font-bold uppercase text-slate-500">Export Data</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportJSON()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">⬇ JSON Backup</button>
+            <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">⬇ CSV Sheet</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
+          <p class="text-xs font-bold uppercase text-slate-500">Import Data</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-center text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-600">
+              ⬆ Import JSON
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-center text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-600">
+              ⬆ Import CSV
+              <input type="file" accept=".csv" onchange="importCSV(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-2">
+          <p class="text-xs font-bold uppercase text-slate-500">Demo & Reset</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="loadSampleWeek(); closeDataModal();" class="px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs font-bold">🎲 Load Sample Week</button>
+            <button onclick="confirmClearAll()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-bold">🗑️ Clear All Logs</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM CONFIRMATION ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6">
+      <h3 id="confirm-title" class="text-lg font-bold mb-2">Are you sure?</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. STATE, STORAGE KEYS & DEFAULT PRE-CONFIGURED TAG GROUPS
+       ========================================================================= */
+    const STORAGE_LOGS_KEY = 'daypulse_logs_v1';
+    const STORAGE_GROUPS_KEY = 'daypulse_groups_v1';
+    const STORAGE_THEME_KEY = 'daypulse_theme_v1';
+
+    const DEFAULT_GROUPS = [
+      {
+        id: 'grp_epic',
+        name: 'EPIC',
+        color: '#6366f1', // Indigo
+        tags: [
+          { id: 'tag_experiments', name: 'Experiments', emoji: '🧪' },
+          { id: 'tag_papers', name: 'Papers', emoji: '📄' },
+          { id: 'tag_collab', name: 'Collab (I)', emoji: '🤝' },
+          { id: 'tag_courses', name: 'Courses', emoji: '🎓' }
+        ]
+      },
+      {
+        id: 'grp_meals',
+        name: 'Meals',
+        color: '#f59e0b', // Amber/Orange
+        tags: [
+          { id: 'tag_breakfast', name: 'Breakfast', emoji: '🍳' },
+          { id: 'tag_lunch', name: 'Lunch', emoji: '🍱' },
+          { id: 'tag_dinner', name: 'Dinner', emoji: '🍽️' },
+          { id: 'tag_snack', name: 'Snack / Coffee', emoji: '☕' }
+        ]
+      },
+      {
+        id: 'grp_sleep',
+        name: 'Sleep & Routine',
+        color: '#14b8a6', // Teal
+        tags: [
+          { id: 'tag_wake', name: 'Waking Up', emoji: '🌅' },
+          { id: 'tag_sleep', name: 'Sleeping', emoji: '🌙' },
+          { id: 'tag_workout', name: 'Workout / Yoga', emoji: '🧘' }
+        ]
+      },
+      {
+        id: 'grp_personal',
+        name: 'Personal',
+        color: '#f43f5e', // Rose
+        tags: [
+          { id: 'tag_reading', name: 'Reading', emoji: '📚' },
+          { id: 'tag_break', name: 'Break / Fun', emoji: '🎮' },
+          { id: 'tag_chores', name: 'Chores', emoji: '🧹' }
+        ]
+      }
+    ];
+
+    let tagGroups = [];
+    let logs = [];
+    let selectedLoggerTagIds = new Set();
+    let selectedEditTagIds = new Set();
+    let activeTrendTagIds = new Set(['tag_wake', 'tag_sleep', 'tag_lunch', 'tag_dinner']);
+    let currentTab = 'log';
+
+    // Chart.js instances
+    let timeOfDayChartInstance = null;
+    let epicBalanceChartInstance = null;
+    let dailyGroupChartInstance = null;
+
+    // Confirmation callback holder
+    let pendingConfirmAction = null;
+
+    /* =========================================================================
+       2. INITIALIZATION & THEME
+       ========================================================================= */
+    function initApp() {
+      loadState();
+      initTheme();
+      setLoggerToNow();
+      startLiveClock();
+      switchTab('log');
+
+      // Allow pressing Enter in the quick logger input to submit
+      document.getElementById('log-text-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLogSubmit();
+      });
+    }
+
+    function loadState() {
+      try {
+        const savedGroups = localStorage.getItem(STORAGE_GROUPS_KEY);
+        tagGroups = savedGroups ? JSON.parse(savedGroups) : structuredClone(DEFAULT_GROUPS);
+      } catch (e) {
+        tagGroups = structuredClone(DEFAULT_GROUPS);
+      }
+
+      try {
+        const savedLogs = localStorage.getItem(STORAGE_LOGS_KEY);
+        logs = savedLogs ? JSON.parse(savedLogs) : [];
+      } catch (e) {
+        logs = [];
+      }
+    }
+
+    function saveGroups() {
+      localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(tagGroups));
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+      if (currentTab === 'trends') renderTrends();
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyTheme(isDark);
+    }
+
+    /* =========================================================================
+       3. DATE & TIME HELPERS
+       ========================================================================= */
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLocalTimeStr(dateObj = new Date()) {
+      const h = String(dateObj.getHours()).padStart(2, '0');
+      const m = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function formatTime12h(timeStr) {
+      if (!timeStr) return '';
+      const [hStr, mStr] = timeStr.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function decimalHoursTo12h(dec) {
+      let totalMins = Math.round(dec * 60) % (24 * 60);
+      if (totalMins < 0) totalMins += 24 * 60;
+      const h24 = Math.floor(totalMins / 60);
+      const mins = String(totalMins % 60).padStart(2, '0');
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 || 12;
+      return `${h12}:${mins} ${ampm}`;
+    }
+
+    function timeStrToDecimal(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h + m / 60;
+    }
+
+    function formatPrettyDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function setLoggerToNow() {
+      const now = new Date();
+      document.getElementById('log-date-input').value = getLocalDateStr(now);
+      document.getElementById('log-time-input').value = getLocalTimeStr(now);
+    }
+
+    function startLiveClock() {
+      const update = () => {
+        const now = new Date();
+        document.getElementById('live-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('today-date-label').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      };
+      update();
+      setInterval(update, 15000);
+    }
+
+    /* =========================================================================
+       4. NAVIGATION
+       ========================================================================= */
+    function switchTab(tab) {
+      currentTab = tab;
+      ['log', 'trends', 'history', 'tags'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm transition-all'
+          : 'nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-bold text-center bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 transition-all'
+          : 'nav-btn-mobile flex-1 py-1.5 rounded-lg text-xs font-semibold text-center text-slate-500 dark:text-slate-400 transition-all';
+      });
+
+      if (tab === 'log') {
+        renderLoggerTagGroups();
+        renderTodayTimeline();
+      } else if (tab === 'trends') {
+        renderTrendTagToggles();
+        renderTrends();
+      } else if (tab === 'history') {
+        populateHistoryFilterDropdowns();
+        renderHistory();
+      } else if (tab === 'tags') {
+        renderTagManager();
+      }
+    }
+
+    /* =========================================================================
+       5. TAG LOOKUP HELPERS
+       ========================================================================= */
+    function findTagInfo(tagId) {
+      for (const grp of tagGroups) {
+        const tag = grp.tags.find((t) => t.id === tagId);
+        if (tag) return { tag, group: grp };
+      }
+      return null;
+    }
+
+    function hexToRgba(hex, alpha = 0.14) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16) || 99;
+      const g = parseInt(clean.substring(2, 4), 16) || 102;
+      const b = parseInt(clean.substring(4, 6), 16) || 241;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function renderTagPillHTML(tagId) {
+      const info = findTagInfo(tagId);
+      if (!info) return '';
+      const { tag, group } = info;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background-color:${hexToRgba(group.color, 0.15)}; color:${group.color}; border: 1px solid ${hexToRgba(group.color, 0.35)}">
+        <span>${tag.emoji || ''}</span><span>${escapeHTML(tag.name)}</span>
+      </span>`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =========================================================================
+       6. VIEW 1: QUICK LOGGER & TODAY'S PULSE
+       ========================================================================= */
+    function renderLoggerTagGroups() {
+      const container = document.getElementById('logger-tag-groups');
+      container.innerHTML = tagGroups.map((grp) => {
+        const pills = grp.tags.map((tag) => {
+          const isSelected = selectedLoggerTagIds.has(tag.id);
+          const style = isSelected
+            ? `background-color:${grp.color}; color:#ffffff; border-color:${grp.color}; box-shadow:0 4px 12px ${hexToRgba(grp.color, 0.35)};`
+            : `background-color:${hexToRgba(grp.color, 0.1)}; color:${grp.color}; border-color:${hexToRgba(grp.color, 0.28)};`;
+          return `<button type="button" onclick="toggleLoggerTag('${tag.id}')" class="tag-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border flex items-center gap-1.5" style="${style}">
+            <span>${tag.emoji || ''}</span>
+            <span>${escapeHTML(tag.name)}</span>
+          </button>`;
+        }).join('');
+
+        return `<div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <div class="flex items-center gap-1.5 min-w-[120px]">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${grp.color}"></span>
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">${escapeHTML(grp.name)}</span>
+          </div>
+          <div class="flex flex-wrap gap-2">${pills}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('clear-selected-tags-btn').classList.toggle('hidden', selectedLoggerTagIds.size === 0);
+    }
+
+    function toggleLoggerTag(tagId) {
+      if (selectedLoggerTagIds.has(tagId)) {
+        selectedLoggerTagIds.delete(tagId);
+      } else {
+        selectedLoggerTagIds.add(tagId);
+      }
+      renderLoggerTagGroups();
+    }
+
+    function clearSelectedTags() {
+      selectedLoggerTagIds.clear();
+      renderLoggerTagGroups();
+    }
+
+    function handleLogSubmit() {
+      const text = document.getElementById('log-text-input').value.trim();
+      const date = document.getElementById('log-date-input').value || getLocalDateStr();
+      const time = document.getElementById('log-time-input').value || getLocalTimeStr();
+      const tagIds = Array.from(selectedLoggerTagIds);
+
+      if (!text && tagIds.length === 0) {
+        showToast('Please enter an activity or select at least one tag!', 'error');
+        return;
+      }
+
+      const newEntry = {
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        text,
+        tagIds,
+        date,
+        time,
+        createdAt: Date.now()
+      };
+
+      logs.push(newEntry);
+      saveLogs();
+
+      // Reset inputs
+      document.getElementById('log-text-input').value = '';
+      selectedLoggerTagIds.clear();
+      setLoggerToNow();
+      renderLoggerTagGroups();
+      renderTodayTimeline();
+
+      // Fun feedback
+      triggerConfetti();
+      showToast('Activity logged! Keep the pulse going ✨', 'success');
+    }
+
+    function renderTodayTimeline() {
+      const todayStr = getLocalDateStr();
+      const todayLogs = logs
+        .filter((l) => l.date === todayStr)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      document.getElementById('today-count-badge').textContent = todayLogs.length;
+      const container = document.getElementById('today-timeline');
+
+      if (todayLogs.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 px-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700">
+          <p class="text-2xl mb-1">🌤️</p>
+          <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No activities logged today yet.</p>
+          <p class="text-xs text-slate-400 mt-1">Select a tag above or type what you're doing right now!</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = todayLogs.map((entry) => {
+        const pills = entry.tagIds.map(renderTagPillHTML).join('');
+        const displayTitle = entry.text ? escapeHTML(entry.text) : '<span class="italic text-slate-400">Tagged activity</span>';
+        return `<div class="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/70 hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+              ${formatTime12h(entry.time)}
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 break-words">${displayTitle}</p>
+              ${pills ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${pills}</div>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openEditLogModal('${entry.id}')" title="Edit" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-500 hover:text-indigo-600 transition-colors">✏️</button>
+            <button onclick="confirmDeleteLog('${entry.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-500 hover:text-rose-600 transition-colors">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       7. VIEW 2: TRENDS & CHARTS (Chart.js)
+       ========================================================================= */
+    function getFilteredLogsByTimeframe(tf) {
+      if (tf === 'all') return [...logs];
+      const today = new Date();
+      const todayStr = getLocalDateStr(today);
+      if (tf === 'today') return logs.filter((l) => l.date === todayStr);
+
+      const days = parseInt(tf, 10) || 30;
+      const cutoff = new Date();
+      cutoff.setDate(today.getDate() - (days - 1));
+      const cutoffStr = getLocalDateStr(cutoff);
+      return logs.filter((l) => l.date >= cutoffStr && l.date <= todayStr);
+    }
+
+    // Circular mean for time-of-day (handles midnight wrap-around for Sleep!)
+    function computeAverageTime(entries) {
+      if (!entries.length) return '--';
+      let sinSum = 0, cosSum = 0;
+      entries.forEach((e) => {
+        const rad = (timeStrToDecimal(e.time) / 24) * 2 * Math.PI;
+        sinSum += Math.sin(rad);
+        cosSum += Math.cos(rad);
+      });
+      let avgRad = Math.atan2(sinSum / entries.length, cosSum / entries.length);
+      if (avgRad < 0) avgRad += 2 * Math.PI;
+      const avgHours = (avgRad / (2 * Math.PI)) * 24;
+      return decimalHoursTo12h(avgHours);
+    }
+
+    function renderTrendTagToggles() {
+      const container = document.getElementById('trend-tag-toggles');
+      const allTags = [];
+      tagGroups.forEach((g) => g.tags.forEach((t) => allTags.push({ ...t, color: g.color })));
+
+      container.innerHTML = allTags.map((t) => {
+        const checked = activeTrendTagIds.has(t.id);
+        return `<label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all select-none"
+          style="background-color:${checked ? hexToRgba(t.color, 0.18) : 'transparent'}; color:${checked ? t.color : '#64748b'}; border-color:${checked ? t.color : 'rgba(148,163,184,0.35)'}">
+          <input type="checkbox" class="hidden" ${checked ? 'checked' : ''} onchange="toggleTrendTag('${t.id}')" />
+          <span>${t.emoji || ''} ${escapeHTML(t.name)}</span>
+        </label>`;
+      }).join('');
+    }
+
+    function toggleTrendTag(tagId) {
+      if (activeTrendTagIds.has(tagId)) activeTrendTagIds.delete(tagId);
+      else activeTrendTagIds.add(tagId);
+      renderTrendTagToggles();
+      renderTimeOfDayChart(getFilteredLogsByTimeframe(document.getElementById('trends-timeframe').value));
+    }
+
+    function applyTrendPreset(preset) {
+      activeTrendTagIds.clear();
+      if (preset === 'sleep_wake') {
+        ['tag_wake', 'tag_sleep'].forEach((id) => activeTrendTagIds.add(id));
+      } else if (preset === 'lunch_dinner') {
+        ['tag_lunch', 'tag_dinner'].forEach((id) => activeTrendTagIds.add(id));
+      } else if (preset === 'all_meals') {
+        const grp = tagGroups.find((g) => g.id === 'grp_meals');
+        if (grp) grp.tags.forEach((t) => activeTrendTagIds.add(t.id));
+      } else if (preset === 'epic') {
+        const grp = tagGroups.find((g) => g.id === 'grp_epic');
+        if (grp) grp.tags.forEach((t) => activeTrendTagIds.add(t.id));
+      }
+      renderTrendTagToggles();
+      renderTimeOfDayChart(getFilteredLogsByTimeframe(document.getElementById('trends-timeframe').value));
+    }
+
+    function renderTrends() {
+      const tf = document.getElementById('trends-timeframe').value;
+      const filtered = getFilteredLogsByTimeframe(tf);
+
+      // Update Stat Cards
+      document.getElementById('stat-avg-wake').textContent = computeAverageTime(filtered.filter((l) => l.tagIds.includes('tag_wake')));
+      document.getElementById('stat-avg-sleep').textContent = computeAverageTime(filtered.filter((l) => l.tagIds.includes('tag_sleep')));
+      document.getElementById('stat-avg-lunch').textContent = computeAverageTime(filtered.filter((l) => l.tagIds.includes('tag_lunch')));
+      document.getElementById('stat-avg-dinner').textContent = computeAverageTime(filtered.filter((l) => l.tagIds.includes('tag_dinner')));
+
+      const epicGroup = tagGroups.find((g) => g.id === 'grp_epic');
+      const epicTagIds = epicGroup ? epicGroup.tags.map((t) => t.id) : [];
+      const epicCount = filtered.filter((l) => l.tagIds.some((id) => epicTagIds.includes(id))).length;
+      document.getElementById('stat-total-epic').textContent = epicCount;
+
+      renderTimeOfDayChart(filtered);
+      renderEpicBalanceChart(filtered);
+      renderDailyGroupChart(filtered);
+    }
+
+    function getChartColors() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        text: isDark ? '#cbd5e1' : '#475569',
+        grid: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)',
+      };
+    }
+
+    function renderTimeOfDayChart(filteredLogs) {
+      const ctx = document.getElementById('timeOfDayChart').getContext('2d');
+      if (timeOfDayChartInstance) timeOfDayChartInstance.destroy();
+
+      const datesSet = new Set(filteredLogs.map((l) => l.date));
+      const sortedDates = Array.from(datesSet).sort();
+      const palette = ['#14b8a6', '#3b82f6', '#f59e0b', '#f97316', '#6366f1', '#ec4899', '#8b5cf6', '#10b981'];
+
+      const datasets = [];
+      let colorIdx = 0;
+
+      activeTrendTagIds.forEach((tagId) => {
+        const info = findTagInfo(tagId);
+        if (!info) return;
+        const points = [];
+        sortedDates.forEach((d) => {
+          const matching = filteredLogs.filter((l) => l.date === d && l.tagIds.includes(tagId));
+          matching.forEach((m) => {
+            points.push({
+              x: d,
+              y: timeStrToDecimal(m.time),
+              rawTime: m.time,
+              note: m.text || info.tag.name
+            });
+          });
+        });
+
+        const color = palette[colorIdx % palette.length];
+        colorIdx++;
+
+        datasets.push({
+          label: `${info.tag.emoji || ''} ${info.tag.name}`,
+          data: points,
+          borderColor: color,
+          backgroundColor: color,
+          tension: 0.25,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: false
+        });
+      });
+
+      const colors = getChartColors();
+      timeOfDayChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: sortedDates, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'nearest', intersect: false },
+          plugins: {
+            legend: { labels: { color: colors.text, usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                title: (items) => items[0] ? formatPrettyDate(items[0].raw.x) : '',
+                label: (item) => `${item.dataset.label}: ${formatTime12h(item.raw.rawTime)} — ${item.raw.note}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'category',
+              labels: sortedDates,
+              ticks: { color: colors.text, callback: (val, idx) => sortedDates[idx] ? formatPrettyDate(sortedDates[idx]) : '' },
+              grid: { color: colors.grid }
+            },
+            y: {
+              min: 0,
+              max: 24,
+              ticks: {
+                stepSize: 3,
+                color: colors.text,
+                callback: (val) => val === 24 ? '12:00 AM' : decimalHoursTo12h(val)
+              },
+              grid: { color: colors.grid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderEpicBalanceChart(filteredLogs) {
+      const ctx = document.getElementById('epicBalanceChart').getContext('2d');
+      if (epicBalanceChartInstance) epicBalanceChartInstance.destroy();
+
+      const epicGroup = tagGroups.find((g) => g.id === 'grp_epic');
+      const tags = epicGroup ? epicGroup.tags : [];
+      const labels = tags.map((t) => `${t.emoji || ''} ${t.name}`);
+      const counts = tags.map((t) => filteredLogs.filter((l) => l.tagIds.includes(t.id)).length);
+      const colors = getChartColors();
+
+      epicBalanceChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: counts,
+            backgroundColor: ['#6366f1', '#8b5cf6', '#ec4899', '#06b6d4', '#10b981', '#f59e0b'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: colors.text, padding: 14, usePointStyle: true } }
+          }
+        }
+      });
+    }
+
+    function renderDailyGroupChart(filteredLogs) {
+      const ctx = document.getElementById('dailyGroupChart').getContext('2d');
+      if (dailyGroupChartInstance) dailyGroupChartInstance.destroy();
+
+      const sortedDates = Array.from(new Set(filteredLogs.map((l) => l.date))).sort();
+      const colors = getChartColors();
+
+      const datasets = tagGroups.map((grp) => {
+        const grpTagIds = grp.tags.map((t) => t.id);
+        const data = sortedDates.map((d) =>
+          filteredLogs.filter((l) => l.date === d && l.tagIds.some((id) => grpTagIds.includes(id))).length
+        );
+        return {
+          label: grp.name,
+          data,
+          backgroundColor: grp.color,
+          borderRadius: 4
+        };
+      });
+
+      dailyGroupChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: sortedDates.map(formatPrettyDate),
+          datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: colors.text, usePointStyle: true } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: colors.text }, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, color: colors.text }, grid: { color: colors.grid } }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       8. VIEW 3: HISTORY / RECORDS
+       ========================================================================= */
+    function populateHistoryFilterDropdowns() {
+      const grpSel = document.getElementById('filter-group');
+      const prevGrp = grpSel.value;
+      grpSel.innerHTML = '<option value="">All Groups</option>' +
+        tagGroups.map((g) => `<option value="${g.id}">${escapeHTML(g.name)}</option>`).join('');
+      grpSel.value = prevGrp;
+      onFilterGroupChange(false);
+    }
+
+    function onFilterGroupChange(triggerRender = true) {
+      const grpId = document.getElementById('filter-group').value;
+      const tagSel = document.getElementById('filter-tag');
+      const prevTag = tagSel.value;
+      const groupsToShow = grpId ? tagGroups.filter((g) => g.id === grpId) : tagGroups;
+      let options = '<option value="">All Tags</option>';
+      groupsToShow.forEach((g) => {
+        g.tags.forEach((t) => {
+          options += `<option value="${t.id}">${t.emoji || ''} ${escapeHTML(t.name)}</option>`;
+        });
+      });
+      tagSel.innerHTML = options;
+      tagSel.value = prevTag;
+      if (triggerRender) renderHistory();
+    }
+
+    function renderHistory() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const grpId = document.getElementById('filter-group').value;
+      const tagId = document.getElementById('filter-tag').value;
+      const dateFrom = document.getElementById('filter-date-from').value;
+      const dateTo = document.getElementById('filter-date-to').value;
+
+      const grpTagIds = grpId ? (tagGroups.find((g) => g.id === grpId)?.tags.map((t) => t.id) || []) : null;
+
+      const filtered = logs.filter((l) => {
+        if (dateFrom && l.date < dateFrom) return false;
+        if (dateTo && l.date > dateTo) return false;
+        if (grpTagIds && !l.tagIds.some((id) => grpTagIds.includes(id))) return false;
+        if (tagId && !l.tagIds.includes(tagId)) return false;
+        if (search) {
+          const tagNames = l.tagIds.map((id) => findTagInfo(id)?.tag.name || '').join(' ').toLowerCase();
+          if (!l.text.toLowerCase().includes(search) && !tagNames.includes(search)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+      document.getElementById('history-count-label').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
+      const container = document.getElementById('history-list');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+          <p class="text-2xl mb-1">🔍</p>
+          <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No matching records found.</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((entry) => {
+        const pills = entry.tagIds.map(renderTagPillHTML).join('');
+        return `<div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${formatPrettyDate(entry.date)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300">${formatTime12h(entry.time)}</span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 break-words">
+              ${entry.text ? escapeHTML(entry.text) : '<span class="italic text-slate-400">Tagged activity</span>'}
+            </p>
+            ${pills ? `<div class="flex flex-wrap gap-1.5">${pills}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+            <button onclick="openEditLogModal('${entry.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-xs font-semibold transition-colors">✏️ Edit</button>
+            <button onclick="confirmDeleteLog('${entry.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-900/50 text-xs font-semibold transition-colors">🗑️ Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       9. EDIT & DELETE LOG MODAL
+       ========================================================================= */
+    function openEditLogModal(id) {
+      const entry = logs.find((l) => l.id === id);
+      if (!entry) return;
+      document.getElementById('edit-log-id').value = entry.id;
+      document.getElementById('edit-log-text').value = entry.text;
+      document.getElementById('edit-log-date').value = entry.date;
+      document.getElementById('edit-log-time').value = entry.time;
+      selectedEditTagIds = new Set(entry.tagIds);
+      renderEditModalTags();
+      document.getElementById('edit-log-modal').classList.remove('hidden');
+    }
+
+    function renderEditModalTags() {
+      const container = document.getElementById('edit-log-tags-container');
+      container.innerHTML = tagGroups.map((grp) => {
+        const pills = grp.tags.map((tag) => {
+          const sel = selectedEditTagIds.has(tag.id);
+          const style = sel
+            ? `background-color:${grp.color}; color:#fff; border-color:${grp.color};`
+            : `background-color:${hexToRgba(grp.color, 0.1)}; color:${grp.color}; border-color:${hexToRgba(grp.color, 0.3)};`;
+          return `<button type="button" onclick="toggleEditModalTag('${tag.id}')" class="px-2.5 py-1 rounded-full text-xs font-semibold border" style="${style}">
+            ${tag.emoji || ''} ${escapeHTML(tag.name)}
+          </button>`;
+        }).join('');
+        return `<div><p class="text-[11px] font-bold uppercase text-slate-400 mb-1">${escapeHTML(grp.name)}</p><div class="flex flex-wrap gap-1.5">${pills}</div></div>`;
+      }).join('');
+    }
+
+    function toggleEditModalTag(tagId) {
+      if (selectedEditTagIds.has(tagId)) selectedEditTagIds.delete(tagId);
+      else selectedEditTagIds.add(tagId);
+      renderEditModalTags();
+    }
+
+    function closeEditLogModal() {
+      document.getElementById('edit-log-modal').classList.add('hidden');
+    }
+
+    function saveEditedLog() {
+      const id = document.getElementById('edit-log-id').value;
+      const idx = logs.findIndex((l) => l.id === id);
+      if (idx === -1) return;
+
+      const text = document.getElementById('edit-log-text').value.trim();
+      const date = document.getElementById('edit-log-date').value;
+      const time = document.getElementById('edit-log-time').value;
+      const tagIds = Array.from(selectedEditTagIds);
+
+      if (!text && tagIds.length === 0) {
+        showToast('Please keep either text or at least one tag.', 'error');
+        return;
+      }
+
+      logs[idx] = { ...logs[idx], text, date, time, tagIds };
+      saveLogs();
+      closeEditLogModal();
+      if (currentTab === 'log') renderTodayTimeline();
+      if (currentTab === 'history') renderHistory();
+      if (currentTab === 'trends') renderTrends();
+      showToast('Activity updated!', 'success');
+    }
+
+    function confirmDeleteLog(id) {
+      openConfirmModal('Delete Activity?', 'This will permanently remove this logged entry.', () => {
+        logs = logs.filter((l) => l.id !== id);
+        saveLogs();
+        if (currentTab === 'log') renderTodayTimeline();
+        if (currentTab === 'history') renderHistory();
+        if (currentTab === 'trends') renderTrends();
+        showToast('Entry deleted.', 'info');
+      });
+    }
+
+    /* =========================================================================
+       10. VIEW 4: TAG & GROUP MANAGER
+       ========================================================================= */
+    function renderTagManager() {
+      const grid = document.getElementById('tag-manager-grid');
+      grid.innerHTML = tagGroups.map((grp) => {
+        const tagRows = grp.tags.map((t) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-sm font-semibold flex items-center gap-2">
+              <span>${t.emoji || '🏷️'}</span>
+              <span>${escapeHTML(t.name)}</span>
+            </span>
+            <div class="flex items-center gap-1">
+              <button onclick="openTagModal('${grp.id}', '${t.id}')" class="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-xs">✏️</button>
+              <button onclick="confirmDeleteTag('${grp.id}', '${t.id}')" class="p-1 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-xs">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+
+        return `<div class="bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full" style="background-color:${grp.color}"></span>
+                <h3 class="font-bold text-base">${escapeHTML(grp.name)}</h3>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="openGroupModal('${grp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50">Edit</button>
+                <button onclick="confirmDeleteGroup('${grp.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-900/50">Delete</button>
+              </div>
+            </div>
+            <div class="space-y-2">${tagRows || '<p class="text-xs text-slate-400 italic">No tags in this group yet.</p>'}</div>
+          </div>
+          <button onclick="openTagModal('${grp.id}')" class="w-full py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-indigo-500 hover:text-indigo-600 transition-colors">
+            + Add Tag to ${escapeHTML(grp.name)}
+          </button>
+        </div>`;
+      }).join('');
+    }
+
+    function openGroupModal(groupId = '') {
+      const grp = groupId ? tagGroups.find((g) => g.id === groupId) : null;
+      document.getElementById('group-modal-title').textContent = grp ? 'Edit Tag Group' : 'New Tag Group';
+      document.getElementById('group-modal-id').value = grp ? grp.id : '';
+      document.getElementById('group-modal-name').value = grp ? grp.name : '';
+      document.getElementById('group-modal-color').value = grp ? grp.color : '#6366f1';
+      document.getElementById('group-modal').classList.remove('hidden');
+    }
+
+    function closeGroupModal() {
+      document.getElementById('group-modal').classList.add('hidden');
+    }
+
+    function saveGroupModal() {
+      const id = document.getElementById('group-modal-id').value;
+      const name = document.getElementById('group-modal-name').value.trim();
+      const color = document.getElementById('group-modal-color').value;
+      if (!name) return showToast('Group name is required.', 'error');
+
+      if (id) {
+        const grp = tagGroups.find((g) => g.id === id);
+        if (grp) { grp.name = name; grp.color = color; }
+      } else {
+        tagGroups.push({ id: 'grp_' + Date.now(), name, color, tags: [] });
+      }
+      saveGroups();
+      closeGroupModal();
+      renderTagManager();
+      showToast('Tag group saved!', 'success');
+    }
+
+    function confirmDeleteGroup(groupId) {
+      openConfirmModal('Delete Tag Group?', 'This removes the group and its tags from the selector (existing log notes stay safe).', () => {
+        tagGroups = tagGroups.filter((g) => g.id !== groupId);
+        saveGroups();
+        renderTagManager();
+        showToast('Group deleted.', 'info');
+      });
+    }
+
+    function openTagModal(groupId, tagId = '') {
+      const grp = tagGroups.find((g) => g.id === groupId);
+      const tag = tagId && grp ? grp.tags.find((t) => t.id === tagId) : null;
+      document.getElementById('tag-modal-title').textContent = tag ? 'Edit Tag' : `Add Tag to ${grp?.name || ''}`;
+      document.getElementById('tag-modal-group-id').value = groupId;
+      document.getElementById('tag-modal-tag-id').value = tag ? tag.id : '';
+      document.getElementById('tag-modal-name').value = tag ? tag.name : '';
+      document.getElementById('tag-modal-emoji').value = tag ? (tag.emoji || '') : '';
+      document.getElementById('tag-modal').classList.remove('hidden');
+    }
+
+    function closeTagModal() {
+      document.getElementById('tag-modal').classList.add('hidden');
+    }
+
+    function saveTagModal() {
+      const groupId = document.getElementById('tag-modal-group-id').value;
+      const tagId = document.getElementById('tag-modal-tag-id').value;
+      const name = document.getElementById('tag-modal-name').value.trim();
+      const emoji = document.getElementById('tag-modal-emoji').value.trim();
+      if (!name) return showToast('Tag name is required.', 'error');
+
+      const grp = tagGroups.find((g) => g.id === groupId);
+      if (!grp) return;
+
+      if (tagId) {
+        const t = grp.tags.find((x) => x.id === tagId);
+        if (t) { t.name = name; t.emoji = emoji; }
+      } else {
+        grp.tags.push({ id: 'tag_' + Date.now(), name, emoji });
+      }
+      saveGroups();
+      closeTagModal();
+      renderTagManager();
+      showToast('Tag saved!', 'success');
+    }
+
+    function confirmDeleteTag(groupId, tagId) {
+      openConfirmModal('Delete Tag?', 'Remove this tag from the group?', () => {
+        const grp = tagGroups.find((g) => g.id === groupId);
+        if (grp) grp.tags = grp.tags.filter((t) => t.id !== tagId);
+        saveGroups();
+        renderTagManager();
+        showToast('Tag deleted.', 'info');
+      });
+    }
+
+    /* =========================================================================
+       11. DATA EXPORT, IMPORT & SAMPLE WEEK GENERATOR
+       ========================================================================= */
+    function openDataModal() { document.getElementById('data-modal').classList.remove('hidden'); }
+    function closeDataModal() { document.getElementById('data-modal').classList.add('hidden'); }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = { exportedAt: new Date().toISOString(), tagGroups, logs };
+      downloadFile(`daypulse-backup-${getLocalDateStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('JSON backup downloaded!', 'success');
+    }
+
+    function exportCSV() {
+      const header = ['Date', 'Time', 'Activity', 'Tags'];
+      const rows = logs.map((l) => {
+        const tagNames = l.tagIds.map((id) => findTagInfo(id)?.tag.name || id).join('; ');
+        return [l.date, l.time, `"${(l.text || '').replace(/"/g, '""')}"`, `"${tagNames.replace(/"/g, '""')}"`].join(',');
+      });
+      downloadFile(`daypulse-logs-${getLocalDateStr()}.csv`, [header.join(','), ...rows].join('\n'), 'text/csv');
+      showToast('CSV exported!', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.tagGroups)) tagGroups = data.tagGroups;
+          if (Array.isArray(data.logs)) logs = data.logs;
+          saveGroups();
+          saveLogs();
+          closeDataModal();
+          switchTab(currentTab);
+          showToast('JSON backup restored!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const lines = e.target.result.split(/\r?\n/).filter((l) => l.trim());
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const parts = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+            if (!parts || parts.length < 2) continue;
+            const date = parts[0].replace(/"/g, '');
+            const time = parts[1].replace(/"/g, '');
+            const text = (parts[2] || '').replace(/^"|"$/g, '').replace(/""/g, '"');
+            const tagStr = (parts[3] || '').replace(/^"|"$/g, '');
+            const tagIds = [];
+            tagStr.split(';').map((s) => s.trim().toLowerCase()).forEach((name) => {
+              tagGroups.forEach((g) => g.tags.forEach((t) => {
+                if (t.name.toLowerCase() === name) tagIds.push(t.id);
+              }));
+            });
+            logs.push({ id: 'log_csv_' + Date.now() + '_' + i, date, time, text, tagIds, createdAt: Date.now() });
+            added++;
+          }
+          saveLogs();
+          closeDataModal();
+          switchTab(currentTab);
+          showToast(`Imported ${added} records from CSV!`, 'success');
+        } catch (err) {
+          showToast('Failed to parse CSV.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadSampleWeek() {
+      const today = new Date();
+      const randMin = (baseH, baseM, spreadMins) => {
+        const total = baseH * 60 + baseM + Math.floor((Math.random() - 0.5) * 2 * spreadMins);
+        const clamped = ((total % 1440) + 1440) % 1440;
+        return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+      };
+
+      const epicSamples = [
+        { tag: 'tag_experiments', notes: ['Running baseline model', 'Hyperparameter sweep', 'Analyzing ablation results', 'Debugging training loop'] },
+        { tag: 'tag_papers', notes: ['Reading latest NeurIPS paper', 'Drafting methodology section', 'Literature review notes', 'Polishing figures'] },
+        { tag: 'tag_collab', notes: ['Sync with lab partner', 'Weekly research meeting', 'Code review & brainstorming'] },
+        { tag: 'tag_courses', notes: ['Watching ML lecture', 'Completing assignment #3', 'Reviewing seminar slides'] }
+      ];
+
+      for (let d = 6; d >= 0; d--) {
+        const dt = new Date(today);
+        dt.setDate(today.getDate() - d);
+        const dateStr = getLocalDateStr(dt);
+
+        const dayEntries = [
+          { time: randMin(7, 15, 35), text: 'Woke up refreshed', tagIds: ['tag_wake'] },
+          { time: randMin(8, 30, 25), text: 'Oats & coffee', tagIds: ['tag_breakfast'] },
+          { time: randMin(10, 30, 30), ...(() => { const e = epicSamples[d % 4]; return { text: e.notes[d % e.notes.length], tagIds: [e.tag] }; })() },
+          { time: randMin(13, 15, 30), text: 'Healthy lunch bowl', tagIds: ['tag_lunch'] },
+          { time: randMin(15, 30, 40), ...(() => { const e = epicSamples[(d + 1) % 4]; return { text: e.notes[(d + 1) % e.notes.length], tagIds: [e.tag] }; })() },
+          { time: randMin(18, 15, 25), text: 'Evening stretch & walk', tagIds: ['tag_workout'] },
+          { time: randMin(20, 30, 35), text: 'Home-cooked dinner', tagIds: ['tag_dinner'] },
+          { time: randMin(23, 20, 40), text: 'Lights out', tagIds: ['tag_sleep'] }
+        ];
+
+        dayEntries.forEach((item, idx) => {
+          logs.push({
+            id: `sample_${dateStr}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+            date: dateStr,
+            time: item.time,
+            text: item.text,
+            tagIds: item.tagIds,
+            createdAt: Date.now()
+          });
+        });
+      }
+
+      saveLogs();
+      if (currentTab === 'log') renderTodayTimeline();
+      if (currentTab === 'trends') renderTrends();
+      if (currentTab === 'history') renderHistory();
+      triggerConfetti();
+      showToast('Loaded 7 days of realistic sample data! 🎲', 'success');
+    }
+
+    function confirmClearAll() {
+      closeDataModal();
+      openConfirmModal('Clear All Logs?', 'This will permanently delete all your logged activities. Your tag groups will remain intact.', () => {
+        logs = [];
+        saveLogs();
+        switchTab(currentTab);
+        showToast('All logs cleared.', 'info');
+      });
+    }
+
+    /* =========================================================================
+       12. CUSTOM CONFIRMATION MODAL, TOASTS & CONFETTI
+       ========================================================================= */
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (pendingConfirmAction) pendingConfirmAction();
+      closeConfirmModal();
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-indigo-600 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // Lightweight Canvas Confetti Burst
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#6366f1', '#ec4899', '#f59e0b', '#14b8a6', '#8b5cf6'];
+      const particles = Array.from({ length: 42 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 11,
+        vy: Math.random() * -10 - 3,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12,
+        life: 1
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach((p) => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32; // gravity
+          p.rot += p.vRot;
+          p.life -= 0.02;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    // Boot app on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
