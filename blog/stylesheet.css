@@ -1,0 +1,480 @@
+/* ==========================================================================
+   WARM EDITORIAL THEME — Synced with Main Research Portfolio
+   Drop-in replacement for stylesheet_v2.css (Blog / Tools / Subpages)
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');
+
+/* 1. DEFAULT PALETTE — Mild Warm Espresso Dark Mode
+      (Legacy variable names preserved so existing inline references keep working) */
+:root {
+  --dark-navy: #221E1B;              /* Page background (mild warm espresso) */
+  --navy: #2C2723;                   /* Card surface */
+  --light-navy: #433B35;             /* Subtle border */
+  --lightest-navy: #584E46;          /* Strong border */
+  --slate: #C7B9AC;                  /* Body text */
+  --light-slate: #9C8E82;            /* Muted text / citations */
+  --lightest-slate: #F3E9DF;         /* Primary headings */
+  --green: #E28A65;                  /* Primary warm terracotta accent */
+  --accent-deep: #F0A381;            /* Hover accent */
+  --accent-soft: rgba(226, 138, 101, 0.14);
+  --hero-grad: radial-gradient(760px 420px at 88% 8%, rgba(226, 138, 101, 0.10), transparent 62%),
+               linear-gradient(180deg, #24201D 0%, #221E1B 100%);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.34);
+
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* 2. LIGHT MODE — Airy Warm Ivory & Mild Terracotta
+      (Works with both body.light-mode and html[data-theme="light"]) */
+body.light-mode,
+[data-theme="light"] {
+  --dark-navy: #FBF7F1;              /* Airy warm ivory page background */
+  --navy: #FFFDF9;                   /* Crisp warm white card surface */
+  --light-navy: #E8DACB;             /* Soft sand border */
+  --lightest-navy: #D6C2AF;          /* Strong sand border */
+  --slate: #584B42;                  /* Body text */
+  --light-slate: #847569;            /* Muted text / citations */
+  --lightest-slate: #2B221D;         /* Primary headings */
+  --green: #C4633D;                  /* Signature mild terracotta */
+  --accent-deep: #A24C2B;            /* Hover terracotta */
+  --accent-soft: rgba(196, 99, 61, 0.10);
+  --hero-grad: radial-gradient(760px 420px at 88% 8%, rgba(196, 99, 61, 0.10), transparent 62%),
+               linear-gradient(180deg, #FDF9F4 0%, #FBF7F1 100%);
+  --shadow-sm: 0 4px 14px rgba(85, 55, 32, 0.06);
+  --shadow-md: 0 14px 36px rgba(85, 55, 32, 0.10);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background: var(--hero-grad);
+  background-color: var(--dark-navy);
+  background-attachment: fixed;
+  color: var(--slate);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.66;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Particle background canvas */
+#tsparticles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+/* Main container sits cleanly above the particle layer */
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ==========================================================================
+   LINKS & TYPOGRAPHY (Clean — Underline Only on Hover)
+   ========================================================================== */
+a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 500;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.3px;
+  transition: color 0.18s ease;
+}
+
+a:hover {
+  color: var(--accent-deep);
+  text-decoration: underline;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  color: var(--lightest-slate);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+
+h1.name {
+  color: var(--lightest-slate);
+  font-size: clamp(2.2rem, 4.5vw, 3.25rem);
+  margin-bottom: 10px;
+}
+
+h2.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.05rem);
+  color: var(--lightest-slate);
+  margin-top: 64px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--light-navy);
+  padding-bottom: 12px;
+}
+
+h3 {
+  font-size: 1.22rem;
+  color: var(--lightest-slate);
+  transition: color 0.18s ease;
+}
+
+a:hover h3,
+.card:hover h3 {
+  color: var(--green);
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+/* ==========================================================================
+   HERO / HEADER SECTION
+   ========================================================================== */
+.hero-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 76vh;
+  padding-top: 72px;
+  margin-bottom: 72px;
+  gap: 40px;
+}
+
+.hero-text {
+  flex: 3;
+}
+
+.hero-image {
+  flex: 1.7;
+  max-width: 260px;
+}
+
+.hero-image img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid var(--navy);
+  outline: 1.5px solid var(--lightest-navy);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.25s ease, outline-color 0.25s ease;
+}
+
+.hero-image img:hover {
+  transform: scale(1.03);
+  outline-color: var(--green);
+}
+
+p.bio {
+  font-size: 1.12rem;
+  color: var(--lightest-slate);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+p.bio-static {
+  font-size: 0.96rem;
+  color: var(--slate);
+}
+
+.typed-cursor {
+  color: var(--green);
+  font-size: 1.12rem;
+}
+
+nav.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 22px 0 14px 0;
+}
+
+nav.links a {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--lightest-slate);
+}
+
+nav.links a:hover {
+  color: var(--green);
+}
+
+nav.social-links {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--light-slate);
+  padding-top: 12px;
+  border-top: 1px solid var(--light-navy);
+}
+
+nav.social-links a {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   CARDS (Research, Education, Work, Projects)
+   ========================================================================== */
+.card {
+  display: flex;
+  gap: 22px;
+  background-color: color-mix(in srgb, var(--navy) 94%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin-bottom: 20px;
+  border: 1px solid var(--light-navy);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--green);
+  box-shadow: var(--shadow-md);
+}
+
+.card-image {
+  flex-basis: 190px;
+  min-width: 190px;
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--light-navy);
+}
+
+.card-content {
+  flex: 1;
+}
+
+.card-content p {
+  color: var(--slate);
+  font-size: 0.94rem;
+  margin-bottom: 10px;
+}
+
+.card-content p.citation {
+  font-size: 0.86rem;
+  color: var(--light-slate);
+}
+
+.card-links {
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  color: var(--light-slate);
+}
+
+.card-links a {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.school img,
+.job img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  border-radius: 10px;
+  background-color: #FFFDF9;
+  border: 1px solid var(--light-navy);
+  padding: 6px;
+}
+
+/* ==========================================================================
+   BLOG / TOOLS SUBPAGE STYLES
+   ========================================================================== */
+.blog-header {
+  padding-top: 84px;
+  padding-bottom: 44px;
+  text-align: center;
+  border-bottom: 1px solid var(--light-navy);
+  margin-bottom: 36px;
+}
+
+.blog-header .name {
+  color: var(--lightest-slate);
+  font-size: clamp(2.1rem, 4.5vw, 3rem);
+  margin-bottom: 14px;
+}
+
+.blog-header .links {
+  justify-content: center;
+  margin: 0;
+}
+
+.blog-header .links a {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+
+.card-link-wrapper {
+  display: block;
+  text-decoration: none;
+}
+
+.card-link-wrapper:hover {
+  text-decoration: none;
+}
+
+.card.small-card {
+  padding: 20px 26px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card.small-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--lightest-slate);
+  transition: color 0.2s ease;
+}
+
+.card.small-card:hover h3 {
+  color: var(--green);
+}
+
+.card.small-card::after {
+  content: '→';
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  color: var(--light-slate);
+  opacity: 0.45;
+  transition: transform 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+  transform: translateX(-6px);
+}
+
+.card.small-card:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--green);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+footer {
+  text-align: center;
+  padding: 36px 0 48px 0;
+  margin-top: 72px;
+  border-top: 1px solid var(--light-navy);
+  font-family: var(--font-mono);
+  color: var(--light-slate);
+  font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   LIGHT / DARK THEME TOGGLE & WAVE TRANSITION
+   ========================================================================== */
+.theme-toggle {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background-color: var(--navy);
+  color: var(--lightest-slate);
+  border: 1.5px solid var(--lightest-navy);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.15rem;
+  cursor: pointer;
+  z-index: 9999;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--green);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.theme-toggle .icon-sun { display: none; }
+body.light-mode .theme-toggle .icon-moon { display: none; }
+body.light-mode .theme-toggle .icon-sun { display: block; }
+
+.theme-transition-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9998;
+  pointer-events: none;
+  clip-path: circle(0% at 100% 100%);
+  transition: clip-path 0.55s ease-in-out;
+}
+
+.theme-transition-overlay.wave-to-dark  { background-color: #221E1B; }
+.theme-transition-overlay.wave-to-light { background-color: #FBF7F1; }
+.theme-transition-overlay.expand        { clip-path: circle(150% at 100% 100%); }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 768px) {
+  .hero-section {
+    flex-direction: column-reverse;
+    min-height: auto;
+    padding-top: 44px;
+    margin-bottom: 44px;
+    gap: 24px;
+  }
+
+  .hero-image {
+    max-width: 170px;
+    margin: 0 auto;
+  }
+
+  .card {
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .card-image {
+    flex-basis: auto;
+    min-width: 0;
+    max-height: 220px;
+  }
+
+  .school img,
+  .job img {
+    width: 72px;
+    height: 72px;
+  }
+}

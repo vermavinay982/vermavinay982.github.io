@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vinay Kumar Verma — Computer Vision, Robotics &amp; Visual AI Security</title>
+  <meta name="description" content="Personal research webpage of Vinay Kumar Verma, PhD Scholar in Computer Science & Engineering at IIIT-Delhi researching Deepfake Physics, Semantic Scene Graphs, Visual AI Security, and Robotics.">
+  <meta name="author" content="Vinay Kumar Verma">
+  <meta name="keywords" content="Vinay Kumar Verma, IIIT Delhi, Computer Vision, Robotics, Deepfake Physics, Visual AI Security, Semantic Scene Graphs, Human-Robot Interaction, PhD Researcher">
+  <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
+
+  <!-- OpenGraph & Twitter Metadata -->
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Vinay Kumar Verma — Computer Vision & Robotics Researcher">
+  <meta property="og:description" content="PhD Scholar at IIIT-Delhi researching Deepfake Physics, Semantic Scene Graphs, Visual AI Security, and Resource-Efficient Perception.">
+  <meta property="og:image" content="images/VinayVerma.jpg">
+  <meta property="og:url" content="https://vermavinay982.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@vermavinay982">
+  <meta name="twitter:title" content="Vinay Kumar Verma — PhD Researcher, IIIT-Delhi">
+  <meta name="twitter:description" content="Computer Vision, Robotics, Deepfake Physics & Semantic Scene Graphs.">
+
+  <!-- Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+  <!-- JSON-LD Person / Scholar Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Vinay Kumar Verma",
+    "alternateName": "Vinay K. Verma",
+    "jobTitle": "PhD Scholar in Computer Science & Engineering",
+    "description": "Computer Vision and Robotics Researcher focusing on Modeling Deepfake Physics, Semantic Scene Graphs, Visual AI Security, and Resource-Efficient Edge Perception.",
+    "url": "https://vermavinay982.github.io/",
+    "image": "https://vermavinay982.github.io/images/VinayVerma.jpg",
+    "email": "mailto:vinayv@iiitd.ac.in",
+    "identifier": [
+      { "@type": "PropertyValue", "propertyID": "ORCID", "value": "0009-0009-4650-9666" },
+      { "@type": "PropertyValue", "propertyID": "IEEE", "value": "94262351" }
+    ],
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "Indraprastha Institute of Information Technology, Delhi (IIIT-Delhi)",
+      "url": "https://www.iiitd.ac.in/"
+    },
+    "alumniOf": [
+      { "@type": "CollegeOrUniversity", "name": "Indraprastha Institute of Information Technology, Delhi" },
+      { "@type": "CollegeOrUniversity", "name": "Guru Gobind Singh Indraprastha University (GGSIPU)" }
+    ],
+    "knowsAbout": [
+      "Computer Vision", "Deepfake Forensics", "Visual AI Security",
+      "Semantic Scene Graphs", "Robotics", "Human-Robot Interaction", "Edge AI"
+    ],
+    "sameAs": [
+      "https://scholar.google.com/citations?user=yb0OBZIAAAAJ&hl=en&authuser=1",
+      "https://orcid.org/0009-0009-4650-9666",
+      "https://github.com/vermavinay982",
+      "https://www.linkedin.com/in/vermavinay982/",
+      "https://x.com/vermavinay982"
+    ]
+  }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — Dark Neural Default + High-Contrast Editorial Light Mode
+       ========================================================================== */
+    :root {
+      --bg: #060913;
+      --surface: rgba(11, 16, 30, 0.72);
+      --surface-strong: rgba(13, 19, 36, 0.88);
+      --surface-subtle: rgba(255, 255, 255, 0.04);
+      --ink: #F1F5FB;
+      --ink-secondary: #B4C0D6;
+      --ink-muted: #7B89A6;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.34);
+
+      --cyan: #00F0FF;
+      --violet: #A855F7;
+      --gold: #FACC15;
+      --cyan-soft: rgba(0, 240, 255, 0.12);
+      --violet-soft: rgba(168, 85, 247, 0.14);
+      --gold-soft: rgba(250, 204, 21, 0.14);
+
+      --link: #7DEEFF;
+      --link-hover: #FACC15;
+      --btn-bg: rgba(0, 240, 255, 0.1);
+      --btn-border: rgba(0, 240, 255, 0.42);
+      --btn-ink: #E8FDFF;
+
+      --max-w: 880px;
+      --radius: 10px;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    [data-theme="light"] {
+      --bg: #F6F5F0;
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-strong: rgba(255, 255, 255, 0.94);
+      --surface-subtle: rgba(15, 23, 42, 0.04);
+      --ink: #121622;
+      --ink-secondary: #3E4759;
+      --ink-muted: #647086;
+      --border: rgba(18, 22, 34, 0.11);
+      --border-strong: rgba(18, 22, 34, 0.24);
+
+      --cyan: #0284C7;
+      --violet: #7C3AED;
+      --gold: #B45309;
+      --cyan-soft: rgba(2, 132, 199, 0.1);
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --gold-soft: rgba(180, 83, 9, 0.1);
+
+      --link: #0369A1;
+      --link-hover: #7C3AED;
+      --btn-bg: rgba(2, 132, 199, 0.08);
+      --btn-border: rgba(2, 132, 199, 0.35);
+      --btn-ink: #0C4A6E;
+
+      --shadow-card: 0 12px 32px rgba(18, 22, 34, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. FULL-SCREEN LIVE NEURAL CANVAS (Always Running Behind Page)
+       ========================================================================== */
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Non-interactive page layer keeps canvas reachable in open whitespace */
+    .page-layer {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Re-enable pointer events only on actual interactive/readable blocks */
+    .interactive-block,
+    header.site-header,
+    .glass-card,
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    details,
+    summary,
+    .floating-discovery,
+    .explorer-hud,
+    .easter-egg-banner {
+      pointer-events: auto;
+    }
+
+    .skip-link {
+      position: fixed; left: -9999px; top: 10px; z-index: 999;
+      background: var(--ink); color: var(--bg);
+      padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600;
+    }
+    .skip-link:focus { left: 14px; }
+
+    /* ==========================================================================
+       3. STRICT LINK vs. BUTTON SYSTEM
+       - External/Navigational links: ALWAYS clean underlined text, NEVER buttons
+       - Interactive Buttons: ALWAYS bordered/solid controls for on-page actions
+       ========================================================================== */
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      text-decoration-color: color-mix(in srgb, var(--link) 55%, transparent);
+      transition: color 0.18s ease, text-decoration-color 0.18s ease;
+    }
+    a:hover {
+      color: var(--link-hover);
+      text-decoration-color: var(--link-hover);
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.22rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+    .ext-link:hover {
+      color: var(--link-hover);
+    }
+    .ext-arrow {
+      font-family: var(--font-mono);
+      font-size: 0.74em;
+      opacity: 0.72;
+      text-decoration: none;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.48rem 0.92rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-strong);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .action-btn:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--cyan) 22%, transparent);
+    }
+    .action-btn.primary {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-ink);
+    }
+    .action-btn.primary.active-mode {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--gold) 28%, transparent);
+    }
+    .action-btn.sm {
+      font-size: 0.72rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 5px;
+    }
+    .action-btn.copied {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ==========================================================================
+       4. HEADER & NAVIGATION
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 76%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand:hover { color: var(--cyan); text-decoration: none; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a.section-nav {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+    }
+    .nav-links a.section-nav:hover { color: var(--ink); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .icon-btn {
+      width: 34px; height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: border-color 0.2s ease;
+    }
+    .icon-btn:hover { border-color: var(--cyan); }
+    .mobile-menu-btn { display: none; }
+
+    /* ==========================================================================
+       5. CONTENT CONTAINER & GLASS EDITORIAL CARDS
+       ========================================================================== */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    main section {
+      padding: 3.4rem 0;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.22s ease;
+    }
+    .glass-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin: 0 0 0.4rem 0;
+    }
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.35rem 0;
+    }
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+    .section-head-row .section-heading { margin-bottom: 0; }
+
+    /* ==========================================================================
+       6. HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding-top: 3.6rem !important;
+      padding-bottom: 2.8rem !important;
+    }
+    .hero-panel {
+      padding: 2.2rem 2.3rem;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 185px;
+      gap: 2.25rem;
+      align-items: start;
+    }
+    .hero-name {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 4.4vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 0 0.5rem 0;
+    }
+    .hero-role {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin: 0 0 0.3rem 0;
+    }
+    .hero-meta {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+      margin: 0 0 1.25rem 0;
+    }
+    .hero-pitch {
+      font-size: 0.99rem;
+      color: var(--ink);
+      margin: 0 0 0.95rem 0;
+    }
+    .hero-pitch-sub {
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+      margin: 0 0 1.35rem 0;
+    }
+
+    /* Strictly underlined external/profile links */
+    .profile-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 1.05rem;
+      margin-bottom: 1.45rem;
+      padding-bottom: 1.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Interactive Canvas Control Buttons */
+    .canvas-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .node-progress-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-left: auto;
+    }
+    .node-progress-tag strong { color: var(--gold); }
+
+    .portrait-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .portrait-frame {
+      width: 176px;
+      height: 176px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 32px color-mix(in srgb, var(--cyan) 14%, transparent);
+    }
+    .portrait-frame img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .portrait-fallback {
+      font-family: var(--font-serif);
+      font-size: 2.3rem;
+      color: var(--ink-muted);
+    }
+    .portrait-caption {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.95rem;
+      margin-top: 1.25rem;
+    }
+    .featured-card {
+      padding: 1.05rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+    .featured-venue {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .featured-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 500;
+      line-height: 1.3;
+      margin: 0;
+    }
+    .featured-card p {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       7. PUBLICATIONS & BIBTEX
+       ========================================================================== */
+    .filter-bar {
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+    .chip-btn {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chip-btn:hover { border-color: var(--cyan); color: var(--ink); }
+    .chip-btn.active {
+      background: var(--btn-bg);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .filter-right {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .field-control {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      padding: 0.36rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--ink);
+    }
+    .pub-count {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .pub-item {
+      padding: 1.25rem 1.35rem;
+    }
+    .pub-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.15rem 0.46rem;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+    .badge.conference { color: var(--cyan); background: var(--cyan-soft); border-color: transparent; }
+    .badge.chapter, .badge.journal { color: var(--violet); background: var(--violet-soft); border-color: transparent; }
+    .badge.patent, .badge.highlight { color: var(--gold); background: var(--gold-soft); border-color: transparent; }
+
+    .pub-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 1.3;
+      margin: 0 0 0.3rem 0;
+    }
+    .pub-authors {
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.2rem 0;
+    }
+    .pub-venue {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--ink-muted);
+      margin: 0 0 0.5rem 0;
+    }
+    .pub-summary {
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.85rem 0;
+    }
+    .pub-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .pub-ext-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+    }
+    .pub-btn-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .bibtex-box {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--ink);
+    }
+    .bibtex-box.open { display: block; }
+
+    .bibtex-importer {
+      margin-top: 1.25rem;
+      padding: 1rem 1.2rem;
+    }
+    .bibtex-importer summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bibtex-importer summary::-webkit-details-marker { display: none; }
+    .bibtex-importer textarea {
+      width: 100%;
+      min-height: 110px;
+      margin: 0.8rem 0 0.65rem 0;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       8. CV, TEACHING & CONTACT
+       ========================================================================== */
+    .cv-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.2rem;
+    }
+    .cv-panel { display: none; }
+    .cv-panel.active { display: block; }
+
+    .timeline {
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .tl-item {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 1.2rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tl-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tl-date {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      padding-top: 0.16rem;
+    }
+    .tl-body h3 {
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      font-weight: 500;
+      margin: 0 0 0.15rem 0;
+    }
+    .tl-org {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--cyan);
+      margin-bottom: 0.4rem;
+    }
+    .tl-body p, .tl-body li {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      margin: 0.25rem 0;
+    }
+    .tl-body ul { margin: 0.35rem 0 0 1.1rem; padding: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .proj-card, .skill-card, .info-card {
+      padding: 1.15rem 1.25rem;
+    }
+    .proj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .proj-card h3, .info-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 500;
+      margin: 0 0 0.35rem 0;
+    }
+    .proj-head h3 { margin-bottom: 0; }
+    .proj-date {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .proj-card p, .info-card p {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.65rem 0;
+    }
+    .info-card p:last-child { margin-bottom: 0; }
+
+    .skill-card h4 {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin: 0 0 0.65rem 0;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .clean-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .clean-list li {
+      padding: 0.9rem 1.05rem;
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+    }
+    .clean-list strong { color: var(--ink); }
+    .list-meta {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2rem 1.5rem 5.5rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+    }
+    footer .footer-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       9. FLOATING SKILL DISCOVERY CARD, EXPLORER HUD & EASTER EGG
+       ========================================================================== */
+    .floating-discovery {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      width: min(350px, calc(100vw - 32px));
+      z-index: 60;
+      padding: 1.15rem 1.25rem;
+      background: var(--surface-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--cyan);
+      border-radius: 12px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 28px color-mix(in srgb, var(--cyan) 22%, transparent);
+      transform: translateY(-14px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .floating-discovery.visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .discovery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .discovery-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold);
+    }
+    .floating-discovery h4 {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin: 0 0 0.35rem 0;
+      color: var(--ink);
+    }
+    .floating-discovery p {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.75rem 0;
+      line-height: 1.5;
+    }
+    .discovery-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+
+    .explorer-hud {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--gold);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 22px color-mix(in srgb, var(--gold) 20%, transparent);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .explorer-hud.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 0.08rem 0.38rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--cyan);
+      font-size: 0.7rem;
+    }
+
+    .easter-egg-banner {
+      position: fixed;
+      bottom: 72px;
+      right: 20px;
+      width: min(390px, calc(100vw - 32px));
+      z-index: 62;
+      padding: 1.25rem 1.35rem;
+      background: var(--surface-strong);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 36px color-mix(in srgb, var(--gold) 26%, transparent);
+      display: none;
+    }
+    .easter-egg-banner.visible { display: block; animation: riseIn 0.35s ease; }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .easter-egg-banner h4 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin: 0.2rem 0 0.45rem 0;
+      color: var(--gold);
+    }
+    .easter-egg-banner p {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.85rem 0;
+    }
+    .egg-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .egg-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE & PRINT
+       ========================================================================== */
+    @media (max-width: 780px) {
+      .hero-panel { padding: 1.5rem 1.35rem; }
+      .hero-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+      .portrait-wrap { order: -1; flex-direction: row; align-items: center; }
+      .portrait-frame { width: 98px; height: 98px; }
+      .portrait-caption { text-align: left; }
+      .featured-grid, .grid-2 { grid-template-columns: 1fr; }
+      .tl-item { grid-template-columns: 1fr; gap: 0.25rem; }
+      .node-progress-tag { margin-left: 0; width: 100%; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%; left: 0; right: 0;
+        background: var(--surface-strong);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 1.5rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+      }
+      .nav-links.open { display: flex; }
+      .mobile-menu-btn { display: inline-flex; }
+      .floating-discovery { top: auto; bottom: 72px; right: 16px; left: 16px; width: auto; }
+      .easter-egg-banner { bottom: 72px; right: 16px; left: 16px; width: auto; }
+    }
+
+    @media print {
+      #neural-canvas, .site-header, .canvas-actions-row, .filter-bar, .bibtex-importer,
+      .pub-btn-actions, .cv-tabs, .floating-discovery, .explorer-hud, .easter-egg-banner, footer {
+        display: none !important;
+      }
+      body { background: #fff; color: #000; }
+      .glass-card { background: #fff; border: 1px solid #ddd; box-shadow: none; }
+      .cv-panel { display: block !important; margin-bottom: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Full-Screen Live Interactive Neural Network Canvas -->
+  <canvas id="neural-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-layer">
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="site-header">
+      <div class="nav-inner">
+        <a href="#home" class="brand">Vinay K. Verma</a>
+        <nav class="nav-links" id="nav-links" aria-label="Primary Navigation">
+          <a href="#home" class="section-nav">Home</a>
+          <a href="#publications" class="section-nav">Publications</a>
+          <a href="#cv" class="section-nav">CV</a>
+          <a href="#teaching" class="section-nav">Teaching &amp; Talks</a>
+          <a href="#contact" class="section-nav">Contact</a>
+          <a href="blog/index.html" class="ext-link">Blog <span class="ext-arrow">&nearr;</span></a>
+        </nav>
+        <div class="nav-actions">
+          <button class="action-btn sm primary" id="nav-explorer-btn" type="button" title="Activate Spacebar Discovery Mode">
+            &#10022; Spacebar Mode
+          </button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark and light theme" title="Toggle theme">
+            <span id="theme-icon" aria-hidden="true">&#9728;</span>
+          </button>
+          <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+            &#9776;
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+
+      <!-- ==================== HOME / HERO ==================== -->
+      <section id="home" class="hero">
+        <div class="glass-card hero-panel">
+          <div class="hero-grid">
+            <div>
+              <p class="section-eyebrow">PhD Scholar &middot; Computer Vision, Robotics &amp; Visual AI Security</p>
+              <h1 class="hero-name">Vinay Kumar Verma</h1>
+              <p class="hero-role">Department of Computer Science &amp; Engineering, IIIT-Delhi</p>
+              <p class="hero-meta">Advisor: Dr. Arun Balaji &nbsp;&middot;&nbsp; IEEE ID: 94262351 &nbsp;&middot;&nbsp; ORCID: 0009-0009-4650-9666</p>
+
+              <p class="hero-pitch">
+                I research <strong>modeling deepfake physics</strong>, <strong>semantic and geometric scene graphs</strong>, and <strong>interpretable world representations</strong> for physical AI and visual security. My work bridges verifiable multi-robot perception, spatial calibration, and resource-efficient edge vision so autonomous and clinical systems can reason reliably under real-world constraints.
+              </p>
+              <p class="hero-pitch-sub">
+                Before my PhD, I spent 6+ years building production computer vision systems across sports analytics (Stats Perform), high-throughput e-commerce APIs (Fynd / Reliance), and multi-camera surveillance (Wobot Intelligence), and completed my M.Tech (Research) thesis on localized edge perception under Prof. A. V. Subramanyam.
+              </p>
+
+              <!-- External & Profile Links: Strictly Clean Underlined Text Links -->
+              <div class="profile-links-row" aria-label="External Profiles and Documents">
+                <a class="ext-link" href="data/vinay_cv.pdf" target="_blank" rel="noopener">CV (PDF)<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="https://scholar.google.com/citations?user=yb0OBZIAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener">Google Scholar<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="https://orcid.org/0009-0009-4650-9666" target="_blank" rel="noopener">ORCID<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="https://github.com/vermavinay982" target="_blank" rel="noopener">GitHub<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="https://www.linkedin.com/in/vermavinay982/" target="_blank" rel="noopener">LinkedIn<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="https://x.com/vermavinay982" target="_blank" rel="noopener">X / Twitter<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="blog/index.html">Blog<span class="ext-arrow">&nearr;</span></a>
+                <a class="ext-link" href="mailto:vinayv@iiitd.ac.in">vinayv@iiitd.ac.in</a>
+              </div>
+
+              <!-- Interactive On-Page Action Buttons -->
+              <div class="canvas-actions-row">
+                <button class="action-btn primary" id="hero-explorer-btn" type="button">
+                  &#9889; Activate Spacebar Mode
+                </button>
+                <button class="action-btn" id="pulse-net-btn" type="button">
+                  &#8767; Send Synaptic Pulse
+                </button>
+                <button class="action-btn" id="illuminate-one-btn" type="button">
+                  &#10022; Illuminate a Skill Node
+                </button>
+                <span class="node-progress-tag" aria-live="polite">
+                  Graph Nodes Lit: <strong id="lit-counter">0 / 6</strong>
+                </span>
+              </div>
+            </div>
+
+            <aside class="portrait-wrap" aria-label="Researcher portrait">
+              <div class="portrait-frame">
+                <img src="images/VinayVerma.jpg" alt="Portrait of Vinay Kumar Verma"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <span class="portrait-fallback" style="display:none;" aria-hidden="true">VKV</span>
+              </div>
+              <div class="portrait-caption">
+                R&amp;D Building, IIIT-Delhi<br>
+                New Delhi, India<br>
+                <span style="color:var(--cyan);">Press SPACE to explore nodes</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Featured Highlights -->
+        <div class="featured-grid">
+          <article class="glass-card featured-card">
+            <div>
+              <div class="featured-venue">ACM HRI 2026 &middot; Edinburgh</div>
+              <h3>Towards Falsifiable Grammars of HRI</h3>
+            </div>
+            <p>HRI Pioneers selection moving social robot behavior from descriptive analysis to a priori formal verification.</p>
+          </article>
+          <article class="glass-card featured-card">
+            <div>
+              <div class="featured-venue">IEEE ICASSP 2025 &middot; Hyderabad</div>
+              <h3>Efficient Localized Perception for Constrained Vision</h3>
+            </div>
+            <p>Edge-optimized localized perception for large 3D medical and satellite datasets on NVIDIA Jetson.</p>
+          </article>
+          <article class="glass-card featured-card">
+            <div>
+              <div class="featured-venue">CVPR 2025 MedSegFM &middot; 4th / 210</div>
+              <h3>3D Medical Image Intensity Prompt Generation</h3>
+            </div>
+            <p>Springer Nature chapter; automated intensity prompting boosted ultrasound Dice score from 0.30 to 0.70.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== RESEARCH & PUBLICATIONS ==================== -->
+      <section id="publications" aria-labelledby="pub-heading">
+        <div class="section-head-row">
+          <div>
+            <p class="section-eyebrow">Research Output</p>
+            <h2 class="section-heading" id="pub-heading">Research &amp; Publications</h2>
+          </div>
+          <a class="ext-link" href="https://scholar.google.com/citations?user=yb0OBZIAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener">
+            View full Google Scholar profile<span class="ext-arrow">&nearr;</span>
+          </a>
+        </div>
+
+        <div class="glass-card filter-bar" role="region" aria-label="Filter publications">
+          <div class="filter-group" id="type-filters">
+            <button class="chip-btn active" type="button" data-type="all">All</button>
+            <button class="chip-btn" type="button" data-type="conference">Conference</button>
+            <button class="chip-btn" type="button" data-type="chapter">Book Chapter</button>
+            <button class="chip-btn" type="button" data-type="abstract">Abstract</button>
+            <button class="chip-btn" type="button" data-type="patent">Patent</button>
+            <button class="chip-btn" type="button" data-type="preprint">Preprint</button>
+          </div>
+          <div class="filter-right">
+            <select id="year-filter" class="field-control" aria-label="Filter by year">
+              <option value="all">All Years</option>
+            </select>
+            <input id="pub-search" class="field-control" type="search" placeholder="Filter title, venue..." aria-label="Search publications">
+          </div>
+        </div>
+
+        <div class="pub-count" id="pub-count" aria-live="polite"></div>
+        <div class="pub-list" id="pub-list"></div>
+
+        <!-- BibTeX Importer for Zero-Bloat Static Updates -->
+        <details class="glass-card bibtex-importer">
+          <summary>
+            <span>+ Import from BibTeX (Live Preview &amp; JSON Export)</span>
+            <span style="color:var(--ink-muted); font-weight:400;">Toggle</span>
+          </summary>
+          <textarea id="bibtex-input" placeholder="@inproceedings{verma2027example,
+  title={Your Next Paper Title},
+  author={Verma, Vinay Kumar and Coauthor, Name},
+  booktitle={Proceedings of CVPR 2027},
+  year={2027},
+  doi={10.1109/EXAMPLE.2027.0001}
+}"></textarea>
+          <div class="pub-btn-actions">
+            <button class="action-btn sm primary" id="parse-bibtex-btn" type="button">Parse &amp; Add</button>
+            <button class="action-btn sm" id="export-json-btn" type="button">Copy Updated JSON</button>
+            <button class="action-btn sm" id="reset-imported-btn" type="button">Reset Imported</button>
+            <span id="import-status" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--gold); align-self:center;" aria-live="polite"></span>
+          </div>
+        </details>
+      </section>
+
+      <!-- ==================== CV ==================== -->
+      <section id="cv" aria-labelledby="cv-heading">
+        <div class="section-head-row">
+          <div>
+            <p class="section-eyebrow">Curriculum Vitae</p>
+            <h2 class="section-heading" id="cv-heading">Experience, Education &amp; Systems</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:1.1rem; flex-wrap:wrap;">
+            <a class="ext-link" href="data/vinay_cv.pdf" target="_blank" rel="noopener">Download Full CV (PDF)<span class="ext-arrow">&nearr;</span></a>
+            <button class="action-btn sm" type="button" onclick="window.print()">Print Web CV</button>
+          </div>
+        </div>
+
+        <div class="cv-tabs" role="tablist" aria-label="CV Sections">
+          <button class="chip-btn active" role="tab" aria-selected="true" type="button" data-tab="experience">Experience</button>
+          <button class="chip-btn" role="tab" aria-selected="false" type="button" data-tab="education">Education</button>
+          <button class="chip-btn" role="tab" aria-selected="false" type="button" data-tab="projects">Projects &amp; Systems</button>
+          <button class="chip-btn" role="tab" aria-selected="false" type="button" data-tab="skills">Technical Skills</button>
+        </div>
+
+        <div class="cv-panel active" id="tab-experience" role="tabpanel">
+          <div class="glass-card timeline">
+            <article class="tl-item">
+              <div class="tl-date">Jul 2025 &ndash; Present</div>
+              <div class="tl-body">
+                <h3>Research Scholar</h3>
+                <div class="tl-org">IIIT-Delhi &middot; Advisor: Dr. Arun Balaji</div>
+                <p><strong>Focus:</strong> Modeling Deepfake Physics for Understanding and Detection; Multi-Robot Perception &amp; Semantic Scene Graphs.</p>
+                <ul>
+                  <li>Designing graph-based world models from multi-view camera inputs for robot localization, calibration, and interaction.</li>
+                  <li>Researching vision-based camera calibration, spatial reasoning, and explainable representations bridging computer vision, security, and robotics.</li>
+                  <li>Collaborating with academic and clinical partners to translate vision-based AI systems into real-world deployments.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">Oct 2023 &ndash; Aug 2024</div>
+              <div class="tl-body">
+                <h3>Research Assistant</h3>
+                <div class="tl-org">Visual Conception Group, IIIT-Delhi &middot; Advisor: Prof. A. V. Subramanyam</div>
+                <p><strong>Focus:</strong> Efficient Large Image Segmentation for 3D Medical &amp; Satellite Imaging on NVIDIA Jetson.</p>
+                <ul>
+                  <li>Designed memory-efficient 3D segmentation pipelines for edge constraints; published and presented at IEEE ICASSP 2025.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">Nov 2022 &ndash; Nov 2023</div>
+              <div class="tl-body">
+                <h3>Computer Vision Engineer 2</h3>
+                <div class="tl-org">Stats Perform, London, UK (Remote)</div>
+                <ul>
+                  <li>Improved real-time football player tracking accuracy from <strong>85% to 98%</strong> using temporal smoothing.</li>
+                  <li>Engineered TensorFlow Jersey OCR achieving 90%+ live accuracy and segmentation models handling uneven sunlight and field distortions.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">Apr 2022 &ndash; Nov 2022</div>
+              <div class="tl-body">
+                <h3>Machine Learning SDE-1 (Computer Vision)</h3>
+                <div class="tl-org">Fynd &ndash; Shopsense Retail (Reliance), Mumbai, India</div>
+                <ul>
+                  <li>Built high-traffic CV APIs (OCR, smart crop, shadow removal) handling <strong>2.5M+ requests/day</strong> on Kubernetes with async Pub/Sub queues.</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">Aug 2019 &ndash; Apr 2022</div>
+              <div class="tl-body">
+                <h3>Senior Computer Vision Engineer I</h3>
+                <div class="tl-org">Wobot Intelligence (Wobot.ai), Gurugram, India</div>
+                <ul>
+                  <li>Architected multi-camera vehicle tracking, ANPR, and Docker pipelines across <strong>100+ CCTV streams</strong> for retail and drive-through analytics.</li>
+                  <li>Developed lighting-invariant color detection (95%+ real-world accuracy) and CPU-optimized handwash compliance monitoring.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cv-panel" id="tab-education" role="tabpanel">
+          <div class="glass-card timeline">
+            <article class="tl-item">
+              <div class="tl-date">2024 &ndash; 2029</div>
+              <div class="tl-body">
+                <h3>PhD Scholar, Department of Computer Science &amp; Engineering</h3>
+                <div class="tl-org">Indraprastha Institute of Information Technology, Delhi (IIIT-Delhi)</div>
+                <p>CGPA: 8.40 (till 4th semester). Electives: Robot Perception, Robot Intelligence, Computer Vision, Deep Learning, Digital Image Processing, Research Methodology (10/10).</p>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">2024 &ndash; 2026</div>
+              <div class="tl-body">
+                <h3>M.Tech (Research) in Computer Science &amp; Engineering</h3>
+                <div class="tl-org">Indraprastha Institute of Information Technology, Delhi (IIIT-Delhi)</div>
+                <p>CGPA: 8.55 &middot; Thesis: <em>Localized Perception for Constrained Vision Systems</em> (ICASSP 2025).</p>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">2022 &ndash; 2023</div>
+              <div class="tl-body">
+                <h3>PG Diploma in Data Science &amp; Artificial Intelligence (with IBM)</h3>
+                <div class="tl-org">Indraprastha Institute of Information Technology, Delhi (IIIT-Delhi)</div>
+                <p>CGPA: 9.17.</p>
+              </div>
+            </article>
+
+            <article class="tl-item">
+              <div class="tl-date">2016 &ndash; 2020</div>
+              <div class="tl-body">
+                <h3>B.Tech in Electronics &amp; Communication Engineering</h3>
+                <div class="tl-org">ADGIPS (formerly NIEC), GGSIPU, New Delhi</div>
+                <p>CGPA: 7.79 &middot; Vice Chair &amp; Treasurer, IEEE NIEC (2019).</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cv-panel" id="tab-projects" role="tabpanel">
+          <div class="grid-2">
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>Multi-Agent Research Synthesis Engine (MOA)</h3>
+                <span class="proj-date">May&ndash;Jul 2026</span>
+              </div>
+              <p>CrewAI-orchestrated domain agents (Researcher, Engineer, Environmentalist, Finance) with citation-aware local context optimization and attribution-tracked PDF generation.</p>
+              <div class="tag-row"><span class="tag">CrewAI</span><span class="tag">Local LLMs</span><span class="tag">Citations</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>Autonomous Tabletop Sorting &amp; Manipulation</h3>
+                <span class="proj-date">Mar&ndash;May 2026</span>
+              </div>
+              <p>End-to-end robotic pick-and-place object sorting pipeline developed for the xArm 6 and uFactory Lite6 manipulators.</p>
+              <div class="tag-row"><span class="tag">xArm 6</span><span class="tag">uFactory Lite6</span><span class="tag">Robotics</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>Sensorless Force Estimation (Cobot Arm)</h3>
+                <span class="proj-date">Mar 2026</span>
+              </div>
+              <p>Predicted external object weight and force directly from uFactory Lite6 joint currents, eliminating dedicated force/torque sensor hardware.</p>
+              <div class="tag-row"><span class="tag">Joint Currents</span><span class="tag">Force Est.</span><span class="tag">Python</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>AprilTag Calibration &amp; ROS2 / Gazebo</h3>
+                <span class="proj-date">Feb 2026</span>
+              </div>
+              <p>RealSense camera intrinsic/pose calibration using OpenCV AprilTags and simulated robotic workspaces in ROS2 (Humble/Jazzy) with <code>ros_gz</code>.</p>
+              <div class="tag-row"><span class="tag">ROS2</span><span class="tag">Gazebo</span><span class="tag">OpenCV</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>ResearchBuddy: RAG QA Pipeline</h3>
+                <span class="proj-date">Jan 2026</span>
+              </div>
+              <p>LangChain and Streamlit paper repository assistant powered by Chroma vector DB, MMR search, and Gemini-2.5 Flash conversational retrieval.</p>
+              <div class="tag-row"><span class="tag">LangChain</span><span class="tag">Chroma</span><span class="tag">RAG</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>OPD Assistant (with PGIMER)</h3>
+                <span class="proj-date">Nov 2025</span>
+              </div>
+              <p>Led 3 engineers and 2 doctors to locally deploy an end-to-end medical record system converting raw clinical notes into structured patient summaries.</p>
+              <div class="tag-row"><span class="tag">Healthcare AI</span><span class="tag">PGIMER</span><span class="tag">Team Lead</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>Vehicle Speed Estimation on Edge</h3>
+                <span class="proj-date">Apr 2025</span>
+              </div>
+              <p>Lightweight real-time speed estimation system designed for low-resource campus CCTV monitoring and automated alerts.</p>
+              <div class="tag-row"><span class="tag">Edge CV</span><span class="tag">CCTV</span><span class="tag">Tracking</span></div>
+            </article>
+
+            <article class="glass-card proj-card">
+              <div class="proj-head">
+                <h3>VigenPy (Open-Source Package)</h3>
+                <span class="proj-date">Jul 2023</span>
+              </div>
+              <p>Lego-inspired Python utility to stack and synchronize videos along arbitrary axes (A-B-A, A+B) for algorithm benchmarking and visual demos.</p>
+              <div class="tag-row"><span class="tag">Python</span><span class="tag">Open Source</span><span class="tag">Video</span></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="cv-panel" id="tab-skills" role="tabpanel">
+          <div class="grid-2">
+            <div class="glass-card skill-card">
+              <h4>Programming &amp; Infrastructure</h4>
+              <div class="tag-row">
+                <span class="tag">Python</span><span class="tag">C++</span><span class="tag">Java</span><span class="tag">Go</span>
+                <span class="tag">Node.js</span><span class="tag">Flask</span><span class="tag">Git</span>
+                <span class="tag">Docker</span><span class="tag">Kubernetes</span>
+              </div>
+            </div>
+            <div class="glass-card skill-card">
+              <h4>Vision, ML &amp; Robotics</h4>
+              <div class="tag-row">
+                <span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">TensorFlow.js</span>
+                <span class="tag">OpenCV</span><span class="tag">ONNX</span><span class="tag">Triton Server</span>
+                <span class="tag">ROS2</span><span class="tag">Gazebo</span>
+              </div>
+            </div>
+            <div class="glass-card skill-card">
+              <h4>Cloud &amp; Edge Platforms</h4>
+              <div class="tag-row">
+                <span class="tag">NVIDIA Jetson (Nano, Orin)</span><span class="tag">Raspberry Pi</span>
+                <span class="tag">AWS</span><span class="tag">GCP</span><span class="tag">Azure</span>
+              </div>
+            </div>
+            <div class="glass-card skill-card">
+              <h4>Research &amp; Astronomy</h4>
+              <div class="tag-row">
+                <span class="tag">Deepfake Physics</span><span class="tag">Semantic Scene Graphs</span>
+                <span class="tag">Astrophotography</span><span class="tag">AI in Space Imaging</span>
+                <span class="tag">Long Exposure Photography</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TEACHING, TALKS & AWARDS ==================== -->
+      <section id="teaching" aria-labelledby="teaching-heading">
+        <p class="section-eyebrow">Academic Service &amp; Recognition</p>
+        <h2 class="section-heading" id="teaching-heading">Teaching, Talks &amp; Awards</h2>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="font-family:var(--font-serif); font-size:1.25rem; font-weight:500; margin:0 0 0.8rem 0;">Teaching Assistantships (IIIT-Delhi)</h3>
+            <ul class="clean-list">
+              <li class="glass-card">
+                <span class="list-meta">Winter 2026 &middot; Head TA</span>
+                <strong>Computer Vision (CV)</strong> &mdash; Led project evaluations, grading rubrics, and tutorials.
+              </li>
+              <li class="glass-card">
+                <span class="list-meta">Monsoon 2025 &middot; Head TA</span>
+                <strong>Robot Intelligence (RI)</strong> &mdash; Managed robotics labs, assignments, and exams.
+              </li>
+              <li class="glass-card">
+                <span class="list-meta">Winter 2025 &middot; Teaching Assistant</span>
+                <strong>Data Structures &amp; Algorithms (DSA)</strong>
+              </li>
+              <li class="glass-card">
+                <span class="list-meta">Monsoon 2024 &middot; Teaching Assistant</span>
+                <strong>Introduction to Human Computer Interaction (IHCI)</strong>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 style="font-family:var(--font-serif); font-size:1.25rem; font-weight:500; margin:0 0 0.8rem 0;">Talks, Judging &amp; Honors</h3>
+            <ul class="clean-list">
+              <li class="glass-card">
+                <span class="list-meta">2026 &middot; Edinburgh, UK</span>
+                <strong>ACM HRI Pioneers Presenter</strong> &mdash; <em>Towards Falsifiable Grammars of HRI</em>.
+              </li>
+              <li class="glass-card">
+                <span class="list-meta">2025 &middot; Hyderabad &amp; Global</span>
+                <strong>IEEE ICASSP 2025 Presenter</strong> &amp; <strong>CVPR MedSegFM 2025</strong> (Ranked 4th / 210 globally).
+              </li>
+              <li class="glass-card">
+                <span class="list-meta">2022 &ndash; 2025 &middot; National Hackathons</span>
+                <strong>Judge &amp; Mentor:</strong> Smart India Hackathon 2025 (Delhi), SIH 2024 (ISRO Nodal Centre, Gujarat), and Toycathon India 2022.
+              </li>
+              <li class="glass-card">
+                <span class="list-meta">2018 &ndash; 2021 &middot; Awards</span>
+                <strong>JK Pal Best Student Award</strong> (IEEE Delhi Section, 2021); Winner, SIH 2018 (CSIR Pune); Finalist, SIH 2019 (Guwahati).
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CONTACT ==================== -->
+      <section id="contact" aria-labelledby="contact-heading">
+        <p class="section-eyebrow">Connect</p>
+        <h2 class="section-heading" id="contact-heading">Contact &amp; Collaboration</h2>
+
+        <div class="grid-2">
+          <div class="glass-card info-card">
+            <h3>Academic Office &amp; Email</h3>
+            <p><strong>Institutional:</strong> <a class="ext-link" href="mailto:vinayv@iiitd.ac.in">vinayv@iiitd.ac.in</a></p>
+            <p><strong>Personal:</strong> <a class="ext-link" href="mailto:vermavinay982@gmail.com">vermavinay982@gmail.com</a></p>
+            <p><strong>Location:</strong> R&amp;D Building, IIIT-Delhi, Okhla Industrial Estate, Phase III, New Delhi &ndash; 110020, India.</p>
+            <p><strong>Office Hours:</strong> By email appointment for course students, thesis discussions, and lab visits.</p>
+          </div>
+
+          <div class="glass-card info-card">
+            <h3>Research &amp; Technical Advisory</h3>
+            <p>Open to research collaborations on <strong>deepfake physics &amp; visual AI security</strong>, <strong>semantic scene graphs</strong>, <strong>multi-robot perception</strong>, and <strong>edge-deployed medical or surveillance vision</strong>.</p>
+            <p>Available for selective peer-reviewing, hackathon judging/mentorship, and computer vision architecture advisory.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 Vinay Kumar Verma &middot; IIIT-Delhi</span>
+      <div class="footer-links">
+        <a href="#home" class="ext-link">Top</a>
+        <a href="data/vinay_cv.pdf" target="_blank" rel="noopener" class="ext-link">CV PDF<span class="ext-arrow">&nearr;</span></a>
+        <a href="blog/index.html" class="ext-link">Blog<span class="ext-arrow">&nearr;</span></a>
+        <a href="https://github.com/vermavinay982" target="_blank" rel="noopener" class="ext-link">GitHub<span class="ext-arrow">&nearr;</span></a>
+        <a href="https://scholar.google.com/citations?user=yb0OBZIAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener" class="ext-link">Scholar<span class="ext-arrow">&nearr;</span></a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== FLOATING DISCOVERY TOOLTIP CARD ==================== -->
+  <aside class="floating-discovery" id="discovery-card" aria-live="polite">
+    <div class="discovery-head">
+      <span class="discovery-eyebrow" id="disc-tag">Node Energized</span>
+      <button class="action-btn sm" id="disc-close-btn" type="button" aria-label="Close skill card">&times;</button>
+    </div>
+    <h4 id="disc-title">Deepfake Physics</h4>
+    <p id="disc-body"></p>
+    <div class="discovery-foot">
+      <span id="disc-stat">1 / 6 Illuminated</span>
+      <button class="action-btn sm" id="disc-next-btn" type="button">Next Node &rarr;</button>
+    </div>
+  </aside>
+
+  <!-- ==================== MINIMAL EXPLORER HUD (Only active in Spacebar Mode) ==================== -->
+  <div class="explorer-hud" id="explorer-hud" role="status" aria-live="polite">
+    <span><strong style="color:var(--gold);">EXPLORER MODE</strong></span>
+    <span>Move: <span class="kbd">Mouse</span> / <span class="kbd">&larr;&rarr;</span> / <span class="kbd">A D</span></span>
+    <span>Launch Orb: <span class="kbd">Space</span> / <span class="kbd">Click</span></span>
+    <span>Lit: <strong id="hud-lit-count" style="color:var(--cyan);">0/6</strong></span>
+    <button class="action-btn sm" id="hud-launch-btn" type="button">Launch Orb</button>
+    <button class="action-btn sm" id="hud-exit-btn" type="button">Exit (Esc)</button>
+  </div>
+
+  <!-- ==================== HIDDEN EASTER EGG (Unlocked when all 6 nodes glow) ==================== -->
+  <aside class="easter-egg-banner" id="easter-egg-banner" aria-live="polite">
+    <div class="discovery-head">
+      <span class="discovery-eyebrow">Neural Graph Fully Illuminated &middot; 6 / 6</span>
+      <button class="action-btn sm" id="egg-close-btn" type="button" aria-label="Close message">&times;</button>
+    </div>
+    <h4>Full Representation Synced!</h4>
+    <p>
+      You energized every node across my research graph&mdash;from deepfake physics and semantic scene graphs to edge perception and robotics. Let&rsquo;s build something verifiable together.
+    </p>
+    <div class="egg-links">
+      <a class="ext-link" href="mailto:vinayv@iiitd.ac.in">Email Me<span class="ext-arrow">&nearr;</span></a>
+      <a class="ext-link" href="https://www.linkedin.com/in/vermavinay982/" target="_blank" rel="noopener">LinkedIn<span class="ext-arrow">&nearr;</span></a>
+      <a class="ext-link" href="https://scholar.google.com/citations?user=yb0OBZIAAAAJ&hl=en&authuser=1" target="_blank" rel="noopener">Google Scholar<span class="ext-arrow">&nearr;</span></a>
+    </div>
+    <div class="egg-actions">
+      <button class="action-btn sm primary" id="egg-pulse-btn" type="button">Trigger Neural Symphony</button>
+      <button class="action-btn sm" id="egg-reset-btn" type="button">Reset Discovery</button>
+    </div>
+  </aside>
+
+  <script>
+    /* ==========================================================================
+       1. STRUCTURED PUBLICATIONS DATA
+       ========================================================================== */
+    const BASE_PUBLICATIONS = [
+      {
+        id: "verma2026falsifiable",
+        year: 2026,
+        type: "abstract",
+        badge: "Extended Abstract",
+        highlight: "HRI Pioneers 2026",
+        title: "Towards Falsifiable Grammars of HRI",
+        authors: "Vinay Kumar Verma et al.",
+        venue: "ACM/IEEE International Conference on Human-Robot Interaction (HRI 2026), Edinburgh, UK",
+        summary: "Transforms Human-Robot Interaction from descriptive analysis to a priori verification, enabling robots whose social behavior is auditable, adaptive, and certifiable.",
+        links: {},
+        bibtex: `@inproceedings{verma2026falsifiable,
+  title={Towards Falsifiable Grammars of HRI},
+  author={Verma, Vinay Kumar},
+  booktitle={Companion of the 2026 ACM/IEEE International Conference on Human-Robot Interaction (HRI Pioneers)},
+  address={Edinburgh, UK},
+  year={2026}
+}`
+      },
+      {
+        id: "verma2025medsegfm",
+        year: 2025,
+        type: "chapter",
+        badge: "Book Chapter",
+        highlight: "Ranked 4th / 210 Globally",
+        title: "3D Medical Image Intensity Prompt Generation",
+        authors: "Vinay Kumar Verma and International MedSegFM Collaborators",
+        venue: "Springer Nature — CVPR 2025 Workshop MedSegFM: Foundation Models for 3D Biomedical Segmentation",
+        summary: "Automated intensity-based thresholding strategy to generate 3D bounding-box prompts without manual annotations, boosting ultrasound Dice score from 0.30 to 0.70.",
+        links: {},
+        bibtex: `@incollection{verma2025medsegfm,
+  title={3D Medical Image Intensity Prompt Generation},
+  author={Verma, Vinay Kumar},
+  booktitle={Foundation Models for 3D Biomedical Image Segmentation (CVPR MedSegFM 2025)},
+  publisher={Springer Nature},
+  year={2025}
+}`
+      },
+      {
+        id: "subramanyam2025efficient",
+        year: 2025,
+        type: "conference",
+        badge: "Conference",
+        highlight: "",
+        title: "Efficient Localized Perception for Resource-Constrained Vision Systems",
+        authors: "A. V. Subramanyam, N. Singal, and Vinay K. Verma",
+        venue: "IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP 2025), Hyderabad, India, pp. 1–5",
+        summary: "Optimizes high-resolution visual perception for embedded and edge platforms under tight memory budgets across volumetric medical and satellite imagery.",
+        links: {
+          doi: "https://doi.org/10.1109/ICASSP49660.2025.10888483",
+          paper: "https://ieeexplore.ieee.org/document/10888483",
+          code: "https://github.com/Visual-Conception-Group/Localized-Perception-Constrained-Vision-Systems/tree/main"
+        },
+        bibtex: `@inproceedings{subramanyam2025efficient,
+  author={Subramanyam, A. V. and Singal, N. and Verma, Vinay K.},
+  booktitle={ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  title={Efficient Localized Perception for Resource-Constrained Vision Systems},
+  year={2025},
+  pages={1-5},
+  address={Hyderabad, India},
+  doi={10.1109/ICASSP49660.2025.10888483}
+}`
+      },
+      {
+        id: "verma2025neurohri",
+        year: 2025,
+        type: "abstract",
+        badge: "Abstract",
+        highlight: "",
+        title: "Toward Falsifiable Grammars for NeuroDesign in HRI",
+        authors: "Vinay Kumar Verma et al.",
+        venue: "NeuroHRI 2025",
+        summary: "Aligns formal verification methods with neuro-cognitive fluidity in everyday coordination by binding interaction operators to measurable neuro-temporal budgets.",
+        links: {},
+        bibtex: `@inproceedings{verma2025neurohri,
+  title={Toward Falsifiable Grammars for NeuroDesign in HRI},
+  author={Verma, Vinay Kumar},
+  booktitle={NeuroHRI 2025},
+  year={2025}
+}`
+      },
+      {
+        id: "iiitd2025patent",
+        year: 2025,
+        type: "patent",
+        badge: "Patent",
+        highlight: "Published U/S 11A",
+        title: "A Method to Train Deep Learning Model",
+        authors: "Applicant: Indraprastha Institute of Information Technology Delhi (Inventor: Vinay Kumar Verma et al.)",
+        venue: "Indian Patent App. No. 202411050462 — Filed Jul 2, 2024; Published Sep 12, 2025",
+        summary: "Proposes a method for improving deep learning model training efficiency and predictive performance.",
+        links: {},
+        bibtex: `@misc{iiitd2025patent,
+  title={A Method to Train Deep Learning Model},
+  author={Verma, Vinay Kumar},
+  howpublished={Indian Patent Application No. 202411050462, Indraprastha Institute of Information Technology Delhi},
+  note={Filed July 2, 2024; Published September 12, 2025},
+  year={2025}
+}`
+      },
+      {
+        id: "verma2020patient",
+        year: 2020,
+        type: "conference",
+        badge: "Conference",
+        highlight: "",
+        title: "Patient Identification using Facial Recognition",
+        authors: "V. K. Verma, V. Kansal, and P. Bhatnagar",
+        venue: "2020 International Conference on Futuristic Technologies in Control Systems & Renewable Energy (ICFCR), Malappuram, India, pp. 1–7",
+        summary: "Uses facial feature embeddings to assign unique patient identifiers for electronic medical health records, improving hospital workflows.",
+        links: {
+          doi: "https://doi.org/10.1109/ICFCR50903.2020.9250002",
+          paper: "https://ieeexplore.ieee.org/document/9250002"
+        },
+        bibtex: `@inproceedings{verma2020patient,
+  author={Verma, V. K. and Kansal, V. and Bhatnagar, P.},
+  booktitle={2020 International Conference on Futuristic Technologies in Control Systems & Renewable Energy (ICFCR)},
+  title={Patient Identification using Facial Recognition},
+  year={2020},
+  pages={1-7},
+  address={Malappuram, India},
+  doi={10.1109/ICFCR50903.2020.9250002}
+}`
+      }
+    ];
+
+    /* ==========================================================================
+       2. THEME, NAV & CV TABS
+       ========================================================================== */
+    const THEME_KEY = 'vkv_theme_v2';
+    const rootEl = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    function applyTheme(theme) {
+      rootEl.setAttribute('data-theme', theme);
+      themeIcon.innerHTML = theme === 'dark' ? '&#9728;' : '&#9790;';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    themeToggle.addEventListener('click', () => {
+      applyTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const navLinks = document.getElementById('nav-links');
+    mobileBtn.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      mobileBtn.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.querySelectorAll('.cv-tabs .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cv-tabs .chip-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.cv-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ==========================================================================
+       3. PUBLICATIONS RENDERING & BIBTEX IMPORTER
+       ========================================================================== */
+    const IMPORT_KEY = 'vkv_imported_pubs';
+    let importedPubs = [];
+    try { importedPubs = JSON.parse(localStorage.getItem(IMPORT_KEY) || '[]'); } catch { importedPubs = []; }
+
+    let activeType = 'all';
+    let activeYear = 'all';
+    let searchQuery = '';
+
+    const pubListEl = document.getElementById('pub-list');
+    const pubCountEl = document.getElementById('pub-count');
+    const yearFilterEl = document.getElementById('year-filter');
+    const searchInputEl = document.getElementById('pub-search');
+
+    function getAllPubs() {
+      return [...importedPubs, ...BASE_PUBLICATIONS].sort((a, b) => (b.year || 0) - (a.year || 0));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function highlightSelf(authors) {
+      return escapeHtml(authors).replace(/(Vinay(?:\s+Kumar|\s+K\.)?\s+Verma|V\.\s*K\.\s*Verma)/gi, '<strong>$1</strong>');
+    }
+
+    function populateYears() {
+      const prev = yearFilterEl.value;
+      const years = [...new Set(getAllPubs().map(p => p.year).filter(Boolean))].sort((a, b) => b - a);
+      yearFilterEl.innerHTML = '<option value="all">All Years</option>' +
+        years.map(y => `<option value="${y}">${y}</option>`).join('');
+      if ([...yearFilterEl.options].some(o => o.value === prev)) yearFilterEl.value = prev;
+    }
+
+    function renderPublications() {
+      const all = getAllPubs();
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = all.filter(p => {
+        const matchType = activeType === 'all' || p.type === activeType;
+        const matchYear = activeYear === 'all' || String(p.year) === String(activeYear);
+        const hay = `${p.title} ${p.authors} ${p.venue} ${p.summary}`.toLowerCase();
+        return matchType && matchYear && (!q || hay.includes(q));
+      });
+
+      pubCountEl.textContent = `Showing ${filtered.length} of ${all.length} publication${all.length === 1 ? '' : 's'}`;
+      if (!filtered.length) {
+        pubListEl.innerHTML = `<div class="glass-card pub-item"><p class="pub-summary" style="margin:0;">No publications match the current filter.</p></div>`;
+        return;
+      }
+
+      pubListEl.innerHTML = filtered.map(p => {
+        const extLinks = [];
+        if (p.links && p.links.paper) extLinks.push(`<a class="ext-link" href="${escapeHtml(p.links.paper)}" target="_blank" rel="noopener">Paper<span class="ext-arrow">&nearr;</span></a>`);
+        if (p.links && p.links.doi) extLinks.push(`<a class="ext-link" href="${escapeHtml(p.links.doi)}" target="_blank" rel="noopener">DOI<span class="ext-arrow">&nearr;</span></a>`);
+        if (p.links && p.links.code) extLinks.push(`<a class="ext-link" href="${escapeHtml(p.links.code)}" target="_blank" rel="noopener">Code<span class="ext-arrow">&nearr;</span></a>`);
+        if (p.links && p.links.pdf) extLinks.push(`<a class="ext-link" href="${escapeHtml(p.links.pdf)}" target="_blank" rel="noopener">PDF<span class="ext-arrow">&nearr;</span></a>`);
+
+        return `
+          <article class="glass-card pub-item">
+            <div class="pub-badges">
+              <span class="badge ${escapeHtml(p.type)}">${escapeHtml(p.badge || p.type)}</span>
+              <span class="badge">${escapeHtml(p.year)}</span>
+              ${p.highlight ? `<span class="badge highlight">${escapeHtml(p.highlight)}</span>` : ''}
+            </div>
+            <h3 class="pub-title">${escapeHtml(p.title)}</h3>
+            <p class="pub-authors">${highlightSelf(p.authors)}</p>
+            <p class="pub-venue">${escapeHtml(p.venue)}</p>
+            ${p.summary ? `<p class="pub-summary">${escapeHtml(p.summary)}</p>` : ''}
+            <div class="pub-footer">
+              <div class="pub-ext-links">${extLinks.join('')}</div>
+              <div class="pub-btn-actions">
+                <button class="action-btn sm" type="button" data-copy-bib="${escapeHtml(p.id)}">Copy BibTeX</button>
+                <button class="action-btn sm" type="button" data-toggle-bib="${escapeHtml(p.id)}">View BibTeX</button>
+              </div>
+            </div>
+            <pre class="bibtex-box" id="bib-${escapeHtml(p.id)}">${escapeHtml(p.bibtex)}</pre>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('type-filters').addEventListener('click', e => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      document.querySelectorAll('#type-filters .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeType = btn.dataset.type;
+      renderPublications();
+    });
+    yearFilterEl.addEventListener('change', () => { activeYear = yearFilterEl.value; renderPublications(); });
+    searchInputEl.addEventListener('input', () => { searchQuery = searchInputEl.value; renderPublications(); });
+
+    pubListEl.addEventListener('click', async e => {
+      const copyBtn = e.target.closest('[data-copy-bib]');
+      if (copyBtn) {
+        const pub = getAllPubs().find(p => p.id === copyBtn.dataset.copyBib);
+        if (!pub) return;
+        try { await navigator.clipboard.writeText(pub.bibtex); } catch {
+          const ta = document.createElement('textarea');
+          ta.value = pub.bibtex; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        setTimeout(() => { copyBtn.textContent = orig; copyBtn.classList.remove('copied'); }, 1500);
+        return;
+      }
+      const toggleBtn = e.target.closest('[data-toggle-bib]');
+      if (toggleBtn) {
+        const box = document.getElementById('bib-' + toggleBtn.dataset.toggleBib);
+        if (box) {
+          const open = box.classList.toggle('open');
+          toggleBtn.textContent = open ? 'Hide BibTeX' : 'View BibTeX';
+        }
+      }
+    });
+
+    function parseBibtexEntries(raw) {
+      const entries = [];
+      const chunks = raw.split(/(?=@[a-zA-Z]+\s*\{)/g).map(s => s.trim()).filter(Boolean);
+      chunks.forEach((chunk, idx) => {
+        const head = chunk.match(/^@([a-zA-Z]+)\s*\{\s*([^,\s]+)\s*,([\s\S]*)\}\s*$/);
+        if (!head) return;
+        const fields = {};
+        const rx = /([a-zA-Z]+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|"([^"]*)"|(\d+))/g;
+        let m;
+        while ((m = rx.exec(head[3])) !== null) {
+          fields[m[1].toLowerCase()] = (m[2] || m[3] || m[4] || '').replace(/\s+/g, ' ').trim();
+        }
+        if (!fields.title) return;
+        const map = {
+          inproceedings: ['conference', 'Conference'],
+          article: ['journal', 'Journal'],
+          incollection: ['chapter', 'Book Chapter'],
+          patent: ['patent', 'Patent']
+        };
+        const [mappedType, badge] = map[head[1].toLowerCase()] || ['preprint', 'Preprint'];
+        const links = {};
+        if (fields.doi) links.doi = fields.doi.startsWith('http') ? fields.doi : `https://doi.org/${fields.doi}`;
+        if (fields.url) links.paper = fields.url;
+        entries.push({
+          id: `${head[2]}_${Date.now()}_${idx}`,
+          year: parseInt(fields.year, 10) || new Date().getFullYear(),
+          type: mappedType, badge, highlight: 'Imported',
+          title: fields.title,
+          authors: fields.author || 'Vinay Kumar Verma',
+          venue: fields.booktitle || fields.journal || fields.howpublished || 'Preprint',
+          summary: fields.note || '',
+          links, bibtex: chunk
+        });
+      });
+      return entries;
+    }
+
+    const importStatus = document.getElementById('import-status');
+    document.getElementById('parse-bibtex-btn').addEventListener('click', () => {
+      const parsed = parseBibtexEntries(document.getElementById('bibtex-input').value.trim());
+      if (!parsed.length) { importStatus.textContent = 'No valid BibTeX entry detected.'; return; }
+      importedPubs = [...parsed, ...importedPubs];
+      localStorage.setItem(IMPORT_KEY, JSON.stringify(importedPubs));
+      populateYears(); renderPublications();
+      document.getElementById('bibtex-input').value = '';
+      importStatus.textContent = `Imported ${parsed.length} entr${parsed.length === 1 ? 'y' : 'ies'}.`;
+    });
+    document.getElementById('export-json-btn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(getAllPubs(), null, 2)); } catch {}
+      importStatus.textContent = 'Copied full PUBLICATIONS JSON.';
+    });
+    document.getElementById('reset-imported-btn').addEventListener('click', () => {
+      importedPubs = []; localStorage.removeItem(IMPORT_KEY);
+      populateYears(); renderPublications();
+      importStatus.textContent = 'Cleared imported entries.';
+    });
+
+    populateYears();
+    renderPublications();
+
+    /* ==========================================================================
+       4. FULL-SCREEN LIVING NEURAL NETWORK + SPACEBAR POSITIVE DISCOVERY ENGINE
+       ========================================================================== */
+    (() => {
+      const canvas = document.getElementById('neural-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const navExplorerBtn = document.getElementById('nav-explorer-btn');
+      const heroExplorerBtn = document.getElementById('hero-explorer-btn');
+      const pulseNetBtn = document.getElementById('pulse-net-btn');
+      const illuminateOneBtn = document.getElementById('illuminate-one-btn');
+      const litCounterEl = document.getElementById('lit-counter');
+
+      const hudEl = document.getElementById('explorer-hud');
+      const hudLitCount = document.getElementById('hud-lit-count');
+      const hudLaunchBtn = document.getElementById('hud-launch-btn');
+      const hudExitBtn = document.getElementById('hud-exit-btn');
+
+      const discCard = document.getElementById('discovery-card');
+      const discTag = document.getElementById('disc-tag');
+      const discTitle = document.getElementById('disc-title');
+      const discBody = document.getElementById('disc-body');
+      const discStat = document.getElementById('disc-stat');
+      const discCloseBtn = document.getElementById('disc-close-btn');
+      const discNextBtn = document.getElementById('disc-next-btn');
+
+      const eggBanner = document.getElementById('easter-egg-banner');
+      const eggCloseBtn = document.getElementById('egg-close-btn');
+      const eggPulseBtn = document.getElementById('egg-pulse-btn');
+      const eggResetBtn = document.getElementById('egg-reset-btn');
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Core Skills & Qualifications embedded directly into the living neural graph
+      const SKILL_DEFINITIONS = [
+        {
+          id: 'deepfake',
+          label: 'DEEPFAKE PHYSICS',
+          category: 'PhD Research · Visual AI Security',
+          accent: '#00F0FF',
+          nx: 0.12, ny: 0.24,
+          detail: 'Modeling Deepfake Physics for Understanding & Detection at IIIT-Delhi (Advisor: Dr. Arun Balaji)—auditing geometric, physical, and temporal consistency in synthetic media.'
+        },
+        {
+          id: 'scenegraphs',
+          label: 'SCENE GRAPHS',
+          category: 'Structured World Models',
+          accent: '#A855F7',
+          nx: 0.88, ny: 0.25,
+          detail: 'Designing semantic & geometric scene graphs from multi-view cameras for multi-robot perception, camera calibration, and interpretable spatial reasoning.'
+        },
+        {
+          id: 'edgevision',
+          label: 'EDGE VISION',
+          category: 'ICASSP 2025 · CVPR MedSegFM (4th/210)',
+          accent: '#FACC15',
+          nx: 0.11, ny: 0.56,
+          detail: 'Resource-efficient 3D medical & satellite segmentation on NVIDIA Jetson. Intensity-prompted MedSegFM pipeline lifted ultrasound Dice score from 0.30 to 0.70.'
+        },
+        {
+          id: 'robotics',
+          label: 'ROBOTICS & HRI',
+          category: 'ACM HRI 2026 Pioneers · Manipulation',
+          accent: '#00F0FF',
+          nx: 0.89, ny: 0.56,
+          detail: 'Falsifiable grammars for verifiable HRI (Edinburgh 2026), sensorless joint-current force estimation on uFactory Lite6, xArm 6 sorting, AprilTags, and ROS2/Gazebo.'
+        },
+        {
+          id: 'scale',
+          label: 'SCALE & SYSTEMS',
+          category: '6+ Years Industry Engineering',
+          accent: '#A855F7',
+          nx: 0.22, ny: 0.78,
+          detail: 'Shipped production CV across Stats Perform (85%→98% tracking, 90%+ Jersey OCR), Fynd (2.5M+ CV API req/day on K8s), and Wobot (100+ multi-camera CCTV feeds).'
+        },
+        {
+          id: 'genai',
+          label: 'GENAI & HEALTH',
+          category: 'Clinical & Multi-Agent Systems',
+          accent: '#FACC15',
+          nx: 0.78, ny: 0.78,
+          detail: 'Led 3 engineers & 2 doctors with PGIMER on a local OPD clinical record system, plus MOA (CrewAI research synthesis) and ResearchBuddy RAG QA.'
+        }
+      ];
+
+      let ambientNodes = [];
+      let skillNodes = [];
+      let orbs = [];
+      let pulses = [];
+      let shockwaves = [];
+      let particles = [];
+
+      let explorerActive = false;
+      let celebrationUnlocked = false;
+      let lastRevealedId = null;
+
+      const mouse = { x: W * 0.5, y: H * 0.5, active: false };
+      const keys = { left: false, right: false };
+
+      const avatar = {
+        x: W * 0.5,
+        targetX: W * 0.5,
+        y: H + 60,
+        targetY: H + 60,
+        vx: 0,
+        facing: 0,
+        cooldown: 0,
+        chargeFlash: 0
+      };
+
+      const PALETTE = ['#00F0FF', '#A855F7', '#FACC15'];
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Reposition skill node home anchors cleanly inside margins
+        skillNodes.forEach(s => {
+          s.homeX = Math.max(76, Math.min(W - 76, s.nx * W));
+          s.homeY = Math.max(105, Math.min(H - 135, s.ny * H));
+        });
+
+        avatar.targetY = explorerActive ? H - 56 : H + 70;
+        avatar.x = Math.max(40, Math.min(W - 40, avatar.x));
+        avatar.targetX = Math.max(40, Math.min(W - 40, avatar.targetX));
+      }
+
+      function initNetwork() {
+        ambientNodes = [];
+        const count = W < 700 ? 34 : 58;
+        for (let i = 0; i < count; i++) {
+          ambientNodes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: (Math.random() - 0.5) * 0.55,
+            r: 1.8 + Math.random() * 2.2,
+            color: PALETTE[i % PALETTE.length],
+            phase: Math.random() * Math.PI * 2,
+            energy: 0
+          });
+        }
+
+        skillNodes = SKILL_DEFINITIONS.map((def, idx) => {
+          const hx = Math.max(76, Math.min(W - 76, def.nx * W));
+          const hy = Math.max(105, Math.min(H - 135, def.ny * H));
+          return {
+            ...def,
+            homeX: hx,
+            homeY: hy,
+            x: hx,
+            y: hy,
+            phase: idx * 1.15,
+            lit: false,
+            glow: 0,
+            pulseRing: 0,
+            r: 15
+          };
+        });
+      }
+
+      function updateLitCounters() {
+        const litCount = skillNodes.filter(s => s.lit).length;
+        const total = skillNodes.length;
+        litCounterEl.textContent = `${litCount} / ${total}`;
+        hudLitCount.textContent = `${litCount}/${total}`;
+      }
+
+      function showDiscoveryCard(node) {
+        lastRevealedId = node.id;
+        const litCount = skillNodes.filter(s => s.lit).length;
+        discTag.textContent = node.category;
+        discTitle.textContent = node.label;
+        discBody.textContent = node.detail;
+        discStat.textContent = `${litCount} / ${skillNodes.length} Nodes Illuminated`;
+        discCard.style.borderColor = node.accent;
+        discCard.classList.add('visible');
+      }
+
+      function spawnShockwave(x, y, color, maxR = 140, width = 2.6) {
+        shockwaves.push({ x, y, r: 8, maxR, color, alpha: 0.95, width });
+      }
+
+      function spawnSparks(x, y, color, count = 18) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.random() * 4.4;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            life: 1,
+            decay: 0.018 + Math.random() * 0.018,
+            size: 1.6 + Math.random() * 2.4,
+            color
+          });
+        }
+      }
+
+      function sendSynapticCascade(originX, originY, color, maxTargets = 10) {
+        const all = [...ambientNodes, ...skillNodes];
+        const sorted = all
+          .map(n => ({ n, d: Math.hypot(n.x - originX, n.y - originY) }))
+          .filter(o => o.d > 12 && o.d < 340)
+          .sort((a, b) => a.d - b.d)
+          .slice(0, maxTargets);
+
+        sorted.forEach(({ n }) => {
+          pulses.push({
+            ax: originX, ay: originY,
+            target: n,
+            t: 0,
+            speed: 0.032 + Math.random() * 0.024,
+            color
+          });
+        });
+      }
+
+      function triggerGlobalSymphony() {
+        const cx = W * 0.5, cy = H * 0.48;
+        spawnShockwave(cx, cy, '#00F0FF', Math.max(W, H) * 0.7, 3.2);
+        setTimeout(() => spawnShockwave(cx, cy, '#A855F7', Math.max(W, H) * 0.65, 2.6), 140);
+        setTimeout(() => spawnShockwave(cx, cy, '#FACC15', Math.max(W, H) * 0.6, 2.4), 280);
+
+        skillNodes.forEach((s, idx) => {
+          setTimeout(() => {
+            s.pulseRing = 1;
+            spawnShockwave(s.x, s.y, s.accent, 160, 2.4);
+            spawnSparks(s.x, s.y, s.accent, 22);
+            sendSynapticCascade(s.x, s.y, s.accent, 14);
+          }, idx * 90);
+        });
+
+        ambientNodes.forEach(n => { n.energy = 1; });
+      }
+
+      function energizeSkillNode(node) {
+        const wasLit = node.lit;
+        node.lit = true;
+        node.glow = 1;
+        node.pulseRing = 1;
+
+        spawnShockwave(node.x, node.y, node.accent, 185, 3);
+        spawnShockwave(node.x, node.y, '#FFFFFF', 95, 1.5);
+        spawnSparks(node.x, node.y, node.accent, 26);
+        sendSynapticCascade(node.x, node.y, node.accent, 14);
+
+        updateLitCounters();
+        showDiscoveryCard(node);
+
+        if (!wasLit && skillNodes.every(s => s.lit) && !celebrationUnlocked) {
+          celebrationUnlocked = true;
+          setTimeout(() => {
+            triggerGlobalSymphony();
+            eggBanner.classList.add('visible');
+          }, 360);
+        }
+      }
+
+      function setExplorerMode(active) {
+        explorerActive = active;
+        avatar.targetY = active ? H - 56 : H + 70;
+        hudEl.classList.toggle('visible', active);
+        heroExplorerBtn.classList.toggle('active-mode', active);
+        navExplorerBtn.classList.toggle('active-mode', active);
+        heroExplorerBtn.innerHTML = active ? '&#9889; Explorer Active (Esc to Exit)' : '&#9889; Activate Spacebar Mode';
+        navExplorerBtn.innerHTML = active ? '&#10022; Explorer Active' : '&#10022; Spacebar Mode';
+
+        if (active) {
+          spawnShockwave(avatar.x, H - 56, '#00F0FF', 130, 2.2);
+          sendSynapticCascade(avatar.x, H - 56, '#00F0FF', 8);
+        }
+      }
+
+      function launchOrb(targetNode = null) {
+        if (avatar.cooldown > 0 && !targetNode) return;
+        avatar.cooldown = 12;
+        avatar.chargeFlash = 1;
+
+        const startX = avatar.x;
+        const startY = Math.min(avatar.y, H - 54) - 24;
+
+        // Determine launch vector: toward explicit target, or slight aim toward cursor / nearest dormant node above
+        let vx = 0, vy = -11.5;
+        let homingTarget = targetNode;
+
+        if (!homingTarget) {
+          // Aim slightly toward pointer if pointer is above avatar
+          if (mouse.active && mouse.y < startY - 40) {
+            const dx = mouse.x - startX;
+            const dy = mouse.y - startY;
+            const dist = Math.hypot(dx, dy) || 1;
+            const spd = 12;
+            vx = (dx / dist) * spd;
+            vy = Math.min(-4.5, (dy / dist) * spd);
+          } else {
+            vx = avatar.vx * 0.25;
+            vy = -12;
+          }
+
+          // Gentle magnetic assist toward a dormant skill node near the shot cone
+          const dormant = skillNodes.filter(s => !s.lit);
+          let bestCandidate = null, bestScore = Infinity;
+          dormant.forEach(s => {
+            const dx = s.x - startX;
+            const dy = s.y - startY;
+            if (dy < -20) {
+              const lateral = Math.abs(dx - (vx / Math.abs(vy)) * Math.abs(dy));
+              if (lateral < 120 && lateral < bestScore) {
+                bestScore = lateral;
+                bestCandidate = s;
+              }
+            }
+          });
+          homingTarget = bestCandidate;
+        } else {
+          const dx = targetNode.x - startX;
+          const dy = targetNode.y - startY;
+          const dist = Math.hypot(dx, dy) || 1;
+          vx = (dx / dist) * 12.5;
+          vy = (dy / dist) * 12.5;
+        }
+
+        const color = homingTarget ? homingTarget.accent : PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        orbs.push({
+          x: startX, y: startY, vx, vy,
+          r: 6.5, color,
+          target: homingTarget,
+          trail: [],
+          life: 160
+        });
+        spawnSparks(startX, startY, color, 8);
+      }
+
+      // Interactive Button Bindings (100% On-Page Immediate Actions)
+      heroExplorerBtn.addEventListener('click', () => setExplorerMode(!explorerActive));
+      navExplorerBtn.addEventListener('click', () => setExplorerMode(!explorerActive));
+      hudExitBtn.addEventListener('click', () => setExplorerMode(false));
+      hudLaunchBtn.addEventListener('click', () => launchOrb());
+
+      pulseNetBtn.addEventListener('click', () => {
+        const rx = W * (0.28 + Math.random() * 0.44);
+        const ry = H * (0.25 + Math.random() * 0.45);
+        const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        spawnShockwave(rx, ry, c, Math.max(W, H) * 0.45, 2.4);
+        sendSynapticCascade(rx, ry, c, 18);
+        ambientNodes.forEach(n => {
+          if (Math.hypot(n.x - rx, n.y - ry) < 320) n.energy = 1;
+        });
+      });
+
+      function illuminateNextSkill() {
+        const dormant = skillNodes.filter(s => !s.lit);
+        const chosen = dormant.length
+          ? dormant[Math.floor(Math.random() * dormant.length)]
+          : skillNodes[(skillNodes.findIndex(s => s.id === lastRevealedId) + 1) % skillNodes.length];
+        if (!explorerActive) setExplorerMode(true);
+        avatar.targetX = Math.max(50, Math.min(W - 50, chosen.x));
+        launchOrb(chosen);
+      }
+
+      illuminateOneBtn.addEventListener('click', illuminateNextSkill);
+      discNextBtn.addEventListener('click', illuminateNextSkill);
+      discCloseBtn.addEventListener('click', () => discCard.classList.remove('visible'));
+      eggCloseBtn.addEventListener('click', () => eggBanner.classList.remove('visible'));
+      eggPulseBtn.addEventListener('click', triggerGlobalSymphony);
+      eggResetBtn.addEventListener('click', () => {
+        celebrationUnlocked = false;
+        skillNodes.forEach(s => { s.lit = false; s.glow = 0; });
+        eggBanner.classList.remove('visible');
+        discCard.classList.remove('visible');
+        updateLitCounters();
+      });
+
+      // Keyboard Controls: Space activates Explorer Mode & launches orbs; Escape exits keeping lit nodes glowing
+      window.addEventListener('keydown', e => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (e.target && e.target.isContentEditable)) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!explorerActive) {
+            setExplorerMode(true);
+            // Fire an immediate welcoming orb if a dormant node is nearby
+            setTimeout(() => launchOrb(), 160);
+          } else {
+            launchOrb();
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (explorerActive) setExplorerMode(false);
+          discCard.classList.remove('visible');
+          return;
+        }
+        if (explorerActive) {
+          const k = e.key.toLowerCase();
+          if (k === 'arrowleft' || k === 'a') keys.left = true;
+          if (k === 'arrowright' || k === 'd') keys.right = true;
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') keys.left = false;
+        if (k === 'arrowright' || k === 'd') keys.right = false;
+      });
+
+      // Pointer & Touch interaction directly with the live neural canvas
+      window.addEventListener('mousemove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+        if (explorerActive) {
+          avatar.targetX = Math.max(40, Math.min(W - 40, e.clientX));
+        }
+      });
+
+      window.addEventListener('touchmove', e => {
+        if (explorerActive && e.touches[0]) {
+          mouse.x = e.touches[0].clientX;
+          mouse.y = e.touches[0].clientY;
+          mouse.active = true;
+          avatar.targetX = Math.max(40, Math.min(W - 40, e.touches[0].clientX));
+        }
+      }, { passive: true });
+
+      window.addEventListener('click', e => {
+        // Ignore clicks on UI controls, links, cards, inputs
+        if (e.target.closest('button, a, input, select, textarea, details, summary, .glass-card, .floating-discovery, .explorer-hud, .easter-egg-banner, header')) {
+          return;
+        }
+        const cx = e.clientX, cy = e.clientY;
+
+        // Direct click on a skill node energizes/inspects it immediately
+        const hitSkill = skillNodes.find(s => Math.hypot(s.x - cx, s.y - cy) < 34);
+        if (hitSkill) {
+          energizeSkillNode(hitSkill);
+          return;
+        }
+
+        if (explorerActive) {
+          launchOrb();
+        } else {
+          // Subtle ambient synaptic ripple wherever user clicks open canvas
+          const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+          spawnShockwave(cx, cy, c, 120, 1.8);
+          sendSynapticCascade(cx, cy, c, 8);
+        }
+      });
+
+      // Physics & Animation Loop (60fps)
+      let frame = 0;
+
+      function update() {
+        frame++;
+
+        // Ambient neurons drift organically
+        ambientNodes.forEach(n => {
+          n.phase += 0.015;
+          n.vx += Math.sin(n.phase) * 0.004;
+          n.vy += Math.cos(n.phase * 0.9) * 0.004;
+
+          // Gentle cursor curiosity pull/drift
+          if (mouse.active) {
+            const dx = mouse.x - n.x;
+            const dy = mouse.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 170 && dist > 35) {
+              n.vx += (dx / dist) * 0.012;
+              n.vy += (dy / dist) * 0.012;
+            }
+          }
+
+          n.vx = Math.max(-0.85, Math.min(0.85, n.vx * 0.992));
+          n.vy = Math.max(-0.85, Math.min(0.85, n.vy * 0.992));
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < -20) n.x = W + 20;
+          if (n.x > W + 20) n.x = -20;
+          if (n.y < -20) n.y = H + 20;
+          if (n.y > H + 20) n.y = -20;
+
+          if (n.energy > 0) n.energy = Math.max(0, n.energy - 0.014);
+        });
+
+        // Skill nodes float softly around their balanced screen anchors
+        skillNodes.forEach(s => {
+          s.phase += 0.018;
+          s.x = s.homeX + Math.sin(s.phase) * 14;
+          s.y = s.homeY + Math.cos(s.phase * 0.85) * 10;
+          if (s.lit) {
+            s.glow = Math.min(1, s.glow + 0.04);
+          }
+          if (s.pulseRing > 0) s.pulseRing = Math.max(0, s.pulseRing - 0.02);
+        });
+
+        // Spontaneous organic neural pulses so background feels truly alive
+        if (frame % 26 === 0 && ambientNodes.length > 2) {
+          const src = ambientNodes[Math.floor(Math.random() * ambientNodes.length)];
+          const near = ambientNodes.find(other => other !== src && Math.hypot(other.x - src.x, other.y - src.y) < 185);
+          if (near) {
+            pulses.push({
+              ax: src.x, ay: src.y, target: near, t: 0,
+              speed: 0.025 + Math.random() * 0.02,
+              color: src.color
+            });
+          }
+        }
+
+        // Update Avatar smooth kinematics
+        if (explorerActive) {
+          if (keys.left) avatar.targetX -= 9.5;
+          if (keys.right) avatar.targetX += 9.5;
+          avatar.targetX = Math.max(36, Math.min(W - 36, avatar.targetX));
+        }
+        const prevX = avatar.x;
+        avatar.x += (avatar.targetX - avatar.x) * 0.16;
+        avatar.y += (avatar.targetY - avatar.y) * 0.14;
+        avatar.vx = avatar.x - prevX;
+        avatar.facing = Math.max(-1, Math.min(1, avatar.vx * 0.12));
+        if (avatar.cooldown > 0) avatar.cooldown--;
+        if (avatar.chargeFlash > 0) avatar.chargeFlash = Math.max(0, avatar.chargeFlash - 0.07);
+
+        // Update Energy Orbs
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          const o = orbs[i];
+          o.trail.push({ x: o.x, y: o.y });
+          if (o.trail.length > 14) o.trail.shift();
+
+          if (o.target) {
+            const dx = o.target.x - o.x;
+            const dy = o.target.y - o.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            o.vx += (dx / dist) * 0.95;
+            o.vy += (dy / dist) * 0.95;
+            const spd = Math.hypot(o.vx, o.vy);
+            if (spd > 13.5) { o.vx = (o.vx / spd) * 13.5; o.vy = (o.vy / spd) * 13.5; }
+          }
+
+          o.x += o.vx;
+          o.y += o.vy;
+          o.life--;
+
+          // Energize ambient neurons as orb streaks past
+          ambientNodes.forEach(n => {
+            if (Math.hypot(n.x - o.x, n.y - o.y) < 55) n.energy = Math.max(n.energy, 0.85);
+          });
+
+          // Check constructive hit on any skill node
+          let hit = false;
+          for (let j = 0; j < skillNodes.length; j++) {
+            const s = skillNodes[j];
+            if (Math.hypot(o.x - s.x, o.y - s.y) < s.r + o.r + 10) {
+              energizeSkillNode(s);
+              hit = true;
+              break;
+            }
+          }
+
+          if (hit || o.life <= 0 || o.y < -40 || o.x < -40 || o.x > W + 40) {
+            if (!hit && o.y <= 4) {
+              // Soft top-edge ripple if orb reaches the ceiling
+              spawnShockwave(o.x, 8, o.color, 65, 1.5);
+            }
+            orbs.splice(i, 1);
+          }
+        }
+
+        // Update Traveling Synaptic Pulses
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          const p = pulses[i];
+          p.t += p.speed;
+          if (p.t >= 1) {
+            if (p.target && typeof p.target.energy === 'number') p.target.energy = 1;
+            pulses.splice(i, 1);
+          }
+        }
+
+        // Update Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * 0.09 + 1.8;
+          sw.alpha *= 0.94;
+          if (sw.alpha < 0.02 || sw.r >= sw.maxR) shockwaves.splice(i, 1);
+        }
+
+        // Update Spark Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.life -= p.decay;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        const isDark = rootEl.getAttribute('data-theme') !== 'light';
+
+        // Rich atmospheric gradient backdrop
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.32, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.82);
+        if (isDark) {
+          bgGrad.addColorStop(0, '#0C1428');
+          bgGrad.addColorStop(0.55, '#070B17');
+          bgGrad.addColorStop(1, '#04060D');
+        } else {
+          bgGrad.addColorStop(0, '#FAF9F5');
+          bgGrad.addColorStop(1, '#ECEAE2');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 1. Dynamic Synapses between Ambient Neurons
+        const linkDist = W < 700 ? 125 : 165;
+        for (let i = 0; i < ambientNodes.length; i++) {
+          const a = ambientNodes[i];
+          for (let j = i + 1; j < ambientNodes.length; j++) {
+            const b = ambientNodes[j];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < linkDist) {
+              const strength = 1 - d / linkDist;
+              const boost = Math.max(a.energy, b.energy);
+              const alpha = strength * (isDark ? 0.22 + boost * 0.45 : 0.16 + boost * 0.35);
+              ctx.strokeStyle = boost > 0.25
+                ? `rgba(0, 240, 255, ${alpha})`
+                : (isDark ? `rgba(138, 165, 224, ${alpha})` : `rgba(30, 64, 130, ${alpha})`);
+              ctx.lineWidth = 0.7 + boost * 1.1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 2. Synapses connecting Skill Nodes to nearby Ambient Neurons & each other
+        skillNodes.forEach((s, idx) => {
+          ambientNodes.forEach(n => {
+            const d = Math.hypot(s.x - n.x, s.y - n.y);
+            if (d < 210) {
+              const strength = 1 - d / 210;
+              ctx.save();
+              ctx.globalAlpha = strength * (s.lit ? 0.55 : 0.16);
+              ctx.strokeStyle = s.lit ? s.accent : (isDark ? '#64748B' : '#94A3B8');
+              ctx.lineWidth = s.lit ? 1.35 : 0.75;
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(n.x, n.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+          // Long-range semantic backbone between illuminated skill nodes
+          for (let k = idx + 1; k < skillNodes.length; k++) {
+            const other = skillNodes[k];
+            if (s.lit && other.lit) {
+              ctx.save();
+              ctx.globalAlpha = 0.28;
+              const g = ctx.createLinearGradient(s.x, s.y, other.x, other.y);
+              g.addColorStop(0, s.accent);
+              g.addColorStop(1, other.accent);
+              ctx.strokeStyle = g;
+              ctx.lineWidth = 1.4;
+              ctx.setLineDash([5, 6]);
+              ctx.beginPath();
+              ctx.moveTo(s.x, s.y);
+              ctx.lineTo(other.x, other.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        });
+
+        // 3. Traveling Synaptic Light Pulses
+        pulses.forEach(p => {
+          const px = p.ax + (p.target.x - p.ax) * p.t;
+          const py = p.ay + (p.target.y - p.ay) * p.t;
+          ctx.save();
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 4. Ambient Neurons
+        ambientNodes.forEach(n => {
+          const pulse = 0.65 + 0.35 * Math.sin(n.phase * 1.4);
+          const rad = n.r + n.energy * 2.2;
+          ctx.save();
+          ctx.globalAlpha = isDark ? (0.4 + pulse * 0.35 + n.energy * 0.25) : (0.35 + n.energy * 0.4);
+          ctx.fillStyle = n.energy > 0.2 ? '#FFFFFF' : n.color;
+          if (isDark) {
+            ctx.shadowBlur = 8 + n.energy * 14;
+            ctx.shadowColor = n.color;
+          }
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 5. Key Skill / Qualification Nodes (Dormant -> Illuminated)
+        skillNodes.forEach(s => {
+          ctx.save();
+          const breathe = Math.sin(s.phase * 2) * 2;
+
+          // Outer orbital ring
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r + 7 + breathe * 0.4, 0, Math.PI * 2);
+          if (s.lit) {
+            ctx.strokeStyle = s.accent;
+            ctx.lineWidth = 1.8;
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = s.accent;
+            ctx.globalAlpha = 0.85;
+          } else {
+            ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.34)' : 'rgba(71, 85, 105, 0.34)';
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([4, 4]);
+            ctx.globalAlpha = explorerActive ? 0.72 : 0.45;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Core glowing orb
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.lit ? s.r * 0.72 : s.r * 0.48, 0, Math.PI * 2);
+          if (s.lit) {
+            const g = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r);
+            g.addColorStop(0, '#FFFFFF');
+            g.addColorStop(0.55, s.accent);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 24;
+            ctx.shadowColor = s.accent;
+          } else {
+            ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.35)' : 'rgba(100, 116, 139, 0.35)';
+            ctx.globalAlpha = explorerActive ? 0.8 : 0.5;
+          }
+          ctx.fill();
+
+          // Node Label
+          ctx.shadowBlur = 0;
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = s.lit
+            ? (isDark ? '#F8FAFC' : '#0F172A')
+            : (isDark ? 'rgba(180, 196, 224, 0.56)' : 'rgba(51, 65, 85, 0.62)');
+          ctx.globalAlpha = s.lit ? 0.96 : (explorerActive ? 0.85 : 0.55);
+          ctx.fillText(s.label, s.x, s.y + s.r + 12);
+          ctx.restore();
+        });
+
+        // 6. Shockwaves
+        shockwaves.forEach(sw => {
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = sw.alpha;
+          ctx.lineWidth = sw.width;
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = sw.color;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 7. Energy Orbs + Smooth Particle Trails
+        orbs.forEach(o => {
+          o.trail.forEach((pt, idx) => {
+            const ratio = (idx + 1) / o.trail.length;
+            ctx.save();
+            ctx.globalAlpha = ratio * 0.45;
+            ctx.fillStyle = o.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, o.r * ratio * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          ctx.save();
+          ctx.shadowBlur = 22;
+          ctx.shadowColor = o.color;
+          const og = ctx.createRadialGradient(o.x, o.y, 1, o.x, o.y, o.r * 1.4);
+          og.addColorStop(0, '#FFFFFF');
+          og.addColorStop(0.55, o.color);
+          og.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = og;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 8. Luminous Spark Particles
+        particles.forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 9. Minimalist Glowing Player Avatar (Only visible when Spacebar Mode is active or transitioning)
+        if (avatar.y < H + 48) {
+          drawAvatar(isDark);
+        }
+      }
+
+      function drawAvatar(isDark) {
+        const ax = avatar.x;
+        const ay = avatar.y;
+        const tilt = avatar.facing * 0.14;
+        const hover = Math.sin(frame * 0.08) * 2.5;
+
+        ctx.save();
+        ctx.translate(ax, ay + hover);
+
+        // Ground glow reflection halo
+        const groundGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 38);
+        groundGrad.addColorStop(0, 'rgba(0, 240, 255, 0.42)');
+        groundGrad.addColorStop(0.6, 'rgba(168, 85, 247, 0.16)');
+        groundGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = groundGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 36, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(tilt);
+
+        const bodyColor = isDark ? '#E8FDFF' : '#0F172A';
+        const auraColor = avatar.chargeFlash > 0.1 ? '#FACC15' : '#00F0FF';
+
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = auraColor;
+        ctx.strokeStyle = auraColor;
+        ctx.fillStyle = bodyColor;
+
+        // Sleek Minimalist Humanoid Silhouette (Torso / Cloak)
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.quadraticCurveTo(13, -6, 10, 14);
+        ctx.lineTo(4, 18);
+        ctx.lineTo(-4, 18);
+        ctx.lineTo(-10, 14);
+        ctx.quadraticCurveTo(-13, -6, 0, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Head with luminous rim
+        ctx.beginPath();
+        ctx.arc(0, -19, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Floating energy orb poised above character's hand
+        const orbY = -31 + Math.sin(frame * 0.14) * 2;
+        ctx.beginPath();
+        ctx.arc(0, orbY, 4.2 + avatar.chargeFlash * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#FACC15';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      initNetwork();
+      resize();
+      updateLitCounters();
+      loop();
+    })();
+  </script>
+</body>
+</html>
