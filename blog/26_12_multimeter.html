@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#181818" />
+  <title>MultiTimer & To-Do</title>
+  <style>
+    /* =========================================
+       DESIGN TOKENS & RESET
+       ========================================= */
+    :root {
+      --bg: #181818;
+      --surface: #242424;
+      --surface-2: #2d2d2d;
+      --surface-3: #363636;
+      --border: #333333;
+      --text: #f3f3f3;
+      --text-muted: #9a9a9a;
+      --accent: #00E600;
+      --danger: #FF1E1E;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --header-h: 58px;
+      --nav-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      font-family: inherit;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* =========================================
+       TOP APP BAR
+       ========================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(24, 24, 24, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+
+    .header-inner {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: var(--text);
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover, .icon-btn:active {
+      background: var(--surface-2);
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .active-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .active-pill-badge.has-running {
+      border-color: rgba(0, 230, 0, 0.5);
+      color: #00E600;
+      background: rgba(0, 230, 0, 0.1);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .active-pill-badge.has-running .pulse-dot {
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* =========================================
+       HORIZONTAL LIST / BOARD SWITCHER
+       ========================================= */
+    .switcher-bar {
+      position: sticky;
+      top: calc(var(--header-h) + var(--safe-top));
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    .switcher-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .list-pill {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .list-pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .list-pill .pill-running-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00E600;
+    }
+    .list-pill.add-pill {
+      border-style: dashed;
+      color: var(--text);
+      background: transparent;
+    }
+    .list-pill.manage-pill {
+      padding: 0 10px;
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       MAIN CONTENT & VIEWS
+       ========================================= */
+    .main-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 12px calc(var(--nav-h) + var(--safe-bottom) + 84px);
+    }
+
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    /* =========================================
+       TIMERS GRID & CIRCULAR WIDGET
+       ========================================= */
+    .timers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .timers-grid {
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .timer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .timer-card.is-running {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .timer-card.is-finished {
+      animation: cardFlash 0.9s infinite alternate;
+    }
+
+    @keyframes cardFlash {
+      from { box-shadow: 0 0 0 1px var(--timer-color, #FF1E1E); }
+      to { box-shadow: 0 0 22px 2px var(--timer-color, #FF1E1E); }
+    }
+
+    .board-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Circular SVG Container */
+    .timer-ring-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 164px;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .timer-ring-wrap:active {
+      transform: scale(0.97);
+    }
+
+    .timer-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: var(--bg);
+      stroke: #2c2c2c;
+      stroke-width: 6;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.2s linear;
+    }
+
+    .timer-card.is-running .ring-progress {
+      filter: drop-shadow(0 0 5px var(--timer-color));
+    }
+
+    /* Overlapping Top-Right Icon Badge (~45 deg) */
+    .timer-icon-badge {
+      position: absolute;
+      top: 4%;
+      right: 4%;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2.5px solid var(--timer-color);
+      color: var(--timer-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .timer-icon-badge svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Center Text Inside Circle */
+    .timer-center {
+      position: absolute;
+      inset: 16%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      color: var(--timer-color);
+    }
+
+    .timer-time {
+      font-size: clamp(1.35rem, 5.2vw, 1.85rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .timer-time.has-hours {
+      font-size: clamp(1.05rem, 4vw, 1.4rem);
+    }
+
+    .timer-divider {
+      width: 72%;
+      height: 1px;
+      background: var(--timer-color);
+      opacity: 0.4;
+      margin: 6px 0;
+    }
+
+    .timer-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.95;
+    }
+
+    .timer-state-hint {
+      position: absolute;
+      bottom: 8px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+
+    /* Compact Touch-Friendly Control Strip Below Circle */
+    .timer-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .adjust-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .ctrl-chip {
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ctrl-chip:active {
+      background: var(--surface-3);
+      border-color: var(--timer-color);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .mini-action-btn {
+      flex: 1;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      gap: 4px;
+    }
+    .mini-action-btn:hover, .mini-action-btn:active {
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    /* =========================================
+       TO-DO LISTS VIEW
+       ========================================= */
+    .todo-progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .todo-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #00E600;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .todo-add-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .todo-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .text-input:focus {
+      border-color: #00F0FF;
+    }
+
+    .primary-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      background: #00E600;
+      color: #111;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .todo-quick-timer-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .dur-chip {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .dur-chip.selected {
+      background: rgba(0, 240, 255, 0.15);
+      border-color: #00F0FF;
+      color: #00F0FF;
+    }
+
+    .todo-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .filter-pill.active {
+      background: var(--surface-3);
+      color: var(--text);
+      border-color: #555;
+    }
+
+    .clear-done-btn {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .clear-done-btn:hover {
+      color: var(--danger);
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      transition: opacity 0.2s;
+    }
+    .todo-item.completed {
+      opacity: 0.6;
+    }
+
+    .todo-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #555;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .todo-item.completed .todo-check {
+      background: #00E600;
+      border-color: #00E600;
+      color: #111;
+    }
+
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-text {
+      font-size: 0.94rem;
+      line-height: 1.35;
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .todo-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .priority-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .priority-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .prio-low { background: #00E600; }
+    .prio-med { background: #FF8C00; }
+    .prio-high { background: #FF1E1E; }
+
+    .todo-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .todo-timer-launch {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #00F0FF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      gap: 4px;
+    }
+
+    .todo-del-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--text-muted);
+    }
+    .todo-del-btn:hover {
+      color: var(--danger);
+      background: rgba(255, 30, 30, 0.12);
+    }
+
+    /* =========================================
+       ACTIVE VIEW HEADER
+       ========================================= */
+    .active-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .empty-state svg {
+      width: 44px;
+      height: 44px;
+      opacity: 0.4;
+      margin-bottom: 10px;
+    }
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+    }
+
+    /* =========================================
+       FLOATING ACTION BUTTON (FAB)
+       ========================================= */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #00E600;
+      color: #111;
+      box-shadow: 0 6px 20px rgba(0, 230, 0, 0.35);
+      z-index: 35;
+      transition: transform 0.15s;
+    }
+    .fab:active {
+      transform: scale(0.92);
+    }
+
+    /* =========================================
+       BOTTOM NAVIGATION BAR
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(24, 24, 24, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .bottom-nav-inner {
+      height: var(--nav-h);
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      position: relative;
+    }
+    .nav-btn.active {
+      color: #00E600;
+    }
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+    .nav-badge {
+      position: absolute;
+      top: 8px;
+      right: calc(50% - 22px);
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #FF1E1E;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================
+       SLIDE-OUT DRAWER
+       ========================================= */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s;
+    }
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(84vw, 320px);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-brand {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .drawer-section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 14px 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-item {
+      width: 100%;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .drawer-item:hover, .drawer-item.active {
+      background: var(--surface-2);
+    }
+    .drawer-item-count {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .history-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+    }
+    .history-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .history-item-sub {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    /* =========================================
+       OVERFLOW MENU DROPDOWN
+       ========================================= */
+    .overflow-menu {
+      position: fixed;
+      top: calc(var(--header-h) + var(--safe-top) + 4px);
+      right: 10px;
+      width: 220px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      z-index: 65;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+    }
+    .overflow-menu.open {
+      display: flex;
+    }
+    .menu-item {
+      width: 100%;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    .menu-item:hover {
+      background: var(--surface-3);
+    }
+
+    /* =========================================
+       BOTTOM SHEET MODAL
+       ========================================= */
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 560px;
+      margin: 0 auto;
+      max-height: 90vh;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      z-index: 80;
+      transform: translateY(105%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: var(--safe-bottom);
+    }
+    .sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #555;
+      margin: 10px auto 6px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      padding: 6px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .sheet-body {
+      padding: 14px 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .hms-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+    }
+    .hms-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .hms-box span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+    }
+    .color-swatch {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+    .color-swatch.selected {
+      border-color: #fff;
+      transform: scale(1.14);
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .icon-pick-btn {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .icon-pick-btn.selected {
+      border-color: #00F0FF;
+      color: #00F0FF;
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .live-adjust-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .sheet-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .danger-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 30, 30, 0.14);
+      border: 1px solid rgba(255, 30, 30, 0.4);
+      color: #FF1E1E;
+      font-weight: 700;
+    }
+    .secondary-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* =========================================
+       FINISHED ALARM BANNER & TOASTS
+       ========================================= */
+    .alarm-stack {
+      position: fixed;
+      top: calc(var(--header-h) + var(--safe-top) + 8px);
+      left: 12px;
+      right: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .alarm-banner {
+      pointer-events: auto;
+      background: #222;
+      border: 2px solid var(--alarm-color, #00E600);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: slideDown 0.25s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .alarm-info {
+      min-width: 0;
+    }
+    .alarm-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--alarm-color, #00E600);
+      text-transform: uppercase;
+    }
+    .alarm-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .alarm-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .alarm-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .alarm-btn-add {
+      background: var(--alarm-color, #00E600);
+      color: #111;
+    }
+    .alarm-btn-dismiss {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #333;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 95;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP APP BAR -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button class="icon-btn" id="btnMenu" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="app-title" id="headerTitle">TIMERS</div>
+      </div>
+
+      <div class="header-right">
+        <button class="active-pill-badge" id="btnActiveBadge" title="View active running timers">
+          <span class="pulse-dot"></span>
+          <span id="activeBadgeCount">0</span>
+        </button>
+        <button class="icon-btn" id="btnOverflow" aria-label="More options">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HORIZONTAL BOARD / LIST SWITCHER -->
+  <div class="switcher-bar" id="switcherBar">
+    <div class="switcher-scroll no-scrollbar" id="switcherScroll"></div>
+  </div>
+
+  <!-- FINISHED ALARM BANNER STACK -->
+  <div class="alarm-stack" id="alarmStack"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+    <!-- TIMERS VIEW -->
+    <section class="view-section active" id="viewTimers">
+      <div class="timers-grid" id="timersGrid"></div>
+    </section>
+
+    <!-- TO-DOS VIEW -->
+    <section class="view-section" id="viewTodos">
+      <div class="todo-progress-card">
+        <div class="todo-progress-head">
+          <span id="todoListHeading">Personal</span>
+          <span id="todoProgressText">0 / 0 done</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="todoProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="todo-add-bar">
+        <div class="todo-input-row">
+          <input type="text" id="todoInput" class="text-input" placeholder="Add a new task..." autocomplete="off" />
+          <button class="primary-btn" id="btnAddTodo">Add</button>
+        </div>
+        <div class="todo-quick-timer-row no-scrollbar" id="todoQuickDurRow">
+          <span>Timer:</span>
+          <button class="dur-chip selected" data-dur="0">None</button>
+          <button class="dur-chip" data-dur="300">5m</button>
+          <button class="dur-chip" data-dur="900">15m</button>
+          <button class="dur-chip" data-dur="1500">25m</button>
+          <button class="dur-chip" data-dur="2700">45m</button>
+        </div>
+      </div>
+
+      <div class="todo-filter-row">
+        <div class="filter-pills" id="todoFilterPills">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="active">Active</button>
+          <button class="filter-pill" data-filter="done">Done</button>
+        </div>
+        <button class="clear-done-btn" id="btnClearCompleted">Clear Completed</button>
+      </div>
+
+      <div class="todo-list" id="todoListContainer"></div>
+    </section>
+
+    <!-- ACTIVE RUNNING TIMERS VIEW -->
+    <section class="view-section" id="viewActive">
+      <div class="active-toolbar">
+        <span style="font-size:0.85rem;color:var(--text-muted);" id="activeSummaryText">Running timers across all boards</span>
+        <div style="display:flex;gap:6px;">
+          <button class="filter-pill" id="btnPauseAll">Pause All</button>
+          <button class="filter-pill" id="btnResetFinished">Clear Done</button>
+        </div>
+      </div>
+      <div class="timers-grid" id="activeTimersGrid"></div>
+    </section>
+  </main>
+
+  <!-- FLOATING ACTION BUTTON -->
+  <button class="fab" id="fabAdd" aria-label="Add new">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  </button>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="timers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/>
+        </svg>
+        <span>Timers</span>
+      </button>
+      <button class="nav-btn" data-tab="todos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>To-Dos</span>
+      </button>
+      <button class="nav-btn" data-tab="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Active</span>
+        <span class="nav-badge" id="navActiveBadge" style="display:none;">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- OVERFLOW MENU -->
+  <div class="overflow-menu" id="overflowMenu">
+    <button class="menu-item" id="menuAddNew">
+      <span>+ Add New Timer</span>
+    </button>
+    <button class="menu-item" id="menuToggleSound">
+      <span>Chime Sound</span>
+      <span id="soundStateLabel" style="color:#00E600;font-weight:700;">ON</span>
+    </button>
+    <button class="menu-item" id="menuToggleVoice">
+      <span>Voice Alerts</span>
+      <span id="voiceStateLabel" style="color:#00E600;font-weight:700;">ON</span>
+    </button>
+    <button class="menu-item" id="menuExport">
+      <span>Export JSON Backup</span>
+    </button>
+    <button class="menu-item" id="menuImport">
+      <span>Import JSON Backup</span>
+    </button>
+  </div>
+  <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+
+  <!-- BACKDROP -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SLIDE-OUT DRAWER -->
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-brand">MULTITIMER</div>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="Close drawer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- TIMER EDIT / CREATE BOTTOM SHEET -->
+  <div class="sheet" id="timerSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="timerSheetTitle">Edit Timer</div>
+      <button class="icon-btn" id="btnCloseTimerSheet" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <label class="field-label" for="editTimerName">Timer Name</label>
+        <input type="text" id="editTimerName" class="text-input" style="width:100%;" placeholder="e.g., EXERCISE" maxlength="24" />
+      </div>
+
+      <div>
+        <span class="field-label">Base Duration</span>
+        <div class="hms-grid">
+          <div class="hms-box">
+            <input type="number" id="editH" min="0" max="99" value="0" />
+            <span>HOURS</span>
+          </div>
+          <div class="hms-box">
+            <input type="number" id="editM" min="0" max="59" value="5" />
+            <span>MIN</span>
+          </div>
+          <div class="hms-box">
+            <input type="number" id="editS" min="0" max="59" value="0" />
+            <span>SEC</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE ADJUST SECTION (Visible when editing existing timer) -->
+      <div class="live-adjust-box" id="liveAdjustSection">
+        <div class="field-label" style="display:flex;justify-content:space-between;">
+          <span>Adjust Current Time Live</span>
+          <span id="liveRemainPreview" style="color:#00F0FF;">00:00</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+          <button class="ctrl-chip" data-live-delta="-300">-5m</button>
+          <button class="ctrl-chip" data-live-delta="-60">-1m</button>
+          <button class="ctrl-chip" data-live-delta="60">+1m</button>
+          <button class="ctrl-chip" data-live-delta="300">+5m</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="number" id="customAdjMin" class="text-input" style="height:36px;text-align:center;" placeholder="Min" min="0" value="2" />
+          <input type="number" id="customAdjSec" class="text-input" style="height:36px;text-align:center;" placeholder="Sec" min="0" max="59" value="0" />
+          <button class="secondary-btn" style="height:36px;padding:0 12px;" id="btnCustomSub">- Sub</button>
+          <button class="primary-btn" style="height:36px;padding:0 12px;" id="btnCustomAdd">+ Add</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">Color</span>
+        <div class="color-grid" id="colorPickerGrid"></div>
+      </div>
+
+      <div>
+        <span class="field-label">Icon</span>
+        <div class="icon-grid" id="iconPickerGrid"></div>
+      </div>
+
+      <div>
+        <span class="field-label">Quick-Add Increment</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="incPickerRow">
+          <button class="dur-chip" data-inc="15">+15s</button>
+          <button class="dur-chip" data-inc="30">+30s</button>
+          <button class="dur-chip" data-inc="60">+1m</button>
+          <button class="dur-chip" data-inc="300">+5m</button>
+          <button class="dur-chip" data-inc="600">+10m</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span style="font-size:0.88rem;font-weight:600;">Voice Alert on Finish</span>
+        <input type="checkbox" id="editTimerVoice" style="width:20px;height:20px;accent-color:#00E600;" checked />
+      </div>
+
+      <div class="sheet-footer">
+        <button class="danger-btn" id="btnDeleteTimer">Delete</button>
+        <button class="primary-btn" style="flex:1;" id="btnSaveTimer">Save Timer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIST / BOARD MANAGE BOTTOM SHEET -->
+  <div class="sheet" id="listSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="listSheetTitle">New List</div>
+      <button class="icon-btn" id="btnCloseListSheet" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <label class="field-label" for="listNameInput">List Name</label>
+        <input type="text" id="listNameInput" class="text-input" style="width:100%;" placeholder="e.g., Study, Kitchen..." maxlength="24" />
+      </div>
+      <div class="sheet-footer">
+        <button class="danger-btn" id="btnDeleteList" style="display:none;">Delete List</button>
+        <button class="primary-btn" style="flex:1;" id="btnSaveList">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       INLINE SVG ICON LIBRARY (12 Crisp Icons — Works 100% Offline)
+       ========================================================================= */
+    const ICONS = {
+      dumbbell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9v6"/><path d="M21 9v6"/><path d="M6.5 12h11"/></svg>`,
+      palm: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4"/><path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3"/><path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35z"/><path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14"/></svg>`,
+      wine: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M12 15v7"/><path d="M7 2h10l-1 7a4 4 0 0 1-8 0L7 2z"/></svg>`,
+      cup: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
+      laundry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/><path d="M7 6h.01"/><path d="M11 6h.01"/></svg>`,
+      stopwatch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>`,
+      flame: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+      book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+      heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+      bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+      code: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`
+    };
+
+    const NEON_COLORS = [
+      '#FF1E1E', '#FF8C00', '#00E600', '#F5E600',
+      '#00F0FF', '#5252FF', '#FF2E93', '#A855F7'
+    ];
+
+    const STORAGE_KEY = 'multitimer_pro_state_v1';
+
+    /* =========================================================================
+       DEFAULT STATE
+       ========================================================================= */
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    }
+
+    function createDefaultState() {
+      const dailyId = 'board_daily';
+      const workoutId = 'board_workout';
+      const kitchenId = 'board_kitchen';
+
+      return {
+        activeTab: 'timers', // 'timers' | 'todos' | 'active'
+        activeBoardId: dailyId,
+        activeTodoListId: 'todo_personal',
+        todoFilter: 'all',
+        settings: {
+          soundEnabled: true,
+          voiceEnabled: true
+        },
+        boards: [
+          { id: dailyId, name: 'Daily' },
+          { id: workoutId, name: 'Workout' },
+          { id: kitchenId, name: 'Kitchen' }
+        ],
+        timers: [
+          // Daily board (6 exact timers)
+          { id: uid(), boardId: dailyId, label: 'EXERCISE', durationSec: 60, totalSec: 60, remainingMs: 60000, running: false, endTime: null, finished: false, color: '#FF1E1E', icon: 'dumbbell', customIncSec: 300, voice: true },
+          { id: uid(), boardId: dailyId, label: 'REST', durationSec: 30, totalSec: 30, remainingMs: 30000, running: false, endTime: null, finished: false, color: '#FF8C00', icon: 'palm', customIncSec: 30, voice: true },
+          { id: uid(), boardId: dailyId, label: 'LUNCH', durationSec: 1800, totalSec: 1800, remainingMs: 1800000, running: false, endTime: null, finished: false, color: '#00E600', icon: 'wine', customIncSec: 300, voice: true },
+          { id: uid(), boardId: dailyId, label: 'TEA', durationSec: 300, totalSec: 300, remainingMs: 300000, running: false, endTime: null, finished: false, color: '#F5E600', icon: 'cup', customIncSec: 60, voice: true },
+          { id: uid(), boardId: dailyId, label: 'LAUNDRY', durationSec: 2700, totalSec: 2700, remainingMs: 2700000, running: false, endTime: null, finished: false, color: '#00F0FF', icon: 'laundry', customIncSec: 300, voice: true },
+          { id: uid(), boardId: dailyId, label: 'TIMER', durationSec: 600, totalSec: 600, remainingMs: 600000, running: false, endTime: null, finished: false, color: '#5252FF', icon: 'stopwatch', customIncSec: 300, voice: true },
+
+          // Workout board
+          { id: uid(), boardId: workoutId, label: 'WARMUP', durationSec: 180, totalSec: 180, remainingMs: 180000, running: false, endTime: null, finished: false, color: '#FF8C00', icon: 'flame', customIncSec: 60, voice: true },
+          { id: uid(), boardId: workoutId, label: 'HIIT', durationSec: 45, totalSec: 45, remainingMs: 45000, running: false, endTime: null, finished: false, color: '#FF1E1E', icon: 'dumbbell', customIncSec: 15, voice: true },
+          { id: uid(), boardId: workoutId, label: 'PLANK', durationSec: 60, totalSec: 60, remainingMs: 60000, running: false, endTime: null, finished: false, color: '#00F0FF', icon: 'stopwatch', customIncSec: 30, voice: true },
+          { id: uid(), boardId: workoutId, label: 'COOLDOWN', durationSec: 120, totalSec: 120, remainingMs: 120000, running: false, endTime: null, finished: false, color: '#00E600', icon: 'palm', customIncSec: 60, voice: true },
+
+          // Kitchen board
+          { id: uid(), boardId: kitchenId, label: 'PASTA', durationSec: 540, totalSec: 540, remainingMs: 540000, running: false, endTime: null, finished: false, color: '#F5E600', icon: 'flame', customIncSec: 60, voice: true },
+          { id: uid(), boardId: kitchenId, label: 'OVEN', durationSec: 1200, totalSec: 1200, remainingMs: 1200000, running: false, endTime: null, finished: false, color: '#FF8C00', icon: 'bell', customIncSec: 300, voice: true }
+        ],
+        todoLists: [
+          { id: 'todo_personal', name: 'Personal' },
+          { id: 'todo_work', name: 'Work' },
+          { id: 'todo_groceries', name: 'Groceries' }
+        ],
+        todos: [
+          { id: uid(), listId: 'todo_personal', text: 'Morning stretch & hydration', done: true, priority: 'low', durationSec: 300 },
+          { id: uid(), listId: 'todo_personal', text: 'Read 20 pages of book', done: false, priority: 'med', durationSec: 1500 },
+          { id: uid(), listId: 'todo_personal', text: 'Fold laundry after cycle', done: false, priority: 'low', durationSec: 0 },
+          { id: uid(), listId: 'todo_work', text: 'Review project sprint tasks', done: false, priority: 'high', durationSec: 1500 },
+          { id: uid(), listId: 'todo_work', text: 'Reply to client emails', done: false, priority: 'med', durationSec: 900 },
+          { id: uid(), listId: 'todo_groceries', text: 'Oats, bananas & almond milk', done: false, priority: 'med', durationSec: 0 },
+          { id: uid(), listId: 'todo_groceries', text: 'Green tea & honey', done: false, priority: 'low', durationSec: 0 }
+        ],
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let selectedQuickTodoDur = 0;
+    let editingTimerId = null;
+    let editingListContext = null; // { type: 'board'|'todo', id: string|null }
+    let activeAlarms = []; // timerIds currently showing finish banner
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.boards || !parsed.timers || !parsed.todoLists) return createDefaultState();
+        return parsed;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage save failed', e);
+      }
+    }
+
+    /* =========================================================================
+       AUDIO CHIME & VOICE ALERTS
+       ========================================================================= */
+    function playChime() {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = [587.33, 880, 1174.66]; // D5, A5, D6 pleasant chime
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.7);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.75);
+        });
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function speakAlert(text) {
+      if (!state.settings.voiceEnabled) return;
+      try {
+        if ('speechSynthesis' in window) {
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 1.02;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       TIME FORMATTING & TIMER LOGIC
+       ========================================================================= */
+    function getRemainingMs(t) {
+      if (t.running && t.endTime) {
+        return Math.max(0, t.endTime - Date.now());
+      }
+      return Math.max(0, t.remainingMs);
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      if (h > 0) return `${pad(h)}:${pad(m)}:${pad(s)}`;
+      return `${pad(m)}:${pad(s)}`;
+    }
+
+    function formatIncLabel(sec) {
+      if (sec < 60) return `${sec}s`;
+      return `${Math.round(sec / 60)}m`;
+    }
+
+    function toggleTimer(timerId) {
+      const t = state.timers.find(x => x.id === timerId);
+      if (!t) return;
+
+      if (t.finished) {
+        resetTimer(timerId);
+        return;
+      }
+
+      if (t.running) {
+        t.remainingMs = getRemainingMs(t);
+        t.running = false;
+        t.endTime = null;
+      } else {
+        if (t.remainingMs <= 0) {
+          t.remainingMs = t.durationSec * 1000;
+          t.totalSec = t.durationSec;
+        }
+        t.running = true;
+        t.finished = false;
+        t.endTime = Date.now() + t.remainingMs;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetTimer(timerId) {
+      const t = state.timers.find(x => x.id === timerId);
+      if (!t) return;
+      t.running = false;
+      t.finished = false;
+      t.endTime = null;
+      t.totalSec = t.durationSec;
+      t.remainingMs = t.durationSec * 1000;
+      dismissAlarm(timerId);
+      saveState();
+      renderAll();
+    }
+
+    function adjustTimerLive(timerId, deltaSec, autoStartIfFinished = false) {
+      const t = state.timers.find(x => x.id === timerId);
+      if (!t) return;
+
+      const deltaMs = deltaSec * 1000;
+      let currentMs = getRemainingMs(t);
+      let nextMs = Math.max(0, currentMs + deltaMs);
+
+      if (t.finished && deltaSec > 0) {
+        t.finished = false;
+        dismissAlarm(timerId);
+        if (autoStartIfFinished) {
+          t.running = true;
+          t.endTime = Date.now() + nextMs;
+        }
+      }
+
+      if (t.running) {
+        t.endTime = Date.now() + nextMs;
+        t.remainingMs = nextMs;
+      } else {
+        t.remainingMs = nextMs;
+      }
+
+      // Keep ring proportional if remaining exceeds total
+      const nextSec = Math.ceil(nextMs / 1000);
+      if (nextSec > t.totalSec) {
+        t.totalSec = nextSec;
+      }
+      if (t.totalSec <= 0) t.totalSec = Math.max(1, t.durationSec);
+
+      saveState();
+      renderAll();
+      if (editingTimerId === timerId) {
+        document.getElementById('liveRemainPreview').textContent = formatTime(getRemainingMs(t));
+      }
+    }
+
+    function handleTimerFinish(t) {
+      t.running = false;
+      t.endTime = null;
+      t.remainingMs = 0;
+      t.finished = true;
+
+      const board = state.boards.find(b => b.id === t.boardId);
+      state.history.unshift({
+        id: uid(),
+        label: t.label,
+        boardName: board ? board.name : 'Board',
+        durationSec: t.durationSec,
+        finishedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.history.length > 40) state.history.pop();
+
+      playChime();
+      if (t.voice) speakAlert(`${t.label} finished`);
+
+      if (!activeAlarms.includes(t.id)) {
+        activeAlarms.push(t.id);
+      }
+      saveState();
+      renderAlarms();
+      renderAll();
+    }
+
+    function dismissAlarm(timerId) {
+      activeAlarms = activeAlarms.filter(id => id !== timerId);
+      const t = state.timers.find(x => x.id === timerId);
+      if (t && t.finished) {
+        t.finished = false;
+        t.remainingMs = t.durationSec * 1000;
+        t.totalSec = t.durationSec;
+      }
+      saveState();
+      renderAlarms();
+      renderAll();
+    }
+
+    /* =========================================================================
+       TICK LOOP (Date.now() Accurate Even When Backgrounded)
+       ========================================================================= */
+    function tick() {
+      let changed = false;
+      const now = Date.now();
+
+      state.timers.forEach(t => {
+        if (t.running && t.endTime) {
+          const rem = t.endTime - now;
+          if (rem <= 0) {
+            handleTimerFinish(t);
+            changed = true;
+          } else {
+            updateTimerCardDOM(t, rem);
+          }
+        }
+      });
+
+      if (changed) {
+        updateHeaderBadges();
+      }
+    }
+
+    setInterval(tick, 200);
+
+    function updateTimerCardDOM(t, remMs) {
+      const cards = document.querySelectorAll(`[data-timer-id="${t.id}"]`);
+      const formatted = formatTime(remMs);
+      const hasHours = formatted.length > 5;
+      const totalMs = Math.max(1000, (t.totalSec || t.durationSec) * 1000);
+      const ratio = Math.max(0, Math.min(1, remMs / totalMs));
+      const circumference = 2 * Math.PI * 76;
+      const offset = circumference * (1 - ratio);
+
+      cards.forEach(card => {
+        const timeEl = card.querySelector('.timer-time');
+        const ringEl = card.querySelector('.ring-progress');
+        if (timeEl) {
+          timeEl.textContent = formatted;
+          timeEl.classList.toggle('has-hours', hasHours);
+        }
+        if (ringEl) {
+          ringEl.style.strokeDashoffset = offset;
+        }
+      });
+
+      if (editingTimerId === t.id) {
+        const prev = document.getElementById('liveRemainPreview');
+        if (prev) prev.textContent = formatted;
+      }
+    }
+
+    /* =========================================================================
+       RENDERING
+       ========================================================================= */
+    function renderAll() {
+      updateHeaderAndTabs();
+      renderSwitcher();
+      if (state.activeTab === 'timers') renderTimersGrid();
+      if (state.activeTab === 'todos') renderTodos();
+      if (state.activeTab === 'active') renderActiveTimers();
+      updateHeaderBadges();
+    }
+
+    function updateHeaderAndTabs() {
+      const titleEl = document.getElementById('headerTitle');
+      const switcherBar = document.getElementById('switcherBar');
+
+      if (state.activeTab === 'timers') {
+        titleEl.textContent = 'TIMERS';
+        switcherBar.style.display = 'block';
+      } else if (state.activeTab === 'todos') {
+        titleEl.textContent = 'TO-DOS';
+        switcherBar.style.display = 'block';
+      } else {
+        titleEl.textContent = 'ACTIVE';
+        switcherBar.style.display = 'none';
+      }
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById('view' + state.activeTab.charAt(0).toUpperCase() + state.activeTab.slice(1)).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+
+      document.getElementById('soundStateLabel').textContent = state.settings.soundEnabled ? 'ON' : 'OFF';
+      document.getElementById('soundStateLabel').style.color = state.settings.soundEnabled ? '#00E600' : '#9a9a9a';
+      document.getElementById('voiceStateLabel').textContent = state.settings.voiceEnabled ? 'ON' : 'OFF';
+      document.getElementById('voiceStateLabel').style.color = state.settings.voiceEnabled ? '#00E600' : '#9a9a9a';
+    }
+
+    function updateHeaderBadges() {
+      const runningCount = state.timers.filter(t => t.running || t.finished).length;
+      const badge = document.getElementById('btnActiveBadge');
+      const countEl = document.getElementById('activeBadgeCount');
+      const navBadge = document.getElementById('navActiveBadge');
+
+      countEl.textContent = runningCount;
+      badge.classList.toggle('has-running', runningCount > 0);
+      navBadge.textContent = runningCount;
+      navBadge.style.display = runningCount > 0 ? 'flex' : 'none';
+    }
+
+    function renderSwitcher() {
+      const container = document.getElementById('switcherScroll');
+      container.innerHTML = '';
+
+      if (state.activeTab === 'timers') {
+        state.boards.forEach(b => {
+          const hasRunning = state.timers.some(t => t.boardId === b.id && (t.running || t.finished));
+          const btn = document.createElement('button');
+          btn.className = 'list-pill' + (b.id === state.activeBoardId ? ' active' : '');
+          btn.innerHTML = `${hasRunning ? '<span class="pill-running-dot"></span>' : ''}${escapeHtml(b.name)}`;
+          btn.onclick = () => {
+            state.activeBoardId = b.id;
+            saveState();
+            renderAll();
+          };
+          container.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'list-pill add-pill';
+        addBtn.textContent = '+ List';
+        addBtn.onclick = () => openListSheet('board', null);
+        container.appendChild(addBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'list-pill manage-pill';
+        editBtn.title = 'Rename or delete current board';
+        editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+        editBtn.onclick = () => openListSheet('board', state.activeBoardId);
+        container.appendChild(editBtn);
+      } else if (state.activeTab === 'todos') {
+        state.todoLists.forEach(l => {
+          const btn = document.createElement('button');
+          btn.className = 'list-pill' + (l.id === state.activeTodoListId ? ' active' : '');
+          btn.textContent = l.name;
+          btn.onclick = () => {
+            state.activeTodoListId = l.id;
+            saveState();
+            renderAll();
+          };
+          container.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'list-pill add-pill';
+        addBtn.textContent = '+ List';
+        addBtn.onclick = () => openListSheet('todo', null);
+        container.appendChild(addBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'list-pill manage-pill';
+        editBtn.title = 'Rename or delete current to-do list';
+        editBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+        editBtn.onclick = () => openListSheet('todo', state.activeTodoListId);
+        container.appendChild(editBtn);
+      }
+    }
+
+    function createTimerCardElement(t, showBoardTag = false) {
+      const remMs = getRemainingMs(t);
+      const formatted = formatTime(remMs);
+      const hasHours = formatted.length > 5;
+      const totalMs = Math.max(1000, (t.totalSec || t.durationSec) * 1000);
+      const ratio = Math.max(0, Math.min(1, remMs / totalMs));
+      const circumference = 2 * Math.PI * 76;
+      const offset = circumference * (1 - ratio);
+
+      const board = state.boards.find(b => b.id === t.boardId);
+      const incSec = t.customIncSec || 300;
+      const incLabel = formatIncLabel(incSec);
+
+      const card = document.createElement('div');
+      card.className = `timer-card ${t.running ? 'is-running' : ''} ${t.finished ? 'is-finished' : ''}`;
+      card.dataset.timerId = t.id;
+      card.style.setProperty('--timer-color', t.color);
+
+      card.innerHTML = `
+        ${showBoardTag && board ? `<div class="board-tag">${escapeHtml(board.name)}</div>` : ''}
+        <div class="timer-ring-wrap" role="button" aria-label="Start or pause ${escapeHtml(t.label)}">
+          <svg class="timer-svg" viewBox="0 0 180 180">
+            <circle class="ring-track" cx="90" cy="90" r="76" />
+            <circle class="ring-progress" cx="90" cy="90" r="76"
+              stroke="${t.color}"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${offset}" />
+          </svg>
+          <div class="timer-icon-badge">${ICONS[t.icon] || ICONS.stopwatch}</div>
+          <div class="timer-center">
+            <div class="timer-time ${hasHours ? 'has-hours' : ''}">${formatted}</div>
+            <div class="timer-divider"></div>
+            <div class="timer-label">${escapeHtml(t.label)}</div>
+            <div class="timer-state-hint">${t.finished ? 'DONE' : (t.running ? 'RUNNING' : '')}</div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <div class="adjust-row">
+            <button class="ctrl-chip" data-act="sub1m">-1m</button>
+            <button class="ctrl-chip" data-act="add1m">+1m</button>
+            <button class="ctrl-chip" data-act="addCustom">+${incLabel}</button>
+          </div>
+          <div class="action-row">
+            <button class="mini-action-btn" data-act="reset" title="Reset timer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+            <button class="mini-action-btn" data-act="edit" title="Edit timer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Edit
+            </button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('.timer-ring-wrap').onclick = () => toggleTimer(t.id);
+      card.querySelector('[data-act="sub1m"]').onclick = () => adjustTimerLive(t.id, -60);
+      card.querySelector('[data-act="add1m"]').onclick = () => adjustTimerLive(t.id, 60, true);
+      card.querySelector('[data-act="addCustom"]').onclick = () => adjustTimerLive(t.id, incSec, true);
+      card.querySelector('[data-act="reset"]').onclick = () => resetTimer(t.id);
+      card.querySelector('[data-act="edit"]').onclick = () => openTimerSheet(t.id);
+
+      return card;
+    }
+
+    function renderTimersGrid() {
+      const grid = document.getElementById('timersGrid');
+      grid.innerHTML = '';
+      const list = state.timers.filter(t => t.boardId === state.activeBoardId);
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            ${ICONS.stopwatch}
+            <p>No timers in this board yet.</p>
+            <button class="primary-btn" onclick="openTimerSheet(null)">+ Add Timer</button>
+          </div>`;
+        return;
+      }
+
+      list.forEach(t => grid.appendChild(createTimerCardElement(t, false)));
+    }
+
+    function renderActiveTimers() {
+      const grid = document.getElementById('activeTimersGrid');
+      grid.innerHTML = '';
+      const activeList = state.timers.filter(t => t.running || t.finished || (t.remainingMs > 0 && t.remainingMs < t.durationSec * 1000));
+
+      document.getElementById('activeSummaryText').textContent =
+        `${state.timers.filter(t => t.running).length} running · ${activeList.length} in progress`;
+
+      if (activeList.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            ${ICONS.stopwatch}
+            <p>No active timers right now.<br/>Tap any circular timer to start it.</p>
+          </div>`;
+        return;
+      }
+
+      activeList.forEach(t => grid.appendChild(createTimerCardElement(t, true)));
+    }
+
+    function renderAlarms() {
+      const stack = document.getElementById('alarmStack');
+      stack.innerHTML = '';
+      activeAlarms.forEach(id => {
+        const t = state.timers.find(x => x.id === id);
+        if (!t) return;
+        const banner = document.createElement('div');
+        banner.className = 'alarm-banner';
+        banner.style.setProperty('--alarm-color', t.color);
+        banner.innerHTML = `
+          <div class="alarm-info">
+            <div class="alarm-title">${escapeHtml(t.label)} FINISHED</div>
+            <div class="alarm-sub">Tap +5m to keep going or dismiss</div>
+          </div>
+          <div class="alarm-actions">
+            <button class="alarm-btn alarm-btn-add">+5m</button>
+            <button class="alarm-btn alarm-btn-dismiss">Dismiss</button>
+          </div>
+        `;
+        banner.querySelector('.alarm-btn-add').onclick = () => {
+          adjustTimerLive(t.id, 300, true);
+          showToast(`Added +5m to ${t.label}`);
+        };
+        banner.querySelector('.alarm-btn-dismiss').onclick = () => dismissAlarm(t.id);
+        stack.appendChild(banner);
+      });
+    }
+
+    /* =========================================================================
+       TO-DOS RENDERING & LOGIC
+       ========================================================================= */
+    function renderTodos() {
+      const currentList = state.todoLists.find(l => l.id === state.activeTodoListId) || state.todoLists[0];
+      if (!currentList) return;
+
+      const allInList = state.todos.filter(t => t.listId === currentList.id);
+      const doneCount = allInList.filter(t => t.done).length;
+      const pct = allInList.length ? Math.round((doneCount / allInList.length) * 100) : 0;
+
+      document.getElementById('todoListHeading').textContent = currentList.name;
+      document.getElementById('todoProgressText').textContent = `${doneCount} / ${allInList.length} done`;
+      document.getElementById('todoProgressFill').style.width = `${pct}%`;
+
+      document.querySelectorAll('#todoFilterPills .filter-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.filter === state.todoFilter);
+      });
+
+      let filtered = allInList;
+      if (state.todoFilter === 'active') filtered = allInList.filter(t => !t.done);
+      if (state.todoFilter === 'done') filtered = allInList.filter(t => t.done);
+
+      const container = document.getElementById('todoListContainer');
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>${allInList.length === 0 ? 'No tasks in this list yet.' : 'No tasks match this filter.'}</p>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'todo-item' + (item.done ? ' completed' : '');
+        const durLabel = item.durationSec > 0 ? formatIncLabel(item.durationSec) : '15m';
+        const prioClass = item.priority === 'high' ? 'prio-high' : (item.priority === 'med' ? 'prio-med' : 'prio-low');
+
+        el.innerHTML = `
+          <button class="todo-check" aria-label="Toggle complete">
+            ${item.done ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+          </button>
+          <div class="todo-body">
+            <div class="todo-text">${escapeHtml(item.text)}</div>
+            ${item.durationSec > 0 ? `<div class="todo-meta"><span>Focus timer: ${durLabel}</span></div>` : ''}
+          </div>
+          <button class="priority-btn" title="Cycle priority">
+            <span class="priority-dot ${prioClass}"></span>
+          </button>
+          <div class="todo-actions">
+            <button class="todo-timer-launch" title="Start focus timer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              ${durLabel}
+            </button>
+            <button class="todo-del-btn" aria-label="Delete task">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        `;
+
+        el.querySelector('.todo-check').onclick = () => {
+          item.done = !item.done;
+          saveState();
+          renderTodos();
+        };
+
+        el.querySelector('.priority-btn').onclick = () => {
+          const order = ['low', 'med', 'high'];
+          item.priority = order[(order.indexOf(item.priority || 'low') + 1) % 3];
+          saveState();
+          renderTodos();
+        };
+
+        // Inline edit on tap
+        el.querySelector('.todo-text').onclick = () => {
+          const body = el.querySelector('.todo-body');
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'text-input';
+          input.style.height = '34px';
+          input.style.width = '100%';
+          input.value = item.text;
+          body.innerHTML = '';
+          body.appendChild(input);
+          input.focus();
+          const commit = () => {
+            const val = input.value.trim();
+            if (val) item.text = val;
+            saveState();
+            renderTodos();
+          };
+          input.onblur = commit;
+          input.onkeydown = e => { if (e.key === 'Enter') commit(); };
+        };
+
+        // Launch timer directly from To-Do
+        el.querySelector('.todo-timer-launch').onclick = () => {
+          const dur = item.durationSec > 0 ? item.durationSec : 900;
+          const label = item.text.slice(0, 14).toUpperCase();
+          const newTimer = {
+            id: uid(),
+            boardId: state.activeBoardId,
+            label,
+            durationSec: dur,
+            totalSec: dur,
+            remainingMs: dur * 1000,
+            running: true,
+            endTime: Date.now() + dur * 1000,
+            finished: false,
+            color: '#00F0FF',
+            icon: 'stopwatch',
+            customIncSec: 300,
+            voice: true
+          };
+          state.timers.unshift(newTimer);
+          state.activeTab = 'active';
+          saveState();
+          renderAll();
+          showToast(`Started ${formatIncLabel(dur)} timer for "${item.text.slice(0, 18)}"`);
+        };
+
+        el.querySelector('.todo-del-btn').onclick = () => {
+          state.todos = state.todos.filter(x => x.id !== item.id);
+          saveState();
+          renderTodos();
+        };
+
+        container.appendChild(el);
+      });
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.todos.unshift({
+        id: uid(),
+        listId: state.activeTodoListId,
+        text,
+        done: false,
+        priority: 'med',
+        durationSec: selectedQuickTodoDur
+      });
+      input.value = '';
+      saveState();
+      renderTodos();
+    }
+
+    /* =========================================================================
+       DRAWER RENDERING
+       ========================================================================= */
+    function renderDrawer() {
+      const body = document.getElementById('drawerBody');
+      body.innerHTML = '';
+
+      // Timer Boards
+      body.innerHTML += `<div class="drawer-section-title"><span>Timer Boards</span><button style="color:#00E600;font-size:0.75rem;font-weight:700;" id="drawerAddBoard">+ New</button></div>`;
+      state.boards.forEach(b => {
+        const count = state.timers.filter(t => t.boardId === b.id).length;
+        const btn = document.createElement('button');
+        btn.className = 'drawer-item' + (state.activeTab === 'timers' && state.activeBoardId === b.id ? ' active' : '');
+        btn.innerHTML = `<span>${escapeHtml(b.name)}</span><span class="drawer-item-count">${count}</span>`;
+        btn.onclick = () => {
+          state.activeTab = 'timers';
+          state.activeBoardId = b.id;
+          closeAllOverlays();
+          saveState();
+          renderAll();
+        };
+        body.appendChild(btn);
+      });
+
+      // To-Do Lists
+      const todoHead = document.createElement('div');
+      todoHead.className = 'drawer-section-title';
+      todoHead.innerHTML = `<span>To-Do Lists</span><button style="color:#00E600;font-size:0.75rem;font-weight:700;" id="drawerAddTodoList">+ New</button>`;
+      body.appendChild(todoHead);
+
+      state.todoLists.forEach(l => {
+        const rem = state.todos.filter(t => t.listId === l.id && !t.done).length;
+        const btn = document.createElement('button');
+        btn.className = 'drawer-item' + (state.activeTab === 'todos' && state.activeTodoListId === l.id ? ' active' : '');
+        btn.innerHTML = `<span>${escapeHtml(l.name)}</span><span class="drawer-item-count">${rem}</span>`;
+        btn.onclick = () => {
+          state.activeTab = 'todos';
+          state.activeTodoListId = l.id;
+          closeAllOverlays();
+          saveState();
+          renderAll();
+        };
+        body.appendChild(btn);
+      });
+
+      // Session History
+      const histHead = document.createElement('div');
+      histHead.className = 'drawer-section-title';
+      histHead.innerHTML = `<span>Session History</span>${state.history.length ? '<button style="color:#FF1E1E;font-size:0.72rem;" id="drawerClearHist">Clear</button>' : ''}`;
+      body.appendChild(histHead);
+
+      if (state.history.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:0.8rem;color:var(--text-muted);padding:8px;';
+        empty.textContent = 'Completed timers will appear here.';
+        body.appendChild(empty);
+      } else {
+        state.history.slice(0, 15).forEach(h => {
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          item.innerHTML = `
+            <div class="history-item-top">
+              <span>${escapeHtml(h.label)}</span>
+              <span style="color:#00E600;">${formatTime(h.durationSec * 1000)}</span>
+            </div>
+            <div class="history-item-sub">${escapeHtml(h.boardName)} · Finished at ${h.finishedAt}</div>
+          `;
+          body.appendChild(item);
+        });
+      }
+
+      document.getElementById('drawerAddBoard').onclick = () => { closeAllOverlays(); openListSheet('board', null); };
+      document.getElementById('drawerAddTodoList').onclick = () => { closeAllOverlays(); openListSheet('todo', null); };
+      const clearHistBtn = document.getElementById('drawerClearHist');
+      if (clearHistBtn) {
+        clearHistBtn.onclick = () => {
+          state.history = [];
+          saveState();
+          renderDrawer();
+        };
+      }
+    }
+
+    /* =========================================================================
+       BOTTOM SHEETS (EDIT TIMER & MANAGE LIST)
+       ========================================================================= */
+    let sheetColor = NEON_COLORS[0];
+    let sheetIcon = 'stopwatch';
+    let sheetInc = 300;
+
+    function openTimerSheet(timerId) {
+      editingTimerId = timerId;
+      const isNew = !timerId;
+      const t = isNew ? null : state.timers.find(x => x.id === timerId);
+
+      document.getElementById('timerSheetTitle').textContent = isNew ? 'New Timer' : 'Edit Timer';
+      document.getElementById('editTimerName').value = t ? t.label : '';
+      const dur = t ? t.durationSec : 300;
+      document.getElementById('editH').value = Math.floor(dur / 3600);
+      document.getElementById('editM').value = Math.floor((dur % 3600) / 60);
+      document.getElementById('editS').value = dur % 60;
+      document.getElementById('editTimerVoice').checked = t ? t.voice !== false : true;
+
+      sheetColor = t ? t.color : NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
+      sheetIcon = t ? t.icon : 'stopwatch';
+      sheetInc = t ? (t.customIncSec || 300) : 300;
+
+      document.getElementById('liveAdjustSection').style.display = isNew ? 'none' : 'block';
+      document.getElementById('btnDeleteTimer').style.display = isNew ? 'none' : 'inline-flex';
+      if (t) {
+        document.getElementById('liveRemainPreview').textContent = formatTime(getRemainingMs(t));
+      }
+
+      renderSheetPickers();
+      openOverlay('timerSheet');
+    }
+
+    function renderSheetPickers() {
+      const colorGrid = document.getElementById('colorPickerGrid');
+      colorGrid.innerHTML = '';
+      NEON_COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'color-swatch' + (c === sheetColor ? ' selected' : '');
+        btn.style.background = c;
+        btn.onclick = () => { sheetColor = c; renderSheetPickers(); };
+        colorGrid.appendChild(btn);
+      });
+
+      const iconGrid = document.getElementById('iconPickerGrid');
+      iconGrid.innerHTML = '';
+      Object.keys(ICONS).forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'icon-pick-btn' + (key === sheetIcon ? ' selected' : '');
+        btn.innerHTML = ICONS[key];
+        btn.querySelector('svg').style.width = '20px';
+        btn.querySelector('svg').style.height = '20px';
+        btn.onclick = () => { sheetIcon = key; renderSheetPickers(); };
+        iconGrid.appendChild(btn);
+      });
+
+      document.querySelectorAll('#incPickerRow .dur-chip').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.inc) === sheetInc);
+        btn.onclick = () => { sheetInc = Number(btn.dataset.inc); renderSheetPickers(); };
+      });
+    }
+
+    function saveTimerFromSheet() {
+      const label = (document.getElementById('editTimerName').value.trim() || 'TIMER').toUpperCase();
+      const h = Math.max(0, parseInt(document.getElementById('editH').value, 10) || 0);
+      const m = Math.max(0, parseInt(document.getElementById('editM').value, 10) || 0);
+      const s = Math.max(0, parseInt(document.getElementById('editS').value, 10) || 0);
+      const durationSec = Math.max(1, h * 3600 + m * 60 + s);
+      const voice = document.getElementById('editTimerVoice').checked;
+
+      if (editingTimerId) {
+        const t = state.timers.find(x => x.id === editingTimerId);
+        if (t) {
+          t.label = label;
+          t.color = sheetColor;
+          t.icon = sheetIcon;
+          t.customIncSec = sheetInc;
+          t.voice = voice;
+          if (!t.running && t.durationSec !== durationSec) {
+            t.durationSec = durationSec;
+            t.totalSec = durationSec;
+            t.remainingMs = durationSec * 1000;
+            t.finished = false;
+          } else {
+            t.durationSec = durationSec;
+          }
+        }
+      } else {
+        state.timers.push({
+          id: uid(),
+          boardId: state.activeBoardId,
+          label,
+          durationSec,
+          totalSec: durationSec,
+          remainingMs: durationSec * 1000,
+          running: false,
+          endTime: null,
+          finished: false,
+          color: sheetColor,
+          icon: sheetIcon,
+          customIncSec: sheetInc,
+          voice
+        });
+      }
+
+      saveState();
+      closeAllOverlays();
+      renderAll();
+      showToast(editingTimerId ? 'Timer updated' : 'Timer created');
+    }
+
+    function openListSheet(type, id) {
+      editingListContext = { type, id };
+      const isNew = !id;
+      const listObj = isNew ? null : (type === 'board'
+        ? state.boards.find(b => b.id === id)
+        : state.todoLists.find(l => l.id === id));
+
+      document.getElementById('listSheetTitle').textContent = isNew
+        ? (type === 'board' ? 'New Timer Board' : 'New To-Do List')
+        : (type === 'board' ? 'Edit Timer Board' : 'Edit To-Do List');
+      document.getElementById('listNameInput').value = listObj ? listObj.name : '';
+
+      const canDelete = !isNew && (type === 'board' ? state.boards.length > 1 : state.todoLists.length > 1);
+      document.getElementById('btnDeleteList').style.display = canDelete ? 'inline-flex' : 'none';
+
+      openOverlay('listSheet');
+      setTimeout(() => document.getElementById('listNameInput').focus(), 200);
+    }
+
+    function saveListFromSheet() {
+      if (!editingListContext) return;
+      const name = document.getElementById('listNameInput').value.trim();
+      if (!name) return;
+
+      const { type, id } = editingListContext;
+      if (type === 'board') {
+        if (id) {
+          const b = state.boards.find(x => x.id === id);
+          if (b) b.name = name;
+        } else {
+          const newId = uid();
+          state.boards.push({ id: newId, name });
+          state.activeBoardId = newId;
+          state.activeTab = 'timers';
+        }
+      } else {
+        if (id) {
+          const l = state.todoLists.find(x => x.id === id);
+          if (l) l.name = name;
+        } else {
+          const newId = uid();
+          state.todoLists.push({ id: newId, name });
+          state.activeTodoListId = newId;
+          state.activeTab = 'todos';
+        }
+      }
+
+      saveState();
+      closeAllOverlays();
+      renderAll();
+    }
+
+    function deleteListFromSheet() {
+      if (!editingListContext || !editingListContext.id) return;
+      const { type, id } = editingListContext;
+      if (type === 'board' && state.boards.length > 1) {
+        state.boards = state.boards.filter(b => b.id !== id);
+        state.timers = state.timers.filter(t => t.boardId !== id);
+        state.activeBoardId = state.boards[0].id;
+      } else if (type === 'todo' && state.todoLists.length > 1) {
+        state.todoLists = state.todoLists.filter(l => l.id !== id);
+        state.todos = state.todos.filter(t => t.listId !== id);
+        state.activeTodoListId = state.todoLists[0].id;
+      }
+      saveState();
+      closeAllOverlays();
+      renderAll();
+      showToast('List deleted');
+    }
+
+    /* =========================================================================
+       OVERLAYS, TOASTS & UTILITIES
+       ========================================================================= */
+    function openOverlay(id) {
+      closeAllOverlays();
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeAllOverlays() {
+      document.getElementById('backdrop').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('timerSheet').classList.remove('open');
+      document.getElementById('listSheet').classList.remove('open');
+      document.getElementById('overflowMenu').classList.remove('open');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS
+       ========================================================================= */
+    document.getElementById('btnMenu').onclick = () => {
+      renderDrawer();
+      openOverlay('drawer');
+    };
+    document.getElementById('btnCloseDrawer').onclick = closeAllOverlays;
+    document.getElementById('backdrop').onclick = closeAllOverlays;
+    document.getElementById('btnCloseTimerSheet').onclick = closeAllOverlays;
+    document.getElementById('btnCloseListSheet').onclick = closeAllOverlays;
+
+    document.getElementById('btnActiveBadge').onclick = () => {
+      state.activeTab = 'active';
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('btnOverflow').onclick = e => {
+      e.stopPropagation();
+      document.getElementById('overflowMenu').classList.toggle('open');
+    };
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('overflowMenu');
+      if (menu.classList.contains('open') && !menu.contains(e.target) && e.target.id !== 'btnOverflow') {
+        menu.classList.remove('open');
+      }
+    });
+
+    // Overflow actions
+    document.getElementById('menuAddNew').onclick = () => {
+      closeAllOverlays();
+      openTimerSheet(null);
+    };
+    document.getElementById('menuToggleSound').onclick = () => {
+      state.settings.soundEnabled = !state.settings.soundEnabled;
+      saveState();
+      updateHeaderAndTabs();
+      showToast(`Chime sound ${state.settings.soundEnabled ? 'ON' : 'OFF'}`);
+    };
+    document.getElementById('menuToggleVoice').onclick = () => {
+      state.settings.voiceEnabled = !state.settings.voiceEnabled;
+      saveState();
+      updateHeaderAndTabs();
+      showToast(`Voice alerts ${state.settings.voiceEnabled ? 'ON' : 'OFF'}`);
+    };
+    document.getElementById('menuExport').onclick = () => {
+      closeAllOverlays();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `multitimer-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    };
+    document.getElementById('menuImport').onclick = () => {
+      closeAllOverlays();
+      document.getElementById('importFileInput').click();
+    };
+    document.getElementById('importFileInput').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (imported.boards && imported.timers && imported.todoLists) {
+            state = imported;
+            saveState();
+            renderAll();
+            showToast('Backup imported successfully');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch {
+          showToast('Could not parse JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    // Bottom nav
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        renderAll();
+      };
+    });
+
+    // FAB
+    document.getElementById('fabAdd').onclick = () => {
+      if (state.activeTab === 'todos') {
+        document.getElementById('todoInput').focus();
+      } else {
+        openTimerSheet(null);
+      }
+    };
+
+    // Timer Sheet buttons
+    document.getElementById('btnSaveTimer').onclick = saveTimerFromSheet;
+    document.getElementById('btnDeleteTimer').onclick = () => {
+      if (!editingTimerId) return;
+      state.timers = state.timers.filter(t => t.id !== editingTimerId);
+      dismissAlarm(editingTimerId);
+      saveState();
+      closeAllOverlays();
+      renderAll();
+      showToast('Timer deleted');
+    };
+
+    document.querySelectorAll('[data-live-delta]').forEach(btn => {
+      btn.onclick = () => {
+        if (!editingTimerId) return;
+        adjustTimerLive(editingTimerId, Number(btn.dataset.liveDelta), true);
+      };
+    });
+    document.getElementById('btnCustomAdd').onclick = () => {
+      if (!editingTimerId) return;
+      const m = parseInt(document.getElementById('customAdjMin').value, 10) || 0;
+      const s = parseInt(document.getElementById('customAdjSec').value, 10) || 0;
+      if (m * 60 + s > 0) adjustTimerLive(editingTimerId, m * 60 + s, true);
+    };
+    document.getElementById('btnCustomSub').onclick = () => {
+      if (!editingTimerId) return;
+      const m = parseInt(document.getElementById('customAdjMin').value, 10) || 0;
+      const s = parseInt(document.getElementById('customAdjSec').value, 10) || 0;
+      if (m * 60 + s > 0) adjustTimerLive(editingTimerId, -(m * 60 + s));
+    };
+
+    // List Sheet buttons
+    document.getElementById('btnSaveList').onclick = saveListFromSheet;
+    document.getElementById('btnDeleteList').onclick = deleteListFromSheet;
+
+    // To-Do controls
+    document.getElementById('btnAddTodo').onclick = addTodo;
+    document.getElementById('todoInput').onkeydown = e => { if (e.key === 'Enter') addTodo(); };
+    document.querySelectorAll('#todoQuickDurRow .dur-chip').forEach(btn => {
+      btn.onclick = () => {
+        selectedQuickTodoDur = Number(btn.dataset.dur);
+        document.querySelectorAll('#todoQuickDurRow .dur-chip').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      };
+    });
+    document.querySelectorAll('#todoFilterPills .filter-pill').forEach(btn => {
+      btn.onclick = () => {
+        state.todoFilter = btn.dataset.filter;
+        saveState();
+        renderTodos();
+      };
+    });
+    document.getElementById('btnClearCompleted').onclick = () => {
+      state.todos = state.todos.filter(t => !(t.listId === state.activeTodoListId && t.done));
+      saveState();
+      renderTodos();
+      showToast('Cleared completed tasks');
+    };
+
+    // Active tab controls
+    document.getElementById('btnPauseAll').onclick = () => {
+      state.timers.forEach(t => {
+        if (t.running) {
+          t.remainingMs = getRemainingMs(t);
+          t.running = false;
+          t.endTime = null;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast('All timers paused');
+    };
+    document.getElementById('btnResetFinished').onclick = () => {
+      state.timers.forEach(t => {
+        if (t.finished) {
+          t.finished = false;
+          t.remainingMs = t.durationSec * 1000;
+          t.totalSec = t.durationSec;
+        }
+      });
+      activeAlarms = [];
+      saveState();
+      renderAlarms();
+      renderAll();
+    };
+
+    // Initial render
+    renderAll();
+    renderAlarms();
+  </script>
+</body>
+</html>
